@@ -202,6 +202,8 @@ class OrderTrackingScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
                     _buildHeaderCard(),
+                    const SizedBox(height: 12),
+                    _buildPickupCard(),
                     const SizedBox(height: 20),
                     if (isCancelled) _buildCancelledBanner(),
                     if (isCancelled) const SizedBox(height: 16),
@@ -322,6 +324,48 @@ class OrderTrackingScreen extends StatelessWidget {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPickupCard() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.schedule, size: 18, color: AppColors.primary),
+              const SizedBox(width: 8),
+              Text(
+                'فترة الاستلام: ${order.pickupLabel}',
+                style: const TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          if (order.note != null && order.note!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'ملاحظتك: ${order.note}',
+              style: const TextStyle(
+                fontFamily: AppTextStyles.fontFamily,
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ],
       ),
     );

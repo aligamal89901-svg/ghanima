@@ -15,6 +15,10 @@ class OrderModel {
   final List<OrderItem> items;
   final double total;
   final DateTime createdAt;
+  final String customerName;
+  final String customerPhone;
+  final String pickupLabel;
+  final String? note;
   OrderStatus status;
 
   OrderModel({
@@ -22,6 +26,10 @@ class OrderModel {
     required this.items,
     required this.total,
     required this.createdAt,
+    required this.customerName,
+    required this.customerPhone,
+    required this.pickupLabel,
+    this.note,
     this.status = OrderStatus.received,
   });
 

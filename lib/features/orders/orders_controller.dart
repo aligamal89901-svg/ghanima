@@ -12,6 +12,10 @@ class OrdersController extends ChangeNotifier {
   OrderModel placeOrder({
     required List<CartItem> items,
     required double total,
+    required String customerName,
+    required String customerPhone,
+    required String pickupLabel,
+    String? note,
   }) {
     final order = OrderModel(
       id: 'G-${DateTime.now().millisecondsSinceEpoch % 100000}',
@@ -21,6 +25,10 @@ class OrdersController extends ChangeNotifier {
       ],
       total: total,
       createdAt: DateTime.now(),
+      customerName: customerName,
+      customerPhone: customerPhone,
+      pickupLabel: pickupLabel,
+      note: note,
     );
     _orders.insert(0, order);
     notifyListeners();
