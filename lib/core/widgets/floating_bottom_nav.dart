@@ -24,6 +24,7 @@ class FloatingBottomNav extends StatelessWidget {
     FloatingTab(icon: Icons.home_outlined, activeIcon: Icons.home, label: 'الرئيسية'),
     FloatingTab(icon: Icons.local_offer_outlined, activeIcon: Icons.local_offer, label: 'العروض'),
     FloatingTab(icon: Icons.shopping_cart_outlined, activeIcon: Icons.shopping_cart, label: 'السلة'),
+    FloatingTab(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long, label: 'طلباتي'),
     FloatingTab(icon: Icons.person_outline, activeIcon: Icons.person, label: 'الحساب'),
   ];
 

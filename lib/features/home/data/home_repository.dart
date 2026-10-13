@@ -1,11 +1,12 @@
+import '../../../core/services/supabase_service.dart';
 import 'mock_data.dart';
 import 'models/category.dart';
 import 'models/offer.dart';
 import 'models/product.dart';
 
 /// مصدر بيانات الصفحة الرئيسية.
-/// حاليًا يعتمد على بيانات تجريبية محلية،
-/// ومستقبلًا يُستبدل بتنفيذ متصل بـ Backend بدون تغيير أي واجهة.
+/// يقرأ من cache السحابة (يُحمّل عند الإقلاع)،
+/// ومع fallback للبيانات التجريبية عند الفراغ.
 abstract class HomeRepository {
   List<Category> getCategories();
   List<Product> getProducts();
@@ -17,8 +18,12 @@ class MockHomeRepository implements HomeRepository {
   List<Category> getCategories() => MockData.categories;
 
   @override
-  List<Product> getProducts() => MockData.products;
+  List<Product> getProducts() => SupabaseService.cachedProducts.isNotEmpty
+      ? SupabaseService.cachedProducts
+      : MockData.products;
 
   @override
-  List<Offer> getOffers() => MockData.offers;
+  List<Offer> getOffers() => SupabaseService.cachedOffers.isNotEmpty
+      ? SupabaseService.cachedOffers
+      : MockData.offers;
 }

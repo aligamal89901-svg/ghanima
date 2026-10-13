@@ -1,9 +1,25 @@
 import 'package:flutter/foundation.dart';
+import '../../core/services/supabase_service.dart';
 import '../cart/cart_controller.dart';
 import 'data/models/order_model.dart';
 
 class OrdersController extends ChangeNotifier {
   final List<OrderModel> _orders = [];
+
+  OrdersController() {
+    _bootstrap();
+  }
+
+  Future<void> _bootstrap() async {
+    try {
+      final orders = await SupabaseService.fetchMyOrders();
+      _orders.clear();
+      _orders.addAll(orders);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Load orders error: $e');
+    }
+  }
 
   List<OrderModel> get orders => List.unmodifiable(_orders);
 
@@ -32,6 +48,19 @@ class OrdersController extends ChangeNotifier {
     );
     _orders.insert(0, order);
     notifyListeners();
+
+    SupabaseService.placeOrder(
+      orderId: order.id,
+      customerName: customerName,
+      customerPhone: customerPhone,
+      pickupLabel: pickupLabel,
+      note: note,
+      total: total,
+      items: order.items,
+    ).catchError((e) {
+      debugPrint('Place order cloud error: $e');
+    });
+
     return order;
   }
 
@@ -40,5 +69,9 @@ class OrdersController extends ChangeNotifier {
     if (order == null || !order.cancellable) return;
     order.status = OrderStatus.cancelled;
     notifyListeners();
+
+    SupabaseService.updateOrderStatus(orderId, 'cancelled').catchError((e) {
+      debugPrint('Cancel order cloud error: $e');
+    });
   }
 }

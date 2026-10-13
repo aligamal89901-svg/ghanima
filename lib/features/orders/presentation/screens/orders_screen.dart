@@ -7,8 +7,15 @@ import 'order_tracking_screen.dart';
 
 class OrdersScreen extends StatelessWidget {
   final OrdersController orders;
+  final bool embedded;
+  final VoidCallback? onBrowseProducts;
 
-  const OrdersScreen({super.key, required this.orders});
+  const OrdersScreen({
+    super.key,
+    required this.orders,
+    this.embedded = false,
+    this.onBrowseProducts,
+  });
 
   String _dateLabel(DateTime date) {
     final hour = date.hour.toString().padLeft(2, '0');
@@ -32,7 +39,10 @@ class OrdersScreen extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
                   child: Row(
                     children: [
-                      const BackButton(color: AppColors.primary),
+                      if (!embedded)
+                        const BackButton(color: AppColors.primary)
+                      else
+                        const SizedBox(width: 48),
                       const SizedBox(width: 4),
                       const Expanded(
                         child: Text(
@@ -111,7 +121,7 @@ class OrdersScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
+              onTap: onBrowseProducts ?? () => Navigator.of(context).pop(),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 decoration: BoxDecoration(
