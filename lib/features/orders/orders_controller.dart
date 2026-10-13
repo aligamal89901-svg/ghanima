@@ -30,7 +30,7 @@ class OrdersController extends ChangeNotifier {
         final fresh = await SupabaseService.fetchMyOrders();
         bool changed = fresh.length != _orders.length;
         if (!changed) {
-          for (int i = 0; i < fresh.length; i++) {
+          for (int i = 0; i < fresh.length && i < _orders.length; i++) {
             if (fresh[i].status != _orders[i].status ||
                 fresh[i].id != _orders[i].id) {
               changed = true;
