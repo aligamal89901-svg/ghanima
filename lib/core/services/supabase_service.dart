@@ -34,7 +34,6 @@ class SupabaseService {
     }
   }
 
-  // ===== Products =====
   static Future<List<Product>> fetchProducts() async {
     final response = await client
         .from('products')
@@ -47,14 +46,14 @@ class SupabaseService {
           id: r['id'] as String,
           name: r['name'] as String,
           price: double.parse(r['price'].toString()),
-          unit: r['unit'] as String,
+          unit: (r['unit'] as String?) ?? '',
           categoryId: r['category_id'] as String,
           description: (r['description'] as String?) ?? '',
+          imageUrl: r['image_url'] as String?,
         ),
     ];
   }
 
-  // ===== Offers =====
   static Future<List<Offer>> fetchOffers() async {
     final response = await client
         .from('offers')
@@ -73,11 +72,11 @@ class SupabaseService {
           colorStart: Color((r['color_start'] as num).toInt()),
           colorEnd: Color((r['color_end'] as num).toInt()),
           endAt: DateTime.parse(r['end_at'] as String),
+          imageUrl: r['image_url'] as String?,
         ),
     ];
   }
 
-  // ===== Orders =====
   static Future<void> placeOrder({
     required String orderId,
     required String customerName,
@@ -112,10 +111,6 @@ class SupabaseService {
     if (itemRows.isNotEmpty) {
       await client.from('order_items').insert(itemRows);
     }
-  }
-
-  static Future<void> updateOrderStatus(String id, String status) async {
-    await client.from('orders').update({'status': status}).eq('id', id);
   }
 
   static Future<List<OrderModel>> fetchMyOrders() async {

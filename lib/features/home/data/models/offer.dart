@@ -10,6 +10,7 @@ class Offer {
   final Color colorStart;
   final Color colorEnd;
   final DateTime endAt;
+  final String? imageUrl;
 
   const Offer({
     required this.id,
@@ -21,5 +22,6 @@ class Offer {
     required this.colorStart,
     required this.colorEnd,
     required this.endAt,
+    this.imageUrl,
   });
 }

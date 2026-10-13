@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../core/services/supabase_service.dart';
 import '../cart/cart_controller.dart';
@@ -5,9 +6,11 @@ import 'data/models/order_model.dart';
 
 class OrdersController extends ChangeNotifier {
   final List<OrderModel> _orders = [];
+  Timer? _pollTimer;
 
   OrdersController() {
     _bootstrap();
+    _startPolling();
   }
 
   Future<void> _bootstrap() async {
@@ -19,6 +22,37 @@ class OrdersController extends ChangeNotifier {
     } catch (e) {
       debugPrint('Load orders error: $e');
     }
+  }
+
+  void _startPolling() {
+    _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) async {
+      try {
+        final fresh = await SupabaseService.fetchMyOrders();
+        bool changed = fresh.length != _orders.length;
+        if (!changed) {
+          for (int i = 0; i < fresh.length; i++) {
+            if (fresh[i].status != _orders[i].status ||
+                fresh[i].id != _orders[i].id) {
+              changed = true;
+              break;
+            }
+          }
+        }
+        if (changed) {
+          _orders.clear();
+          _orders.addAll(fresh);
+          notifyListeners();
+        }
+      } catch (e) {
+        debugPrint('Poll orders error: $e');
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    super.dispose();
   }
 
   List<OrderModel> get orders => List.unmodifiable(_orders);
@@ -69,9 +103,5 @@ class OrdersController extends ChangeNotifier {
     if (order == null || !order.cancellable) return;
     order.status = OrderStatus.cancelled;
     notifyListeners();
-
-    SupabaseService.updateOrderStatus(orderId, 'cancelled').catchError((e) {
-      debugPrint('Cancel order cloud error: $e');
-    });
   }
 }
