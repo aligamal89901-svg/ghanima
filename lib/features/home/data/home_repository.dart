@@ -16,6 +16,7 @@ abstract class HomeRepository {
 
 class MockHomeRepository implements HomeRepository {
   Timer? _refreshTimer;
+  String _signature = '';
 
   @override
   List<Category> getCategories() => MockData.categories;
@@ -30,17 +31,29 @@ class MockHomeRepository implements HomeRepository {
       ? SupabaseService.cachedOffers
       : MockData.offers;
 
+  String _currentSignature() {
+    final p = SupabaseService.cachedProducts
+        .map((e) => '${e.id}:${e.name}:${e.price}:${e.imageUrl}')
+        .join('|');
+    final o = SupabaseService.cachedOffers
+        .map((e) => '${e.id}:${e.title}:${e.discountPercent}:${e.imageUrl}')
+        .join('|');
+    return '$p#$o';
+  }
+
   @override
   void startAutoRefresh(void Function() callback) {
+    _signature = _currentSignature();
+    _refreshTimer?.cancel();
     _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
       try {
         final products = await SupabaseService.fetchProducts();
         final offers = await SupabaseService.fetchOffers();
-        bool changed = products.length != SupabaseService.cachedProducts.length ||
-            offers.length != SupabaseService.cachedOffers.length;
-        if (changed) {
-          SupabaseService.cachedProducts = products;
-          SupabaseService.cachedOffers = offers;
+        SupabaseService.cachedProducts = products;
+        SupabaseService.cachedOffers = offers;
+        final newSignature = _currentSignature();
+        if (newSignature != _signature) {
+          _signature = newSignature;
           callback();
         }
       } catch (e) {
@@ -52,5 +65,6 @@ class MockHomeRepository implements HomeRepository {
   @override
   void stopAutoRefresh() {
     _refreshTimer?.cancel();
+    _refreshTimer = null;
   }
 }

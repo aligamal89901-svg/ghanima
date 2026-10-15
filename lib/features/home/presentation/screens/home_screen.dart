@@ -38,8 +38,8 @@ class _HomeScreenState extends State<HomeScreen>
   final ScrollController _offersController = ScrollController();
 
   late final List<Category> _categories;
-  late final List<Product> _products;
-  late final List<Offer> _offers;
+  List<Product> _products = [];
+  List<Offer> _offers = [];
 
   String? _selectedCategoryId;
   String _searchQuery = '';
@@ -58,15 +58,25 @@ class _HomeScreenState extends State<HomeScreen>
     );
     _entranceController.forward();
     widget.externalCategoryFilter?.addListener(_onExternalFilter);
+    _repository.startAutoRefresh(_onCloudDataChanged);
   }
 
   @override
   void dispose() {
+    _repository.stopAutoRefresh();
     widget.externalCategoryFilter?.removeListener(_onExternalFilter);
     _searchController.dispose();
     _entranceController.dispose();
     _offersController.dispose();
     super.dispose();
+  }
+
+  void _onCloudDataChanged() {
+    if (!mounted) return;
+    setState(() {
+      _products = _repository.getProducts();
+      _offers = _repository.getOffers();
+    });
   }
 
   void _onExternalFilter() {
@@ -138,6 +148,10 @@ class _HomeScreenState extends State<HomeScreen>
           _searchQuery.isEmpty || product.name.contains(_searchQuery);
       return matchesCategory && matchesSearch;
     }).toList();
+  }
+
+  Category _categoryFor(Map<String, Category> byId, String id) {
+    return byId[id] ?? _categories.first;
   }
 
   Animation<double> _section(double start, double end) {
@@ -400,6 +414,21 @@ class _HomeScreenState extends State<HomeScreen>
     double offerWidth,
     Map<String, Category> categoryById,
   ) {
+    if (_offers.isEmpty) {
+      return const SizedBox(
+        height: 120,
+        child: Center(
+          child: Text(
+            'لا توجد عروض حاليًا',
+            style: TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    }
     return SizedBox(
       height: 268,
       child: ListView(
@@ -442,19 +471,20 @@ class _HomeScreenState extends State<HomeScreen>
     Map<String, Category> categoryById,
   ) {
     if (filtered.isEmpty) {
+      final isCloudEmpty = _products.isEmpty;
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.search_off,
+              isCloudEmpty ? Icons.store_outlined : Icons.search_off,
               size: 48,
               color: AppColors.textSecondary.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'ما لقينا نتائج مطابقة',
-              style: TextStyle(
+            Text(
+              isCloudEmpty ? 'لا توجد منتجات حاليًا' : 'ما لقينا نتائج مطابقة',
+              style: const TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -462,9 +492,11 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'جرّب كلمة أخرى أو غيّر الصنف',
-              style: TextStyle(
+            Text(
+              isCloudEmpty
+                  ? 'أضف منتجات من تطبيق الإدارة لتظهر هنا فورًا'
+                  : 'جرّب كلمة أخرى أو غيّر الصنف',
+              style: const TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 13,
                 color: AppColors.textSecondary,
@@ -488,7 +520,7 @@ class _HomeScreenState extends State<HomeScreen>
         final product = filtered[index];
         return ProductCard(
           product: product,
-          category: categoryById[product.categoryId]!,
+          category: _categoryFor(categoryById, product.categoryId),
           cart: widget.cart,
           favorites: widget.favorites,
           onAdded: _onProductAdded,

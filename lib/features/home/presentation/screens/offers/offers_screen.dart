@@ -4,7 +4,7 @@ import '../../../../cart/cart_controller.dart';
 import '../../../data/home_repository.dart';
 import '../../widgets/offer_card.dart';
 
-class OffersScreen extends StatelessWidget {
+class OffersScreen extends StatefulWidget {
   final CartController cart;
   final ValueChanged<String> onShopOffer;
 
@@ -15,10 +15,33 @@ class OffersScreen extends StatelessWidget {
   });
 
   @override
+  State<OffersScreen> createState() => _OffersScreenState();
+}
+
+class _OffersScreenState extends State<OffersScreen> {
+  final HomeRepository _repository = MockHomeRepository();
+
+  @override
+  void initState() {
+    super.initState();
+    _repository.startAutoRefresh(_onCloudDataChanged);
+  }
+
+  @override
+  void dispose() {
+    _repository.stopAutoRefresh();
+    super.dispose();
+  }
+
+  void _onCloudDataChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final repository = MockHomeRepository();
-    final offers = repository.getOffers();
-    final categories = repository.getCategories();
+    final offers = _repository.getOffers();
+    final categories = _repository.getCategories();
     final categoryById = {for (final category in categories) category.id: category};
 
     return Scaffold(
@@ -48,18 +71,53 @@ class OffersScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            for (final offer in offers)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: SizedBox(
-                  height: 268,
-                  child: OfferCard(
-                    offer: offer,
-                    category: categoryById[offer.categoryId],
-                    onShopTap: () => onShopOffer(offer.categoryId),
+            if (offers.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 60),
+                child: Center(
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.local_offer_outlined,
+                        size: 56,
+                        color: AppColors.divider,
+                      ),
+                      SizedBox(height: 12),
+                      Text(
+                        'لا توجد عروض حاليًا',
+                        style: TextStyle(
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'أضف عروضًا من تطبيق الإدارة لتظهر هنا فورًا',
+                        style: TextStyle(
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
+              )
+            else
+              for (final offer in offers)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: SizedBox(
+                    height: 268,
+                    child: OfferCard(
+                      offer: offer,
+                      category: categoryById[offer.categoryId],
+                      onShopTap: () => widget.onShopOffer(offer.categoryId),
+                    ),
+                  ),
+                ),
           ],
         ),
       ),
