@@ -7,6 +7,7 @@ import '../../../favorites/presentation/screens/favorites_screen.dart';
 import '../../../orders/orders_controller.dart';
 import '../../../orders/presentation/screens/orders_screen.dart';
 import '../../../store_info/presentation/screens/store_info_screen.dart';
+import 'about_app_screen.dart';
 
 class AccountScreen extends StatelessWidget {
   final FavoriteController favorites;
@@ -145,6 +146,11 @@ class AccountScreen extends StatelessWidget {
                 icon: Icons.info_outline,
                 label: 'عن التطبيق',
                 note: 'v${AppConstants.appVersion}',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const AboutAppScreen(),
+                  ),
+                ),
               ),
             ],
           ),

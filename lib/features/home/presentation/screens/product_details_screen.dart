@@ -33,6 +33,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   bool _justAdded = false;
   Timer? _resetTimer;
 
+  bool get _hasImage =>
+      widget.product.imageUrl != null &&
+      widget.product.imageUrl!.startsWith('http');
+
   @override
   void initState() {
     super.initState();
@@ -135,14 +139,46 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       opacity: animation,
       child: ScaleTransition(
         scale: Tween<double>(begin: 0.94, end: 1.0).animate(animation),
-        child: Container(
-          height: 240,
-          width: double.infinity,
-          decoration: BoxDecoration(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            height: 240,
+            width: double.infinity,
             color: widget.category.color,
-            borderRadius: BorderRadius.circular(24),
+            child: _hasImage
+                ? Image.network(
+                    widget.product.imageUrl!,
+                    width: double.infinity,
+                    height: 240,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      return Center(
+                        child: Icon(
+                          widget.category.icon,
+                          size: 84,
+                          color: AppColors.primary,
+                        ),
+                      );
+                    },
+                    errorBuilder: (context, error, stack) {
+                      return Center(
+                        child: Icon(
+                          widget.category.icon,
+                          size: 84,
+                          color: AppColors.primary,
+                        ),
+                      );
+                    },
+                  )
+                : Center(
+                    child: Icon(
+                      widget.category.icon,
+                      size: 84,
+                      color: AppColors.primary,
+                    ),
+                  ),
           ),
-          child: Icon(widget.category.icon, size: 84, color: AppColors.primary),
         ),
       ),
     );
