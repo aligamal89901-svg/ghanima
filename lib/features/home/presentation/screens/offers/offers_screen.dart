@@ -110,7 +110,7 @@ class _OffersScreenState extends State<OffersScreen> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 14),
                   child: SizedBox(
-                    height: 268,
+                    height: 160,
                     child: OfferCard(
                       offer: offer,
                       category: categoryById[offer.categoryId],

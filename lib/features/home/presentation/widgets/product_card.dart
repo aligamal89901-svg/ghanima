@@ -23,6 +23,9 @@ class ProductCard extends StatelessWidget {
     this.onAdded,
   });
 
+  bool get _hasImage =>
+      product.imageUrl != null && product.imageUrl!.startsWith('http');
+
   @override
   Widget build(BuildContext context) {
     final quantity = cart.quantityOf(product);
@@ -57,7 +60,26 @@ class ProductCard extends StatelessWidget {
                       color: category.color,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(category.icon, color: AppColors.primary, size: 34),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: _hasImage
+                          ? Image.network(
+                              product.imageUrl!,
+                              width: double.infinity,
+                              height: double.infinity,
+                              fit: BoxFit.cover,
+                              loadingBuilder: (context, child, progress) =>
+                                  progress == null
+                                      ? child
+                                      : Icon(category.icon,
+                                          color: AppColors.primary, size: 34),
+                              errorBuilder: (context, error, stack) =>
+                                  Icon(category.icon,
+                                      color: AppColors.primary, size: 34),
+                            )
+                          : Icon(category.icon,
+                              color: AppColors.primary, size: 34),
+                    ),
                   ),
                   ListenableBuilder(
                     listenable: favorites,

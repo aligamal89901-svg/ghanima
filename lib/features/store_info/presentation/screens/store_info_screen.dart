@@ -54,6 +54,8 @@ class StoreInfoScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 _buildHero(info),
                 const SizedBox(height: 16),
+                _buildAboutStoreCard(),
+                const SizedBox(height: 16),
                 _buildLocationCard(info),
                 const SizedBox(height: 16),
                 _buildHoursCard(info),
@@ -106,10 +108,16 @@ class StoreInfoScreen extends StatelessWidget {
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(24),
-          child: Image.asset(
-            'assets/images/store_logo.png',
+          child: Container(
             width: double.infinity,
-            fit: BoxFit.fitWidth,
+            height: 180,
+            color: AppColors.surface,
+            child: Image.asset(
+              'assets/images/store_logo.png',
+              width: double.infinity,
+              height: 180,
+              fit: BoxFit.contain,
+            ),
           ),
         ),
         Transform.translate(
@@ -161,6 +169,108 @@ class StoreInfoScreen extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAboutStoreCard() {
+    return _card(
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _cardHeader(
+            Icons.info_outline,
+            'عن المتجر',
+            const [Color(0xFF6A1B9A), Color(0xFF4A148C)],
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'نحن في غنيمة نحرص على تقديم تجربة تسوّق سهلة وممتعة، مصمّمة خصيصًا لراحتك.',
+            style: TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
+              fontSize: 13,
+              height: 1.8,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          _aboutPoint(
+            icon: Icons.shopping_basket_outlined,
+            color: AppColors.primary,
+            title: 'سهولة الوصول للمنتجات',
+            desc: 'تصفّح جميع منتجاتنا في مكان واحد، مصنّفة بوضوح لتصل إلى ما تحتاجه بسرعة.',
+          ),
+          const SizedBox(height: 12),
+          _aboutPoint(
+            icon: Icons.inventory_2_outlined,
+            color: const Color(0xFF2E9E63),
+            title: 'معرفة التوفر لحظة بلحظة',
+            desc: 'كل منتج يعرض حالته الفعلية، فلا تطلب شيئًا غير متوفر وتضيع وقتك.',
+          ),
+          const SizedBox(height: 12),
+          _aboutPoint(
+            icon: Icons.local_offer_outlined,
+            color: const Color(0xFFE8833A),
+            title: 'عروض متجددة باستمرار',
+            desc: 'خصومات حقيقية ومحدودة الوقت، نعلن عنها أولًا بأول لتستفيد منها قبل انتهائها.',
+          ),
+          const SizedBox(height: 12),
+          _aboutPoint(
+            icon: Icons.card_giftcard_outlined,
+            color: const Color(0xFFC2185B),
+            title: 'سلال خاصة من حين لآخر',
+            desc: 'باقات موفّرة نجمعها لك في المناسبات، تحوي أفضل المنتجات بأسعار مخفضة.',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _aboutPoint({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String desc,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: color),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                desc,
+                style: const TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 11.5,
+                  height: 1.6,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
           ),
         ),
       ],

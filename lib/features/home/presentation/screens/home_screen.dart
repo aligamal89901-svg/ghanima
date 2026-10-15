@@ -430,7 +430,7 @@ class _HomeScreenState extends State<HomeScreen>
       );
     }
     return SizedBox(
-      height: 268,
+      height: 160,
       child: ListView(
         controller: _offersController,
         scrollDirection: Axis.horizontal,

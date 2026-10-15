@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../orders_controller.dart';
-import '../../data/models/order_model.dart';
+import '../data/models/order_model.dart';
 
 class OrderTrackingScreen extends StatelessWidget {
   final OrderModel order;
@@ -208,27 +208,6 @@ class OrderTrackingScreen extends StatelessWidget {
                     if (isCancelled) _buildCancelledBanner(),
                     if (isCancelled) const SizedBox(height: 16),
                     _buildTimeline(currentIndex),
-                    if (!isCancelled) ...[
-                      const SizedBox(height: 16),
-                      const Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            size: 14,
-                            color: AppColors.textSecondary,
-                          ),
-                          SizedBox(width: 6),
-                          Text(
-                            'تتحديث الحالات تلقائيًا عند ربط الخادم.',
-                            style: TextStyle(
-                              fontFamily: AppTextStyles.fontFamily,
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
                     if (order.cancellable) ...[
                       const SizedBox(height: 24),
                       GestureDetector(

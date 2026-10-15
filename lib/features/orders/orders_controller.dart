@@ -6,6 +6,7 @@ import 'data/models/order_model.dart';
 
 class OrdersController extends ChangeNotifier {
   final List<OrderModel> _orders = [];
+  final Set<String> _dismissedIds = {};
   Timer? _pollTimer;
 
   OrdersController() {
@@ -17,7 +18,7 @@ class OrdersController extends ChangeNotifier {
     try {
       final orders = await SupabaseService.fetchMyOrders();
       _orders.clear();
-      _orders.addAll(orders);
+      _orders.addAll(orders.where((o) => !_dismissedIds.contains(o.id)));
       notifyListeners();
     } catch (e) {
       debugPrint('Load orders error: $e');
@@ -28,11 +29,12 @@ class OrdersController extends ChangeNotifier {
     _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) async {
       try {
         final fresh = await SupabaseService.fetchMyOrders();
-        bool changed = fresh.length != _orders.length;
+        final filtered = fresh.where((o) => !_dismissedIds.contains(o.id)).toList();
+        bool changed = filtered.length != _orders.length;
         if (!changed) {
-          for (int i = 0; i < fresh.length && i < _orders.length; i++) {
-            if (fresh[i].status != _orders[i].status ||
-                fresh[i].id != _orders[i].id) {
+          for (int i = 0; i < filtered.length && i < _orders.length; i++) {
+            if (filtered[i].status != _orders[i].status ||
+                filtered[i].id != _orders[i].id) {
               changed = true;
               break;
             }
@@ -40,7 +42,7 @@ class OrdersController extends ChangeNotifier {
         }
         if (changed) {
           _orders.clear();
-          _orders.addAll(fresh);
+          _orders.addAll(filtered);
           notifyListeners();
         }
       } catch (e) {
@@ -102,6 +104,13 @@ class OrdersController extends ChangeNotifier {
     final order = _orders.where((o) => o.id == orderId).firstOrNull;
     if (order == null || !order.cancellable) return;
     order.status = OrderStatus.cancelled;
+    notifyListeners();
+  }
+
+  /// حذف محلي من سجل العميل فقط — لا يؤثر على قاعدة بيانات الإدارة
+  void dismissOrder(String orderId) {
+    _dismissedIds.add(orderId);
+    _orders.removeWhere((o) => o.id == orderId);
     notifyListeners();
   }
 }
