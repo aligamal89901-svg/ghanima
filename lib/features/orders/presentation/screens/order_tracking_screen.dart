@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../orders_controller.dart';
-import '../data/models/order_model.dart';
+import '../../data/models/order_model.dart';
 
 class OrderTrackingScreen extends StatelessWidget {
   final OrderModel order;

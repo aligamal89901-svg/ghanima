@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class StoreShift {
   final String label;
   final String openTime;
@@ -12,6 +14,16 @@ class StoreShift {
     required this.phone,
     this.whatsapp,
   });
+
+  factory StoreShift.fromJson(Map<String, dynamic> json) {
+    return StoreShift(
+      label: json['label'] ?? '',
+      openTime: json['openTime'] ?? '',
+      closeTime: json['closeTime'] ?? '',
+      phone: json['phone'] ?? '',
+      whatsapp: json['whatsapp'],
+    );
+  }
 }
 
 class StoreInfo {
@@ -33,6 +45,39 @@ class StoreInfo {
     required this.shifts,
   });
 
+  /// قراءة البيانات من صف قاعدة البيانات (مع خطة بديلة آمنة)
+  factory StoreInfo.fromRow(Map<String, dynamic> row) {
+    List<StoreShift> parsedShifts = [];
+    if (row['shifts'] != null) {
+      try {
+        final shiftsData = row['shifts'] is String
+            ? jsonDecode(row['shifts'])
+            : row['shifts'];
+        if (shiftsData is List) {
+          parsedShifts = shiftsData.map((e) => StoreShift.fromJson(e)).toList();
+        }
+      } catch (e) {
+        // في حال فشل تحليل JSON، نستخدم الفترات الافتراضية
+      }
+    }
+    
+    // إذا لم توجد فترات في السحابة، نستخدم الافتراضية
+    if (parsedShifts.isEmpty) {
+      parsedShifts = current.shifts;
+    }
+
+    return StoreInfo(
+      name: row['name'] ?? current.name,
+      tagline: row['tagline'] ?? current.tagline,
+      address: row['address'] ?? current.address,
+      mapUrl: row['map_url'] ?? current.mapUrl,
+      shopPhone: row['shop_phone'] ?? current.shopPhone,
+      politeNote: row['polite_note'] ?? current.politeNote,
+      shifts: parsedShifts,
+    );
+  }
+
+  /// البيانات الافتراضية (تُستخدم كخطة بديلة عند انقطاع الإنترنت)
   static const StoreInfo current = StoreInfo(
     name: 'تموينات غنيمة',
     tagline: 'كل اللي تحتاجه، أقرب لك.',

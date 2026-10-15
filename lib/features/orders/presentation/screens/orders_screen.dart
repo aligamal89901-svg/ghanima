@@ -7,8 +7,15 @@ import 'order_tracking_screen.dart';
 
 class OrdersScreen extends StatelessWidget {
   final OrdersController orders;
+  final bool embedded;
+  final VoidCallback? onBrowseProducts;
 
-  const OrdersScreen({super.key, required this.orders});
+  const OrdersScreen({
+    super.key,
+    required this.orders,
+    this.embedded = false,
+    this.onBrowseProducts,
+  });
 
   String _dateLabel(DateTime date) {
     final hour = date.hour.toString().padLeft(2, '0');
@@ -18,8 +25,15 @@ class OrdersScreen extends StatelessWidget {
 
   bool _canDismiss(OrderModel order) {
     return order.status == OrderStatus.cancelled ||
-        order.status == OrderStatus.rejected ||
         order.status == OrderStatus.completed;
+  }
+
+  void _browseProducts(BuildContext context) {
+    if (embedded && onBrowseProducts != null) {
+      onBrowseProducts!();
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   void _showDismissSheet(BuildContext context, OrderModel order) {
@@ -152,7 +166,7 @@ class OrdersScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        bottom: false,
+        bottom: !embedded,
         child: ListenableBuilder(
           listenable: orders,
           builder: (context, child) {
@@ -163,8 +177,10 @@ class OrdersScreen extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
                   child: Row(
                     children: [
-                      const BackButton(color: AppColors.primary),
-                      const SizedBox(width: 4),
+                      if (!embedded) ...[
+                        const BackButton(color: AppColors.primary),
+                        const SizedBox(width: 4),
+                      ],
                       const Expanded(
                         child: Text(
                           'طلباتي',
@@ -242,7 +258,7 @@ class OrdersScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
+              onTap: () => _browseProducts(context),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 decoration: BoxDecoration(

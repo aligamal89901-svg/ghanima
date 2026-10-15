@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../features/home/data/models/offer.dart';
 import '../../features/home/data/models/product.dart';
 import '../../features/orders/data/models/order_model.dart';
+import '../../features/store_info/data/models/store_info.dart';
 
 class SupabaseService {
   static const String _url = 'https://vulfjjlptgzbqiuxwpij.supabase.co';
@@ -158,5 +159,18 @@ class SupabaseService {
           ),
         ),
     ];
+  }
+
+  // ===== Store Info =====
+  static Future<StoreInfo?> fetchStoreInfo() async {
+    try {
+      final response = await client.from('store_settings').select().maybeSingle();
+      if (response != null) {
+        return StoreInfo.fromRow(response);
+      }
+    } catch (e) {
+      debugPrint('Fetch store info error: $e');
+    }
+    return null;
   }
 }

@@ -2,10 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/services/supabase_service.dart';
 import '../../data/models/store_info.dart';
 
-class StoreInfoScreen extends StatelessWidget {
+class StoreInfoScreen extends StatefulWidget {
   const StoreInfoScreen({super.key});
+
+  @override
+  State<StoreInfoScreen> createState() => _StoreInfoScreenState();
+}
+
+class _StoreInfoScreenState extends State<StoreInfoScreen> {
+  late Future<StoreInfo?> _infoFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _infoFuture = SupabaseService.fetchStoreInfo();
+  }
 
   Future<void> _openUrl(Uri uri) async {
     if (await canLaunchUrl(uri)) {
@@ -15,66 +29,76 @@ class StoreInfoScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = StoreInfo.current;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
-        child: Stack(
-          children: [
-            Positioned(
-              top: -70,
-              right: -50,
-              child: Container(
-                width: 200,
-                height: 200,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.06),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -60,
-              left: -40,
-              child: Container(
-                width: 160,
-                height: 160,
-                decoration: BoxDecoration(
-                  color: AppColors.secondary.withValues(alpha: 0.07),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        child: FutureBuilder<StoreInfo?>(
+          future: _infoFuture,
+          builder: (context, snapshot) {
+            // استخدام البيانات من السحابة، أو الافتراضية إذا فشلت
+            final info = snapshot.data ?? StoreInfo.current;
+
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            return Stack(
               children: [
-                _buildTopBar(),
-                const SizedBox(height: 12),
-                _buildHero(info),
-                const SizedBox(height: 16),
-                _buildAboutStoreCard(),
-                const SizedBox(height: 16),
-                _buildLocationCard(info),
-                const SizedBox(height: 16),
-                _buildHoursCard(info),
-                const SizedBox(height: 16),
-                _buildContactCard(info),
-                const SizedBox(height: 20),
-                Center(
-                  child: Text(
-                    '${AppConstants.storeName} · v${AppConstants.appVersion}',
-                    style: const TextStyle(
-                      fontFamily: AppTextStyles.fontFamily,
-                      fontSize: 11,
-                      color: AppColors.textSecondary,
+                Positioned(
+                  top: -70,
+                  right: -50,
+                  child: Container(
+                    width: 200,
+                    height: 200,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.06),
+                      shape: BoxShape.circle,
                     ),
                   ),
                 ),
+                Positioned(
+                  bottom: -60,
+                  left: -40,
+                  child: Container(
+                    width: 160,
+                    height: 160,
+                    decoration: BoxDecoration(
+                      color: AppColors.secondary.withValues(alpha: 0.07),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  children: [
+                    _buildTopBar(),
+                    const SizedBox(height: 12),
+                    _buildHero(info),
+                    const SizedBox(height: 16),
+                    _buildAboutStoreCard(),
+                    const SizedBox(height: 16),
+                    _buildLocationCard(info),
+                    const SizedBox(height: 16),
+                    _buildHoursCard(info),
+                    const SizedBox(height: 16),
+                    _buildContactCard(info),
+                    const SizedBox(height: 20),
+                    Center(
+                      child: Text(
+                        '${AppConstants.storeName} · v${AppConstants.appVersion}',
+                        style: const TextStyle(
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 11,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
