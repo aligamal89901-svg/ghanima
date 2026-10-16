@@ -14,8 +14,9 @@ dependencies:
   lottie: ^3.1.0
   font_awesome_flutter: ^11.0.0
   url_launcher: ^6.3.2
-  supabase_flutter: ^2.18.0
-  cached_network_image: ^4.0.3
+  supabase_flutter: ^2.18.0        # <-- تمت الإضافة
+  geolocator: ^10.1.0              # <-- تمت الإضافة
+  permission_handler: ^11.0.1      # <-- تمت الإضافة
 
 dev_dependencies:
   flutter_test:

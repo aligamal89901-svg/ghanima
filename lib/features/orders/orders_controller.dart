@@ -33,8 +33,7 @@ class OrdersController extends ChangeNotifier {
         bool changed = filtered.length != _orders.length;
         if (!changed) {
           for (int i = 0; i < filtered.length && i < _orders.length; i++) {
-            if (filtered[i].status != _orders[i].status ||
-                filtered[i].id != _orders[i].id) {
+            if (filtered[i].status != _orders[i].status || filtered[i].id != _orders[i].id) {
               changed = true;
               break;
             }
@@ -58,7 +57,6 @@ class OrdersController extends ChangeNotifier {
   }
 
   List<OrderModel> get orders => List.unmodifiable(_orders);
-
   int get count => _orders.length;
 
   OrderModel placeOrder({
@@ -68,19 +66,22 @@ class OrdersController extends ChangeNotifier {
     required String customerPhone,
     required String pickupLabel,
     String? note,
+    double? latitude,
+    double? longitude,
+    String? customAddress,
   }) {
     final order = OrderModel(
       id: 'G-${DateTime.now().millisecondsSinceEpoch % 100000}',
-      items: [
-        for (final item in items)
-          OrderItem(product: item.product, quantity: item.quantity),
-      ],
+      items: [for (final item in items) OrderItem(product: item.product, quantity: item.quantity)],
       total: total,
       createdAt: DateTime.now(),
       customerName: customerName,
       customerPhone: customerPhone,
       pickupLabel: pickupLabel,
       note: note,
+      latitude: latitude,
+      longitude: longitude,
+      customAddress: customAddress,
     );
     _orders.insert(0, order);
     notifyListeners();
@@ -93,6 +94,9 @@ class OrdersController extends ChangeNotifier {
       note: note,
       total: total,
       items: order.items,
+      latitude: latitude,
+      longitude: longitude,
+      customAddress: customAddress,
     ).catchError((e) {
       debugPrint('Place order cloud error: $e');
     });
@@ -107,7 +111,6 @@ class OrdersController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// حذف محلي من سجل العميل فقط — لا يؤثر على قاعدة بيانات الإدارة
   void dismissOrder(String orderId) {
     _dismissedIds.add(orderId);
     _orders.removeWhere((o) => o.id == orderId);

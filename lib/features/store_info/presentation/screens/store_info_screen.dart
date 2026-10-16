@@ -132,8 +132,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
           child: Image.asset(
             'assets/images/store_logo.png',
             width: double.infinity,
-            height: 180,
-            fit: BoxFit.contain,
+            fit: BoxFit.contain, // تم إزالة height: 180 لتظهر الصورة كاملة بدون قص
           ),
         ),
         Transform.translate(

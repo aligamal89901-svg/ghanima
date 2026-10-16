@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../orders_controller.dart';
 import '../../data/models/order_model.dart';
 
-class OrderTrackingScreen extends StatelessWidget {
+class OrderTrackingScreen extends StatefulWidget {
   final OrderModel order;
   final OrdersController orders;
 
@@ -14,6 +15,13 @@ class OrderTrackingScreen extends StatelessWidget {
     required this.orders,
   });
 
+  @override
+  State<OrderTrackingScreen> createState() => _OrderTrackingScreenState();
+}
+
+class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
+  Timer? _pollTimer;
+
   static const List<OrderStatus> _steps = [
     OrderStatus.received,
     OrderStatus.reviewing,
@@ -21,6 +29,23 @@ class OrderTrackingScreen extends StatelessWidget {
     OrderStatus.ready,
     OrderStatus.completed,
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    // تحديث تلقائي كل ثانيتين
+    _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    super.dispose();
+  }
 
   IconData _stepIcon(OrderStatus status) {
     switch (status) {
@@ -75,7 +100,7 @@ class OrderTrackingScreen extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'هل تريد إلغاء الطلب ${order.id}؟ لا يمكن التراجع عن الإلغاء.',
+              'هل تريد إلغاء الطلب ${widget.order.id}؟ لا يمكن التراجع عن الإلغاء.',
               style: const TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 13,
@@ -113,7 +138,7 @@ class OrderTrackingScreen extends StatelessWidget {
                   child: GestureDetector(
                     onTap: () {
                       Navigator.of(sheetContext).pop();
-                      orders.cancelOrder(order.id);
+                      widget.orders.cancelOrder(widget.order.id);
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
                         ..showSnackBar(
@@ -166,83 +191,85 @@ class OrderTrackingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isCancelled = order.status == OrderStatus.cancelled;
-    final currentIndex = isCancelled ? -1 : _steps.indexOf(order.status);
+    // البحث عن الطلب المحدث في القائمة
+    final currentOrder = widget.orders.orders.firstWhere(
+      (o) => o.id == widget.order.id,
+      orElse: () => widget.order,
+    );
+
+    final isCancelled = currentOrder.status == OrderStatus.cancelled;
+    final currentIndex = isCancelled ? -1 : _steps.indexOf(currentOrder.status);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
-        child: ListenableBuilder(
-          listenable: orders,
-          builder: (context, child) => Column(
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
-                child: Row(
-                  children: [
-                    const BackButton(color: AppColors.primary),
-                    const SizedBox(width: 4),
-                    const Expanded(
-                      child: Text(
-                        'تتبع الطلب',
-                        style: TextStyle(
-                          fontFamily: AppTextStyles.fontFamily,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
+              child: Row(
+                children: [
+                  const BackButton(color: AppColors.primary),
+                  const SizedBox(width: 4),
+                  const Expanded(
+                    child: Text(
+                      'تتبع الطلب',
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                children: [
+                  _buildHeaderCard(currentOrder),
+                  const SizedBox(height: 12),
+                  _buildPickupCard(currentOrder),
+                  const SizedBox(height: 20),
+                  if (isCancelled) _buildCancelledBanner(),
+                  if (isCancelled) const SizedBox(height: 16),
+                  _buildTimeline(currentIndex),
+                  if (currentOrder.cancellable) ...[
+                    const SizedBox(height: 24),
+                    GestureDetector(
+                      onTap: () => _showCancelSheet(context),
+                      child: Container(
+                        height: 50,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: const Color(0xFFD32F2F)),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'إلغاء الطلب',
+                          style: TextStyle(
+                            fontFamily: AppTextStyles.fontFamily,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFD32F2F),
+                          ),
                         ),
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  children: [
-                    _buildHeaderCard(),
-                    const SizedBox(height: 12),
-                    _buildPickupCard(),
-                    const SizedBox(height: 20),
-                    if (isCancelled) _buildCancelledBanner(),
-                    if (isCancelled) const SizedBox(height: 16),
-                    _buildTimeline(currentIndex),
-                    if (order.cancellable) ...[
-                      const SizedBox(height: 24),
-                      GestureDetector(
-                        onTap: () => _showCancelSheet(context),
-                        child: Container(
-                          height: 50,
-                          decoration: BoxDecoration(
-                            border:
-                                Border.all(color: const Color(0xFFD32F2F)),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Text(
-                            'إلغاء الطلب',
-                            style: TextStyle(
-                              fontFamily: AppTextStyles.fontFamily,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFFD32F2F),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildHeaderCard() {
+  Widget _buildHeaderCard(OrderModel order) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -308,7 +335,7 @@ class OrderTrackingScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPickupCard() {
+  Widget _buildPickupCard(OrderModel order) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(

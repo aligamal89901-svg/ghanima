@@ -15,112 +15,70 @@ class SupabaseService {
   static List<Offer> cachedOffers = [];
 
   static Future<void> initialize() async {
-    await Supabase.initialize(
-      url: _url,
-      publishableKey: _anonKey,
-    );
+    await Supabase.initialize(url: _url, publishableKey: _anonKey);
     client = Supabase.instance.client;
   }
 
   static Future<void> prefetchHomeData() async {
-    try {
-      cachedProducts = await fetchProducts();
-    } catch (e) {
-      debugPrint('Prefetch products error: $e');
-    }
-    try {
-      cachedOffers = await fetchOffers();
-    } catch (e) {
-      debugPrint('Prefetch offers error: $e');
-    }
+    try { cachedProducts = await fetchProducts(); } catch (e) { debugPrint('Prefetch products error: $e'); }
+    try { cachedOffers = await fetchOffers(); } catch (e) { debugPrint('Prefetch offers error: $e'); }
   }
 
   static Future<List<Product>> fetchProducts() async {
-    final response = await client
-        .from('products')
-        .select()
-        .order('created_at', ascending: false);
+    final response = await client.from('products').select().order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
     return [
       for (final r in rows)
         Product(
-          id: r['id'] as String,
-          name: r['name'] as String,
-          price: double.parse(r['price'].toString()),
-          unit: (r['unit'] as String?) ?? '',
-          categoryId: r['category_id'] as String,
-          description: (r['description'] as String?) ?? '',
+          id: r['id'] as String, name: r['name'] as String,
+          price: double.parse(r['price'].toString()), unit: (r['unit'] as String?) ?? '',
+          categoryId: r['category_id'] as String, description: (r['description'] as String?) ?? '',
           imageUrl: r['image_url'] as String?,
         ),
     ];
   }
 
   static Future<List<Offer>> fetchOffers() async {
-    final response = await client
-        .from('offers')
-        .select()
-        .order('created_at', ascending: false);
+    final response = await client.from('offers').select().order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
     return [
       for (final r in rows)
         Offer(
-          id: r['id'] as String,
-          title: r['title'] as String,
-          subtitle: (r['subtitle'] as String?) ?? '',
-          badge: (r['badge'] as String?) ?? '',
-          discountPercent: (r['discount_percent'] as num).toInt(),
-          categoryId: r['category_id'] as String,
-          colorStart: Color((r['color_start'] as num).toInt()),
-          colorEnd: Color((r['color_end'] as num).toInt()),
-          endAt: DateTime.parse(r['end_at'] as String),
-          imageUrl: r['image_url'] as String?,
+          id: r['id'] as String, title: r['title'] as String,
+          subtitle: (r['subtitle'] as String?) ?? '', badge: (r['badge'] as String?) ?? '',
+          discountPercent: (r['discount_percent'] as num).toInt(), categoryId: r['category_id'] as String,
+          colorStart: Color((r['color_start'] as num).toInt()), colorEnd: Color((r['color_end'] as num).toInt()),
+          endAt: DateTime.parse(r['end_at'] as String), imageUrl: r['image_url'] as String?,
         ),
     ];
   }
 
   static Future<void> placeOrder({
-    required String orderId,
-    required String customerName,
-    required String customerPhone,
-    required String pickupLabel,
-    String? note,
-    required double total,
-    required List<OrderItem> items,
+    required String orderId, required String customerName, required String customerPhone,
+    required String pickupLabel, String? note, required double total, required List<OrderItem> items,
+    double? latitude, double? longitude, String? customAddress, // <-- جديد
   }) async {
     final orderRow = {
-      'id': orderId,
-      'customer_name': customerName,
-      'customer_phone': customerPhone,
-      'pickup_label': pickupLabel,
-      'note': note,
-      'total': total,
-      'status': 'received',
+      'id': orderId, 'customer_name': customerName, 'customer_phone': customerPhone,
+      'pickup_label': pickupLabel, 'note': note, 'total': total, 'status': 'received',
       'created_at': DateTime.now().toIso8601String(),
+      'latitude': latitude,       // <-- جديد
+      'longitude': longitude,     // <-- جديد
+      'custom_address': customAddress, // <-- جديد
     };
     await client.from('orders').insert(orderRow);
 
     final itemRows = [
       for (final item in items)
-        {
-          'order_id': orderId,
-          'product_id': item.product.id,
-          'product_name': item.product.name,
-          'product_price': item.product.price,
-          'quantity': item.quantity,
-        },
+        {'order_id': orderId, 'product_id': item.product.id, 'product_name': item.product.name,
+         'product_price': item.product.price, 'quantity': item.quantity},
     ];
-    if (itemRows.isNotEmpty) {
-      await client.from('order_items').insert(itemRows);
-    }
+    if (itemRows.isNotEmpty) await client.from('order_items').insert(itemRows);
   }
 
   static Future<List<OrderModel>> fetchMyOrders() async {
-    final response = await client
-        .from('orders')
-        .select()
-        .order('created_at', ascending: false);
+    final response = await client.from('orders').select().order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
-
     final allItems = await client.from('order_items').select();
     final itemRows = List<Map<String, dynamic>>.from(allItems);
     final byOrder = <String, List<Map<String, dynamic>>>{};
@@ -136,41 +94,28 @@ class SupabaseService {
           items: [
             for (final r in (byOrder[row['id']] ?? const []))
               OrderItem(
-                product: Product(
-                  id: (r['product_id'] as String?) ?? '',
-                  name: (r['product_name'] as String?) ?? '',
-                  price: double.parse(r['product_price'].toString()),
-                  unit: '',
-                  categoryId: '',
-                  description: '',
-                ),
+                product: Product(id: (r['product_id'] as String?) ?? '', name: (r['product_name'] as String?) ?? '',
+                price: double.parse(r['product_price'].toString()), unit: '', categoryId: '', description: ''),
                 quantity: (r['quantity'] as num).toInt(),
               ),
           ],
           total: double.parse(row['total'].toString()),
           createdAt: DateTime.parse(row['created_at'] as String).toLocal(),
-          customerName: row['customer_name'] as String,
-          customerPhone: row['customer_phone'] as String,
-          pickupLabel: row['pickup_label'] as String,
-          note: (row['note'] as String?) ?? '',
-          status: OrderStatus.values.firstWhere(
-            (s) => s.name == row['status'],
-            orElse: () => OrderStatus.received,
-          ),
+          customerName: row['customer_name'] as String, customerPhone: row['customer_phone'] as String,
+          pickupLabel: row['pickup_label'] as String, note: (row['note'] as String?) ?? '',
+          latitude: (row['latitude'] as num?)?.toDouble(),       // <-- جديد
+          longitude: (row['longitude'] as num?)?.toDouble(),     // <-- جديد
+          customAddress: row['custom_address'] as String?,       // <-- جديد
+          status: OrderStatus.values.firstWhere((s) => s.name == row['status'], orElse: () => OrderStatus.received),
         ),
     ];
   }
 
-  // ===== Store Info =====
   static Future<StoreInfo?> fetchStoreInfo() async {
     try {
       final response = await client.from('store_settings').select().maybeSingle();
-      if (response != null) {
-        return StoreInfo.fromRow(response);
-      }
-    } catch (e) {
-      debugPrint('Fetch store info error: $e');
-    }
+      if (response != null) return StoreInfo.fromRow(response);
+    } catch (e) { debugPrint('Fetch store info error: $e'); }
     return null;
   }
 }
