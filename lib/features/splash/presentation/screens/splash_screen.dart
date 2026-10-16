@@ -4,13 +4,20 @@ import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/presentation/screens/auth_screen.dart';
 import '../../../cart/cart_controller.dart';
+import '../../../drivers/drivers_controller.dart';
 import '../../../favorites/favorite_controller.dart';
 
 class SplashScreen extends StatefulWidget {
   final CartController cart;
   final FavoriteController favorites;
+  final DriversController drivers;
 
-  const SplashScreen({super.key, required this.cart, required this.favorites});
+  const SplashScreen({
+    super.key,
+    required this.cart,
+    required this.favorites,
+    required this.drivers,
+  });
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -50,6 +57,7 @@ class _SplashScreenState extends State<SplashScreen>
             builder: (context) => AuthScreen(
               cart: widget.cart,
               favorites: widget.favorites,
+              drivers: widget.drivers,
             ),
           ),
         );

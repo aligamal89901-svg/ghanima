@@ -6,19 +6,21 @@ import '../../features/favorites/favorite_controller.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/home/presentation/screens/offers/offers_screen.dart';
 import '../../features/orders/orders_controller.dart';
-import '../../features/orders/presentation/screens/orders_screen.dart';
+import '../../features/drivers/drivers_controller.dart';
 import '../theme/app_theme.dart';
 import 'floating_bottom_nav.dart';
 
 class ShellScreen extends StatefulWidget {
   final CartController cart;
   final FavoriteController favorites;
+  final DriversController drivers;
   final int initialIndex;
 
   const ShellScreen({
     super.key,
     required this.cart,
     required this.favorites,
+    required this.drivers,
     this.initialIndex = 0,
   });
 
@@ -92,20 +94,17 @@ class _ShellScreenState extends State<ShellScreen>
                 cart: widget.cart,
                 favorites: widget.favorites,
                 orders: _orders,
+                drivers: widget.drivers,
                 externalCategoryFilter: _homeCategoryFilter,
               ),
               OffersScreen(cart: widget.cart, onShopOffer: _shopOffer),
               CartScreen(
                 cart: widget.cart,
                 orders: _orders,
+                drivers: widget.drivers,
                 embedded: true,
                 onBrowseProducts: () => _changeTab(0),
                 onBackToHome: _backToHomeFromCart,
-              ),
-              OrdersScreen(
-                orders: _orders,
-                embedded: true,
-                onBrowseProducts: () => _changeTab(0),
               ),
               AccountScreen(
                 favorites: widget.favorites,

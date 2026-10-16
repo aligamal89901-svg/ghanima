@@ -4,6 +4,7 @@ import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/cart/cart_controller.dart';
 import 'features/favorites/favorite_controller.dart';
+import 'features/drivers/drivers_controller.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 
 void main() async {
@@ -18,6 +19,7 @@ class MyApp extends StatelessWidget {
 
   final CartController cart = CartController();
   final FavoriteController favorites = FavoriteController();
+  final DriversController drivers = DriversController();
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +27,7 @@ class MyApp extends StatelessWidget {
       title: AppConstants.storeName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: SplashScreen(cart: cart, favorites: favorites),
+      home: SplashScreen(cart: cart, favorites: favorites, drivers: drivers),
     );
   }
 }

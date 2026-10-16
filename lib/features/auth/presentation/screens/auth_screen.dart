@@ -4,13 +4,20 @@ import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/shell_screen.dart';
 import '../../../cart/cart_controller.dart';
+import '../../../drivers/drivers_controller.dart';
 import '../../../favorites/favorite_controller.dart';
 
 class AuthScreen extends StatefulWidget {
   final CartController cart;
   final FavoriteController favorites;
+  final DriversController drivers;
 
-  const AuthScreen({super.key, required this.cart, required this.favorites});
+  const AuthScreen({
+    super.key,
+    required this.cart,
+    required this.favorites,
+    required this.drivers,
+  });
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -75,6 +82,7 @@ class _AuthScreenState extends State<AuthScreen>
         builder: (context) => ShellScreen(
           cart: widget.cart,
           favorites: widget.favorites,
+          drivers: widget.drivers,
         ),
       ),
     );

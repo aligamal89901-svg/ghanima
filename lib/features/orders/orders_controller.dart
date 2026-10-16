@@ -69,6 +69,7 @@ class OrdersController extends ChangeNotifier {
     double? latitude,
     double? longitude,
     String? customAddress,
+    String? driverId, // تمت الإضافة لدعم المندوب
   }) {
     final order = OrderModel(
       id: 'G-${DateTime.now().millisecondsSinceEpoch % 100000}',
@@ -82,6 +83,7 @@ class OrdersController extends ChangeNotifier {
       latitude: latitude,
       longitude: longitude,
       customAddress: customAddress,
+      driverId: driverId, // تمت الإضافة لدعم المندوب
     );
     _orders.insert(0, order);
     notifyListeners();
@@ -97,6 +99,7 @@ class OrdersController extends ChangeNotifier {
       latitude: latitude,
       longitude: longitude,
       customAddress: customAddress,
+      driverId: driverId, // تمت الإضافة لدعم المندوب
     ).catchError((e) {
       debugPrint('Place order cloud error: $e');
     });

@@ -5,6 +5,7 @@ import '../../../cart/cart_controller.dart';
 import '../../../cart/presentation/screens/cart_screen.dart';
 import '../../../favorites/favorite_controller.dart';
 import '../../../orders/orders_controller.dart';
+import '../../../drivers/drivers_controller.dart';
 import '../../data/home_repository.dart';
 import '../../data/models/category.dart';
 import '../../data/models/offer.dart';
@@ -17,6 +18,7 @@ class HomeScreen extends StatefulWidget {
   final CartController cart;
   final FavoriteController favorites;
   final OrdersController orders;
+  final DriversController drivers;
   final ValueNotifier<String?>? externalCategoryFilter;
 
   const HomeScreen({
@@ -24,6 +26,7 @@ class HomeScreen extends StatefulWidget {
     required this.cart,
     required this.favorites,
     required this.orders,
+    required this.drivers,
     this.externalCategoryFilter,
   });
 
@@ -92,6 +95,7 @@ class _HomeScreenState extends State<HomeScreen>
         builder: (context) => CartScreen(
           cart: widget.cart,
           orders: widget.orders,
+          drivers: widget.drivers,
         ),
       ),
     );

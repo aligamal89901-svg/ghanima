@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../home/data/models/product.dart'; // <-- تم تصحيح المسار
+import '../../../home/data/models/product.dart';
 
 enum OrderStatus { received, reviewing, preparing, ready, completed, cancelled }
 
@@ -21,6 +21,7 @@ class OrderModel {
   final double? latitude;
   final double? longitude;
   final String? customAddress;
+  final String? driverId;
   OrderStatus status;
 
   OrderModel({
@@ -35,6 +36,7 @@ class OrderModel {
     this.latitude,
     this.longitude,
     this.customAddress,
+    this.driverId,
     this.status = OrderStatus.received,
   });
 
@@ -48,22 +50,34 @@ class OrderModel {
 
 String orderStatusLabel(OrderStatus status) {
   switch (status) {
-    case OrderStatus.received: return 'تم الاستلام';
-    case OrderStatus.reviewing: return 'قيد المراجعة';
-    case OrderStatus.preparing: return 'جاري التجهيز';
-    case OrderStatus.ready: return 'جاهز للاستلام';
-    case OrderStatus.completed: return 'مكتمل';
-    case OrderStatus.cancelled: return 'ملغي';
+    case OrderStatus.received:
+      return 'تم الاستلام';
+    case OrderStatus.reviewing:
+      return 'قيد المراجعة';
+    case OrderStatus.preparing:
+      return 'جاري التجهيز';
+    case OrderStatus.ready:
+      return 'جاهز للاستلام';
+    case OrderStatus.completed:
+      return 'مكتمل';
+    case OrderStatus.cancelled:
+      return 'ملغي';
   }
 }
 
 Color orderStatusColor(OrderStatus status) {
   switch (status) {
-    case OrderStatus.received: return const Color(0xFF2E9E63);
-    case OrderStatus.reviewing: return const Color(0xFFE8833A);
-    case OrderStatus.preparing: return const Color(0xFFC2185B);
-    case OrderStatus.ready: return const Color(0xFF1E6E42);
-    case OrderStatus.completed: return const Color(0xFF6B7280);
-    case OrderStatus.cancelled: return const Color(0xFFD32F2F);
+    case OrderStatus.received:
+      return const Color(0xFF2E9E63);
+    case OrderStatus.reviewing:
+      return const Color(0xFFE8833A);
+    case OrderStatus.preparing:
+      return const Color(0xFFC2185B);
+    case OrderStatus.ready:
+      return const Color(0xFF1E6E42);
+    case OrderStatus.completed:
+      return const Color(0xFF6B7280);
+    case OrderStatus.cancelled:
+      return const Color(0xFFD32F2F);
   }
 }

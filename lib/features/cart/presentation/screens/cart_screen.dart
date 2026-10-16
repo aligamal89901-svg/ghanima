@@ -4,12 +4,14 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../home/data/home_repository.dart';
 import '../../../home/data/models/category.dart';
 import '../../../orders/orders_controller.dart';
+import '../../../drivers/drivers_controller.dart';
 import '../../cart_controller.dart';
 import 'checkout_screen.dart';
 
 class CartScreen extends StatefulWidget {
   final CartController cart;
   final OrdersController orders;
+  final DriversController drivers;
   final bool embedded;
   final VoidCallback? onBrowseProducts;
   final VoidCallback? onBackToHome;
@@ -18,6 +20,7 @@ class CartScreen extends StatefulWidget {
     super.key,
     required this.cart,
     required this.orders,
+    required this.drivers,
     this.embedded = false,
     this.onBrowseProducts,
     this.onBackToHome,
@@ -45,6 +48,7 @@ class _CartScreenState extends State<CartScreen> {
         builder: (context) => CheckoutScreen(
           cart: widget.cart,
           orders: widget.orders,
+          drivers: widget.drivers,
           onBackToHome: widget.onBackToHome,
         ),
       ),
@@ -331,7 +335,7 @@ class _CartScreenState extends State<CartScreen> {
               SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  'الاستلام من المتجر — بدون توصيل',
+                  'يمكنك اختيار طريقة الاستلام في الخطوة التالية',
                   style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 12,
