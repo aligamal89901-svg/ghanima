@@ -57,6 +57,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _selectedShift = current ?? StoreHours.nextShift(now);
     _nameController.text = SessionService.savedCustomerName ?? '';
     _phoneController.text = SessionService.savedCustomerPhone ?? '';
+    widget.drivers.refresh();
   }
 
   @override
@@ -92,6 +93,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           _latitude = position.latitude;
           _longitude = position.longitude;
           _isFetchingLocation = false;
+          _errorText = null;
         });
       } else {
         setState(() {
@@ -133,7 +135,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         return;
       }
       if (widget.cart.totalPrice < _selectedDriver!.minOrder) {
-        setState(() => _errorText = 'مبلغ الطلب (${widget.cart.totalPrice} ر.ي) أقل من الحد الأدنى للمندوب المختار (${_selectedDriver!.minOrder} ر.ي).');
+        setState(() => _errorText = 'مبلغ الطلب أقل من الحد الأدنى للمندوب المختار (${_selectedDriver!.minOrder.toStringAsFixed(0)} ر.ي).');
+        return;
+      }
+      if (_latitude == null || _longitude == null) {
+        setState(() => _errorText = 'يرجى تحديد موقع التوصيل عبر زر "موقعي الحالي".');
         return;
       }
     }
@@ -234,53 +240,60 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             const SizedBox(height: 8),
             _buildStatusBanner(),
             const SizedBox(height: 16),
-            const Text(
-              'طريقة الاستلام',
-              style: TextStyle(
-                fontFamily: AppTextStyles.fontFamily,
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
+            _sectionTitle('طريقة الاستلام', Icons.swap_horiz),
+            const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: _methodTile(false, 'استلام من المتجر 🏪')),
+                Expanded(
+                  child: _methodTile(
+                    isDelivery: false,
+                    icon: Icons.storefront_outlined,
+                    title: 'استلام من المتجر',
+                    subtitle: 'استلم طلبك مباشرة من المحل',
+                  ),
+                ),
                 const SizedBox(width: 10),
-                Expanded(child: _methodTile(true, 'توصيل للموقع 🚚')),
+                Expanded(
+                  child: _methodTile(
+                    isDelivery: true,
+                    icon: Icons.delivery_dining_outlined,
+                    title: 'توصيل للموقع',
+                    subtitle: 'يوصلك المندوب إلى موقعك',
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 16),
             if (_isDelivery) ...[
-              const Text(
-                'اختر المندوب',
-                style: TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
+              _sectionTitle('اختر المندوب', Icons.person_pin),
+              const SizedBox(height: 10),
               ListenableBuilder(
                 listenable: widget.drivers,
                 builder: (context, child) {
                   final activeDrivers = widget.drivers.items.where((d) => d.isActive).toList();
                   if (activeDrivers.isEmpty) {
                     return Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.divider),
                       ),
-                      child: const Text(
-                        'لا يوجد مندوبين متاحين حالياً.',
-                        style: TextStyle(
-                          fontFamily: AppTextStyles.fontFamily,
-                          fontSize: 13,
-                          color: AppColors.textSecondary,
-                        ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.info_outline, size: 18, color: AppColors.textSecondary),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'لا يوجد مندوبين متاحين حالياً.',
+                              style: TextStyle(
+                                fontFamily: AppTextStyles.fontFamily,
+                                fontSize: 13,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   }
@@ -291,29 +304,42 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               if (_driverErrorText != null) ...[
                 const SizedBox(height: 8),
-                Text(
-                  _driverErrorText!,
-                  style: const TextStyle(
-                    fontFamily: AppTextStyles.fontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFFD32F2F),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD32F2F).withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFD32F2F).withValues(alpha: 0.3)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, size: 16, color: Color(0xFFD32F2F)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _driverErrorText!,
+                          style: const TextStyle(
+                            fontFamily: AppTextStyles.fontFamily,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFD32F2F),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
               const SizedBox(height: 16),
+              _buildLocationCard(),
+              const SizedBox(height: 12),
+              _field(_addressController, 'تفاصيل إضافية للعنوان (مثال: بجوار المسجد)', lines: 2),
+              const SizedBox(height: 12),
+              _field(_noteController, 'ملاحظة اختيارية للمندوب', lines: 2),
             ],
             if (!_isDelivery) ...[
-              const Text(
-                'فترة الاستلام',
-                style: TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
+              _sectionTitle('فترة الاستلام', Icons.schedule),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(child: _shiftTile(PickupShift.morning)),
@@ -322,25 +348,43 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-            ],
-            _field(_nameController, 'اسم العميل الثلاثي'),
-            const SizedBox(height: 12),
-            _field(_phoneController, 'رقم الجوال', keyboard: TextInputType.phone),
-            const SizedBox(height: 16),
-            if (_isDelivery) ...[
-              _buildLocationCard(),
+              _field(_nameController, 'اسم العميل الثلاثي'),
               const SizedBox(height: 12),
-              _field(_addressController, 'تفاصيل إضافية للعنوان (مثال: بجوار المسجد)', lines: 2),
+              _field(_phoneController, 'رقم الجوال', keyboard: TextInputType.phone),
+              const SizedBox(height: 12),
+              _field(_noteController, 'ملاحظة اختيارية (مثال: الاتصال قبل الوصول)', lines: 2),
+            ],
+            if (_isDelivery) ...[
+              const SizedBox(height: 4),
+              _field(_nameController, 'اسم العميل الثلاثي'),
+              const SizedBox(height: 12),
+              _field(_phoneController, 'رقم الجوال', keyboard: TextInputType.phone),
             ],
             if (_errorText != null) ...[
               const SizedBox(height: 8),
-              Text(
-                _errorText!,
-                style: const TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFFD32F2F),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD32F2F).withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFD32F2F).withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline, size: 16, color: Color(0xFFD32F2F)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _errorText!,
+                        style: const TextStyle(
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFD32F2F),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -388,7 +432,37 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  Widget _methodTile(bool isDelivery, String label) {
+  Widget _sectionTitle(String title, IconData icon) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 16, color: AppColors.primary),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: const TextStyle(
+            fontFamily: AppTextStyles.fontFamily,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _methodTile({
+    required bool isDelivery,
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
     final isSelected = _isDelivery == isDelivery;
     return GestureDetector(
       onTap: () {
@@ -398,28 +472,82 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             _selectedDriver = null;
             _driverErrorText = null;
           }
+          _errorText = null;
         });
       },
-      child: Container(
-        height: 56,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary.withValues(alpha: 0.08) : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isSelected ? AppColors.primary : AppColors.divider,
             width: isSelected ? 2 : 1,
           ),
         ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppTextStyles.fontFamily,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: isSelected ? AppColors.primary : AppColors.textPrimary,
+        child: Column(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    gradient: isSelected
+                        ? const LinearGradient(
+                            colors: [AppColors.primary, AppColors.primaryDark],
+                            begin: AlignmentDirectional.topStart,
+                            end: AlignmentDirectional.bottomEnd,
+                          )
+                        : null,
+                    color: isSelected ? null : AppColors.background,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 22,
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                  ),
+                ),
+                if (isSelected)
+                  Positioned(
+                    top: -4,
+                    right: -4,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF2E9E63),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.check, size: 12, color: Colors.white),
+                    ),
+                  ),
+              ],
             ),
-          ),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              style: TextStyle(
+                fontFamily: AppTextStyles.fontFamily,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: isSelected ? AppColors.primary : AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: AppTextStyles.fontFamily,
+                fontSize: 10,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -432,7 +560,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return GestureDetector(
       onTap: () {
         if (!isSelectable) {
-          setState(() => _driverErrorText = 'عذراً، الحد الأدنى لطلب هذا المندوب هو ${driver.minOrder} ر.ي');
+          setState(() => _driverErrorText = 'الحد الأدنى لطلب هذا المندوب ${driver.minOrder.toStringAsFixed(0)} ر.ي، ومبلغ طلبك الحالي ${widget.cart.totalPrice.toStringAsFixed(0)} ر.ي.');
           return;
         }
         setState(() {
@@ -441,76 +569,149 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           _errorText = null;
         });
       },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary.withValues(alpha: 0.08) : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: isSelected
-                ? AppColors.primary
-                : (isSelectable ? AppColors.divider : const Color(0xFFD32F2F).withValues(alpha: 0.3)),
-            width: isSelected ? 2 : 1,
+      child: Opacity(
+        opacity: isSelectable || isSelected ? 1 : 0.6,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.primary.withValues(alpha: 0.08) : AppColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: isSelected ? AppColors.primary : AppColors.divider,
+              width: isSelected ? 2 : 1,
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.background,
+                  border: Border.all(color: AppColors.divider),
+                ),
+                child: driver.photoUrl != null && driver.photoUrl!.isNotEmpty
+                    ? ClipOval(
+                        child: Image.network(
+                          driver.photoUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const Icon(Icons.person_outline, color: AppColors.primary, size: 26),
+                        ),
+                      )
+                    : const Icon(Icons.person_outline, color: AppColors.primary, size: 26),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      driver.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        _badge(
+                          icon: driver.vehicleType == 'car' ? Icons.directions_car : Icons.two_wheeler,
+                          label: driver.vehicleType == 'car' ? 'سيارة' : 'دراجة',
+                        ),
+                        const SizedBox(width: 6),
+                        _badge(icon: Icons.schedule, label: '${driver.avgTimeMinutes} دقيقة'),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(
+                          isSelectable ? Icons.check_circle_outline : Icons.lock_outline,
+                          size: 13,
+                          color: isSelectable ? const Color(0xFF2E9E63) : const Color(0xFFD32F2F),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'أدنى طلب ${driver.minOrder.toStringAsFixed(0)} ر.ي',
+                          style: TextStyle(
+                            fontFamily: AppTextStyles.fontFamily,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: isSelectable ? AppColors.textSecondary : const Color(0xFFD32F2F),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    driver.name,
+                    driver.deliveryFee.toStringAsFixed(0),
                     style: const TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${driver.vehicleType == 'car' ? '🚗 سيارة' : '🏍️ دراجة'} • ${driver.avgTimeMinutes} دقيقة',
-                    style: const TextStyle(
+                  const Text(
+                    'رسوم التوصيل',
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
-                      fontSize: 12,
+                      fontSize: 9,
                       color: AppColors.textSecondary,
                     ),
                   ),
+                  const SizedBox(height: 6),
+                  Icon(
+                    isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                    color: isSelected ? AppColors.primary : AppColors.divider,
+                    size: 22,
+                  ),
                 ],
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${driver.deliveryFee} ر.ي',
-                  style: const TextStyle(
-                    fontFamily: AppTextStyles.fontFamily,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
-                  ),
-                ),
-                Text(
-                  'أدنى طلب: ${driver.minOrder} ر.ي',
-                  style: TextStyle(
-                    fontFamily: AppTextStyles.fontFamily,
-                    fontSize: 11,
-                    color: isSelectable ? AppColors.textSecondary : const Color(0xFFD32F2F),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              isSelected ? Icons.check_circle : (isSelectable ? Icons.radio_button_unchecked : Icons.block),
-              color: isSelected ? AppColors.primary : (isSelectable ? AppColors.divider : const Color(0xFFD32F2F)),
-              size: 24,
-            ),
-          ],
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _badge({required IconData icon, required String label}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: AppColors.textSecondary),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -520,18 +721,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _latitude != null ? const Color(0xFF2E9E63) : AppColors.divider),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: _latitude != null ? const Color(0xFF2E9E63) : AppColors.divider,
+          width: _latitude != null ? 2 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.location_on_outlined,
-                color: _latitude != null ? const Color(0xFF2E9E63) : AppColors.primary,
-                size: 22,
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: (_latitude != null ? const Color(0xFF2E9E63) : AppColors.primary).withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.location_on_outlined,
+                  color: _latitude != null ? const Color(0xFF2E9E63) : AppColors.primary,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -571,7 +782,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
@@ -593,7 +804,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       side: const BorderSide(color: AppColors.primary),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
@@ -626,14 +837,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFF2E9E63).withValues(alpha: 0.35)),
         ),
-        child: Row(
+        child: const Row(
           children: [
-            const Icon(Icons.store_outlined, size: 18, color: Color(0xFF2E9E63)),
-            const SizedBox(width: 8),
+            Icon(Icons.store_outlined, size: 18, color: Color(0xFF2E9E63)),
+            SizedBox(width: 8),
             Expanded(
               child: Text(
                 'المحل مفتوح الآن.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -652,14 +863,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.secondary.withValues(alpha: 0.35)),
       ),
-      child: Row(
+      child: const Row(
         children: [
-          const Icon(Icons.info_outline, size: 18, color: AppColors.secondary),
-          const SizedBox(width: 8),
+          Icon(Icons.info_outline, size: 18, color: AppColors.secondary),
+          SizedBox(width: 8),
           Expanded(
             child: Text(
               'المحل مغلق حاليًا.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -840,7 +1051,7 @@ class _ConfirmSheet extends StatelessWidget {
                 _row('رقم الجوال', customerPhone, ltr: true),
                 if (hasLocation) ...[
                   _divider(),
-                  _row('موقع التوصيل', 'تم تحديده عبر GPS ✓', color: const Color(0xFF2E9E63)),
+                  _row('موقع التوصيل', 'تم تحديده عبر GPS', color: const Color(0xFF2E9E63)),
                 ],
                 if (customAddress != null) ...[
                   _divider(),
