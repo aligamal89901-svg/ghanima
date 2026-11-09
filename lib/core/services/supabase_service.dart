@@ -66,6 +66,53 @@ class SupabaseService {
     return List<Map<String, dynamic>>.from(response);
   }
 
+  static Future<Map<String, dynamic>?> fetchDriverById(String id) async {
+    final response = await client.from('drivers').select().eq('id', id).maybeSingle();
+    return response == null ? null : Map<String, dynamic>.from(response);
+  }
+
+  static Future<Map<String, dynamic>?> fetchOrderById(String id) async {
+    final response = await client.from('orders').select().eq('id', id).maybeSingle();
+    return response == null ? null : Map<String, dynamic>.from(response);
+  }
+
+  static Future<Map<String, dynamic>?> fetchDeliveryByOrder(String orderId) async {
+    final response = await client.from('deliveries').select().eq('order_id', orderId).maybeSingle();
+    return response == null ? null : Map<String, dynamic>.from(response);
+  }
+
+  static Future<Map<String, dynamic>?> fetchDeliveryById(String id) async {
+    final response = await client.from('deliveries').select().eq('id', id).maybeSingle();
+    return response == null ? null : Map<String, dynamic>.from(response);
+  }
+
+  static Future<List<Map<String, dynamic>>> fetchMessages(String deliveryId) async {
+    final response = await client.from('messages').select().eq('delivery_id', deliveryId).order('created_at', ascending: true);
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  static Future<void> sendMessage({
+    required String deliveryId,
+    required String senderType,
+    required String senderName,
+    required String message,
+  }) async {
+    await client.from('messages').insert({
+      'delivery_id': deliveryId,
+      'sender_type': senderType,
+      'sender_name': senderName,
+      'message': message,
+    });
+  }
+
+  static Future<void> endDeliverySession(String deliveryId) async {
+    await client.from('deliveries').update({
+      'chat_enabled': false,
+      'status': 'delivered',
+      'updated_at': DateTime.now().toIso8601String(),
+    }).eq('id', deliveryId);
+  }
+
   static Future<void> placeOrder({
     required String orderId,
     required String customerName,

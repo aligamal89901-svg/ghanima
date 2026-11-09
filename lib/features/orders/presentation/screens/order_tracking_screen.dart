@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
+import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../chat/presentation/screens/chat_screen.dart';
 import '../../orders_controller.dart';
 import '../../data/models/order_model.dart';
 
@@ -21,6 +23,14 @@ class OrderTrackingScreen extends StatefulWidget {
 
 class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   Timer? _pollTimer;
+  Timer? _chatTimer;
+
+  String? _deliveryId;
+  bool _chatEnabled = false;
+  bool _sessionEnded = false;
+  String? _driverName;
+  String? _driverPhoto;
+  bool _loadingChat = false;
 
   static const List<OrderStatus> _steps = [
     OrderStatus.received,
@@ -33,17 +43,53 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   @override
   void initState() {
     super.initState();
-    // تحديث تلقائي كل ثانيتين
     _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
-      if (mounted) {
-        setState(() {});
-      }
+      if (mounted) setState(() {});
     });
+    if (widget.order.driverId != null && widget.order.driverId!.isNotEmpty) {
+      _loadDeliveryInfo();
+      _chatTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+        if (mounted && _deliveryId != null) _refreshDelivery();
+      });
+    }
+  }
+
+  Future<void> _loadDeliveryInfo() async {
+    setState(() => _loadingChat = true);
+    try {
+      final driverRow = await SupabaseService.fetchDriverById(widget.order.driverId!);
+      if (!mounted) return;
+      setState(() {
+        _driverName = driverRow?['name'] as String?;
+        _driverPhoto = driverRow?['photo_url'] as String?;
+      });
+      await _refreshDelivery();
+    } catch (e) {
+      debugPrint('Load delivery info error: $e');
+    } finally {
+      if (mounted) setState(() => _loadingChat = false);
+    }
+  }
+
+  Future<void> _refreshDelivery() async {
+    try {
+      final row = await SupabaseService.fetchDeliveryByOrder(widget.order.id);
+      if (!mounted) return;
+      if (row != null) {
+        setState(() {
+          _deliveryId = row['id'] as String;
+          _chatEnabled = (row['chat_enabled'] as bool?) ?? false;
+          final status = row['status'] as String?;
+          _sessionEnded = status == 'delivered' || status == 'cancelled';
+        });
+      }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _pollTimer?.cancel();
+    _chatTimer?.cancel();
     super.dispose();
   }
 
@@ -62,6 +108,20 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
       case OrderStatus.cancelled:
         return Icons.cancel_outlined;
     }
+  }
+
+  void _openChat() {
+    final deliveryId = _deliveryId;
+    if (deliveryId == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => ChatScreen(
+          deliveryId: deliveryId,
+          meType: 'customer',
+          meName: widget.order.customerName,
+        ),
+      ),
+    );
   }
 
   void _showCancelSheet(BuildContext context) {
@@ -191,7 +251,6 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // البحث عن الطلب المحدث في القائمة
     final currentOrder = widget.orders.orders.firstWhere(
       (o) => o.id == widget.order.id,
       orElse: () => widget.order,
@@ -199,6 +258,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     final isCancelled = currentOrder.status == OrderStatus.cancelled;
     final currentIndex = isCancelled ? -1 : _steps.indexOf(currentOrder.status);
+    final isDelivery = currentOrder.driverId != null && currentOrder.driverId!.isNotEmpty;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -233,6 +293,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   _buildHeaderCard(currentOrder),
                   const SizedBox(height: 12),
                   _buildPickupCard(currentOrder),
+                  if (isDelivery) ...[
+                    const SizedBox(height: 12),
+                    _buildDriverCard(),
+                    const SizedBox(height: 12),
+                    _buildChatButton(),
+                  ],
                   const SizedBox(height: 20),
                   if (isCancelled) _buildCancelledBanner(),
                   if (isCancelled) const SizedBox(height: 16),
@@ -263,6 +329,230 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDriverCard() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.background,
+              border: Border.all(color: AppColors.divider),
+            ),
+            child: _driverPhoto != null && _driverPhoto!.isNotEmpty
+                ? ClipOval(
+                    child: Image.network(
+                      _driverPhoto!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Icon(Icons.person_outline, color: AppColors.primary, size: 26),
+                    ),
+                  )
+                : const Icon(Icons.person_outline, color: AppColors.primary, size: 26),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'المندوب المسؤول',
+                  style: TextStyle(
+                    fontFamily: AppTextStyles.fontFamily,
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _loadingChat ? '...' : (_driverName ?? 'المندوب'),
+                  style: const TextStyle(
+                    fontFamily: AppTextStyles.fontFamily,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.delivery_dining_outlined, color: AppColors.primary, size: 20),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChatButton() {
+    if (_loadingChat) {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    if (_deliveryId == null) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.info_outline, size: 18, color: AppColors.textSecondary),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'سيتم تفعيل المحادثة مع المندوب قريبًا.',
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_sessionEnded) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF6B7280).withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFF6B7280).withValues(alpha: 0.3)),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.lock_outline, size: 18, color: Color(0xFF6B7280)),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'انتهت جلسة هذه المحادثة بعد التسليم.',
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF6B7280),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (!_chatEnabled) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.secondary.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.hourglass_bottom, size: 18, color: AppColors.secondary),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'تُفتح المحادثة مع ${_driverName ?? 'المندوب'} تلقائيًا عند تجهيز الطلب.',
+                style: const TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.secondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return GestureDetector(
+      onTap: _openChat,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [AppColors.primary, AppColors.primaryDark],
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+          ),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 18),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'محادثة ${_driverName ?? 'المندوب'}',
+                    style: const TextStyle(
+                      fontFamily: AppTextStyles.fontFamily,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  const Text(
+                    'الطلب جاهز للتسليم · اضغط للمحادثة',
+                    style: TextStyle(
+                      fontFamily: AppTextStyles.fontFamily,
+                      fontSize: 11,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_back, color: Colors.white, size: 20),
           ],
         ),
       ),
@@ -424,9 +714,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   height: 24,
                   child: Container(
                     width: 2,
-                    color: i < currentIndex
-                        ? AppColors.primary
-                        : AppColors.divider,
+                    color: i < currentIndex ? AppColors.primary : AppColors.divider,
                   ),
                 ),
               ),
@@ -471,9 +759,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 14,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                  color: isActive
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
+                  color: isActive ? AppColors.textPrimary : AppColors.textSecondary,
                 ),
               ),
               if (isCurrent)
