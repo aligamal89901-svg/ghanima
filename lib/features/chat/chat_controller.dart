@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/services/supabase_service.dart';
@@ -11,6 +12,7 @@ class ChatController extends ChangeNotifier {
   final List<ChatMessage> _messages = [];
   RealtimeChannel? _msgChannel;
   RealtimeChannel? _delChannel;
+  Timer? _pollTimer;
   bool _sending = false;
 
   Delivery? get delivery => _delivery;
@@ -27,6 +29,37 @@ class ChatController extends ChangeNotifier {
     _messages.addAll(rows.map((r) => ChatMessage.fromRow(r)));
     notifyListeners();
     _subscribe(deliveryId);
+    _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) => _pollRefresh());
+  }
+
+  Future<void> _pollRefresh() async {
+    if (_deliveryId == null) return;
+    try {
+      final rows = await SupabaseService.fetchMessages(_deliveryId!);
+      final fresh = rows.map((r) => ChatMessage.fromRow(r)).toList();
+      bool changed = fresh.length != _messages.length;
+      if (!changed) {
+        for (int i = 0; i < fresh.length; i++) {
+          if (fresh[i].id != _messages[i].id) {
+            changed = true;
+            break;
+          }
+        }
+      }
+      if (changed) {
+        _messages.clear();
+        _messages.addAll(fresh);
+        notifyListeners();
+      }
+      final dRow = await SupabaseService.fetchDeliveryById(_deliveryId!);
+      if (dRow != null) {
+        final d = Delivery.fromRow(dRow);
+        if (_delivery == null || d.chatEnabled != _delivery!.chatEnabled || d.status != _delivery!.status) {
+          _delivery = d;
+          notifyListeners();
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> refreshDelivery() async {
@@ -45,11 +78,7 @@ class ChatController extends ChangeNotifier {
           event: PostgresChangeEvent.insert,
           schema: 'public',
           table: 'messages',
-          filter: PostgresChangeFilter(
-            type: PostgresChangeFilterType.eq,
-            column: 'delivery_id',
-            value: deliveryId,
-          ),
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'delivery_id', value: deliveryId),
           callback: (payload) {
             final msg = ChatMessage.fromRow(payload.newRecord);
             if (!_messages.any((m) => m.id == msg.id)) {
@@ -66,11 +95,7 @@ class ChatController extends ChangeNotifier {
           event: PostgresChangeEvent.update,
           schema: 'public',
           table: 'deliveries',
-          filter: PostgresChangeFilter(
-            type: PostgresChangeFilterType.eq,
-            column: 'id',
-            value: deliveryId,
-          ),
+          filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'id', value: deliveryId),
           callback: (payload) {
             _delivery = Delivery.fromRow(payload.newRecord);
             notifyListeners();
@@ -79,11 +104,7 @@ class ChatController extends ChangeNotifier {
         .subscribe();
   }
 
-  Future<bool> send({
-    required String senderType,
-    required String senderName,
-    required String text,
-  }) async {
+  Future<bool> send({required String senderType, required String senderName, required String text}) async {
     if (_delivery == null || !chatOpen || text.trim().isEmpty) return false;
     _sending = true;
     notifyListeners();
@@ -116,6 +137,7 @@ class ChatController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     if (_msgChannel != null) _client.removeChannel(_msgChannel!);
     if (_delChannel != null) _client.removeChannel(_delChannel!);
     super.dispose();

@@ -6,6 +6,7 @@ import '../../features/favorites/favorite_controller.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/home/presentation/screens/offers/offers_screen.dart';
 import '../../features/orders/orders_controller.dart';
+import '../../features/orders/presentation/screens/orders_screen.dart';
 import '../../features/drivers/drivers_controller.dart';
 import '../theme/app_theme.dart';
 import 'floating_bottom_nav.dart';
@@ -105,6 +106,11 @@ class _ShellScreenState extends State<ShellScreen>
                 embedded: true,
                 onBrowseProducts: () => _changeTab(0),
                 onBackToHome: _backToHomeFromCart,
+              ),
+              OrdersScreen(
+                orders: _orders,
+                embedded: true,
+                onBrowseProducts: () => _changeTab(0),
               ),
               AccountScreen(
                 favorites: widget.favorites,
