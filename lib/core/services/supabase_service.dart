@@ -44,20 +44,22 @@ class SupabaseService {
   static Future<List<Offer>> fetchOffers() async {
     final response = await client.from('offers').select().order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
+    final now = DateTime.now();
     return [
       for (final r in rows)
-        Offer(
-          id: r['id'] as String,
-          title: r['title'] as String,
-          subtitle: (r['subtitle'] as String?) ?? '',
-          badge: (r['badge'] as String?) ?? '',
-          discountPercent: (r['discount_percent'] as num).toInt(),
-          categoryId: r['category_id'] as String,
-          colorStart: Color((r['color_start'] as num).toInt()),
-          colorEnd: Color((r['color_end'] as num).toInt()),
-          endAt: DateTime.parse(r['end_at'] as String),
-          imageUrl: r['image_url'] as String?,
-        ),
+        if (DateTime.parse(r['end_at'] as String).isAfter(now))
+          Offer(
+            id: r['id'] as String,
+            title: r['title'] as String,
+            subtitle: (r['subtitle'] as String?) ?? '',
+            badge: (r['badge'] as String?) ?? '',
+            discountPercent: (r['discount_percent'] as num).toInt(),
+            categoryId: r['category_id'] as String,
+            colorStart: Color((r['color_start'] as num).toInt()),
+            colorEnd: Color((r['color_end'] as num).toInt()),
+            endAt: DateTime.parse(r['end_at'] as String),
+            imageUrl: r['image_url'] as String?,
+          ),
     ];
   }
 
