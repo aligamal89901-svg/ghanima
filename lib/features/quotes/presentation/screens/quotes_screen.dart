@@ -9,8 +9,13 @@ import 'quote_preview_screen.dart';
 
 class QuotesScreen extends StatefulWidget {
   final QuotesController controller;
+  final bool isActive;
 
-  const QuotesScreen({super.key, required this.controller});
+  const QuotesScreen({
+    super.key,
+    required this.controller,
+    this.isActive = false,
+  });
 
   @override
   State<QuotesScreen> createState() => _QuotesScreenState();
@@ -19,33 +24,50 @@ class QuotesScreen extends StatefulWidget {
 class _QuotesScreenState extends State<QuotesScreen> {
   final GlobalKey _newQuoteKey = GlobalKey();
   final GlobalKey _listKey = GlobalKey();
+  bool _tourStarted = false;
 
   @override
   void initState() {
     super.initState();
     widget.controller.load();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _startTour());
+    if (widget.isActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startTour());
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant QuotesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _startTour());
+    }
   }
 
   Future<void> _startTour() async {
+    if (_tourStarted) return;
+    _tourStarted = true;
     await SpotlightTour.show(
       context,
-      prefsKey: 'quotes_tour_seen_v1',
+      prefsKey: 'quotes_tour_seen_v2',
       steps: [
+        const TourStep(
+          title: 'ما هو عرض السعر؟',
+          description: 'قائمة أصناف بأسعارها من تموينات غنيمة، بدون اسم عميل. تحفظها وترسلها كصورة أو PDF للمقارنة بين المحلات، أو لمن يطلب عنك الشراء. ابدأ بزر (+).',
+        ),
         TourStep(
           key: _newQuoteKey,
           circle: true,
-          title: 'أنشئ عرض سعر جديد',
-          description: 'من هنا تختار الأصناف والكميات وتحدد مدة الصلاحية والخصم، ثم تحفظ العرض.',
+          title: 'زر عرض سعر جديد (+)',
+          description: 'اضغطه لتفتح صفحة اختيار الأصناف: حدد الكمية لكل صنف تريده، ثم اضغط حفظ ومعاينة ليظهر لك المستند جاهزاً للمشاركة.',
         ),
         TourStep(
           key: _listKey,
           title: 'عروضك المحفوظة',
-          description: 'كل عرض تحفظه يظهر هنا برقمه وتاريخه وإجماليه وحالة صلاحيته. اضغط عليه لمعاينته ومشاركته.',
+          description: 'كل عرض حفظته يظهر هنا برقمه وتاريخه وإجماليه. اضغط عليه لمعاينة المستند ومشاركته كصورة أو PDF، أو احذفه من هنا.',
         ),
       ],
       finalTitle: 'أين أنت وما الفائدة؟',
-      finalDescription: 'أنت في صفحة عروض الأسعار: جهّز قائمة أصناف بأسعارها من تموينات غنيمة وشاركها كصورة أو PDF للمقارنة بين المحلات، أو أرسلها لمن يطلب عنك الشراء. بدون اسم عميل — فقط أصناف وأسعار المحل.',
+      finalDescription: 'أنت في صفحة عروض الأسعار: جهّز قائمة أصناف بأسعارها من تموينات غنيمة وشاركها للمقارنة بين المحلات أو لمن يطلب عنك الشراء. بدون اسم عميل — فقط أصناف وأسعار المحل.',
     );
   }
 
@@ -132,7 +154,6 @@ class _QuotesScreenState extends State<QuotesScreen> {
   }
 
   Widget _card(QuoteModel quote) {
-    final expired = quote.isExpired;
     return GestureDetector(
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (context) => QuotePreviewScreen(quote: quote)),
@@ -155,10 +176,10 @@ class _QuotesScreenState extends State<QuotesScreen> {
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: expired ? AppColors.background : AppColors.primary.withValues(alpha: 0.1),
+                    color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.request_quote_outlined, size: 20, color: expired ? AppColors.textSecondary : AppColors.primary),
+                  child: const Icon(Icons.request_quote_outlined, size: 20, color: AppColors.primary),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -171,15 +192,6 @@ class _QuotesScreenState extends State<QuotesScreen> {
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: (expired ? const Color(0xFFD32F2F) : const Color(0xFF2E9E63)).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(expired ? 'منتهي' : 'ساري', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10, fontWeight: FontWeight.w700, color: expired ? const Color(0xFFD32F2F) : const Color(0xFF2E9E63))),
-                ),
-                const SizedBox(width: 6),
                 GestureDetector(
                   onTap: () => _confirmDelete(quote),
                   child: Container(
@@ -194,7 +206,7 @@ class _QuotesScreenState extends State<QuotesScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                Text('ساري حتى ${_date(quote.validUntil)}', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                const Text('الإجمالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
                 const Spacer(),
                 Text('${quote.total.toStringAsFixed(2)} ${AppConstants.currency}', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ],

@@ -116,7 +116,10 @@ class _ShellScreenState extends State<ShellScreen>
                 embedded: true,
                 onBrowseProducts: () => _changeTab(0),
               ),
-              QuotesScreen(controller: _quotes),
+              QuotesScreen(
+                controller: _quotes,
+                isActive: _index == 4,
+              ),
               AccountScreen(
                 favorites: widget.favorites,
                 cart: widget.cart,

@@ -36,39 +36,26 @@ class QuoteModel {
   final String id;
   final int number;
   final DateTime createdAt;
-  final DateTime validUntil;
   final List<QuoteItem> items;
-  final double discountPercent;
   final String? note;
 
   const QuoteModel({
     required this.id,
     required this.number,
     required this.createdAt,
-    required this.validUntil,
     required this.items,
-    this.discountPercent = 0,
     this.note,
   });
 
   String get numberLabel => 'Q-$number';
 
-  double get subtotal =>
-      items.fold(0, (sum, item) => sum + item.lineTotal);
-
-  double get discountAmount => subtotal * (discountPercent / 100);
-
-  double get total => subtotal - discountAmount;
-
-  bool get isExpired => DateTime.now().isAfter(validUntil);
+  double get total => items.fold(0, (sum, item) => sum + item.lineTotal);
 
   Map<String, dynamic> toRow() => {
         'id': id,
         'number': number,
         'created_at': createdAt.toIso8601String(),
-        'valid_until': validUntil.toIso8601String(),
         'items': [for (final item in items) item.toJson()],
-        'discount_percent': discountPercent,
         'note': note,
       };
 
@@ -79,12 +66,10 @@ class QuoteModel {
       id: row['id'] as String,
       number: (row['number'] as num).toInt(),
       createdAt: DateTime.parse(row['created_at'] as String).toLocal(),
-      validUntil: DateTime.parse(row['valid_until'] as String).toLocal(),
       items: [
         for (final e in list)
           QuoteItem.fromJson(Map<String, dynamic>.from(e as Map)),
       ],
-      discountPercent: (row['discount_percent'] as num?)?.toDouble() ?? 0,
       note: row['note'] as String?,
     );
   }

@@ -3,13 +3,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class TourStep {
-  final GlobalKey key;
+  final GlobalKey? key;
   final String title;
   final String description;
   final bool circle;
 
   const TourStep({
-    required this.key,
+    this.key,
     required this.title,
     required this.description,
     this.circle = false,
@@ -88,9 +88,11 @@ class _TourOverlayState extends State<_TourOverlay>
     _anim.forward();
   }
 
-  Rect? _targetRect(Size size) {
+  Rect? _targetRect() {
     if (_index >= widget.steps.length) return null;
-    final ctx = widget.steps[_index].key.currentContext;
+    final key = widget.steps[_index].key;
+    if (key == null) return null;
+    final ctx = key.currentContext;
     if (ctx == null) return null;
     final box = ctx.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return null;
@@ -102,15 +104,18 @@ class _TourOverlayState extends State<_TourOverlay>
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final isFinal = _index >= widget.steps.length;
-    final rect = _targetRect(size);
+    final rect = _targetRect();
+    final hasHole = !isFinal && rect != null;
     final hole = rect == null
-        ? Rect.fromCenter(center: Offset(size.width / 2, size.height / 2), width: 10, height: 10)
+        ? Rect.fromCenter(center: Offset(size.width / 2, size.height / 2), width: 4, height: 4)
         : rect.inflate(widget.steps[_index].circle ? 10 : 6);
-    final isCircle = !isFinal && rect != null && widget.steps[_index].circle;
+    final isCircle = hasHole && widget.steps[_index].circle;
 
     final bubbleTop = isFinal
         ? null
-        : (hole.bottom + 210 < size.height ? hole.bottom + 16 : (hole.top - 210 - 16).clamp(16.0, size.height - 226));
+        : hasHole
+            ? (hole.bottom + 210 < size.height ? hole.bottom + 16 : (hole.top - 210 - 16).clamp(16.0, size.height - 226))
+            : (size.height - 240) / 2;
 
     return Material(
       color: Colors.transparent,
@@ -122,10 +127,11 @@ class _TourOverlayState extends State<_TourOverlay>
                 hole: hole,
                 circle: isCircle,
                 dim: isFinal ? 0.78 : 0.72,
+                cut: hasHole,
               ),
             ),
           ),
-          if (!isFinal && rect != null)
+          if (hasHole)
             Positioned.fromRect(
               rect: hole,
               child: IgnorePointer(
@@ -270,22 +276,27 @@ class _HolePainter extends CustomPainter {
   final Rect hole;
   final bool circle;
   final double dim;
+  final bool cut;
 
-  _HolePainter({required this.hole, required this.circle, required this.dim});
+  _HolePainter({required this.hole, required this.circle, required this.dim, required this.cut});
 
   @override
   void paint(Canvas canvas, Size size) {
     final full = Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
-    final cut = circle
+    if (!cut) {
+      canvas.drawPath(full, Paint()..color = Colors.black.withValues(alpha: dim));
+      return;
+    }
+    final cutPath = circle
         ? (Path()..addOval(hole))
         : (Path()..addRRect(RRect.fromRectAndRadius(hole, const Radius.circular(14))));
     canvas.drawPath(
-      Path.combine(PathOperation.difference, full, cut),
+      Path.combine(PathOperation.difference, full, cutPath),
       Paint()..color = Colors.black.withValues(alpha: dim),
     );
   }
 
   @override
   bool shouldRepaint(covariant _HolePainter oldDelegate) =>
-      oldDelegate.hole != hole || oldDelegate.circle != circle || oldDelegate.dim != dim;
+      oldDelegate.hole != hole || oldDelegate.circle != circle || oldDelegate.dim != dim || oldDelegate.cut != cut;
 }

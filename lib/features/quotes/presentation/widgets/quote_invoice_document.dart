@@ -159,21 +159,14 @@ class QuoteInvoiceDocument extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: _meta('تاريخ الإصدار', _date(quote.createdAt))),
-          Expanded(child: _meta('ساري حتى', _date(quote.validUntil))),
-          Expanded(
-            child: _meta(
-              'الحالة',
-              quote.isExpired ? 'منتهي الصلاحية' : 'ساري',
-              valueColor: quote.isExpired ? const Color(0xFFD32F2F) : const Color(0xFF2E9E63),
-            ),
-          ),
+          Expanded(child: _meta('عدد الأصناف', _ar('${quote.items.length}'))),
           Expanded(child: _meta('هاتف المحل', _ar(store.shopPhone))),
         ],
       ),
     );
   }
 
-  Widget _meta(String label, String value, {Color? valueColor}) {
+  Widget _meta(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -188,11 +181,11 @@ class QuoteInvoiceDocument extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           value,
-          style: TextStyle(
+          style: const TextStyle(
             fontFamily: AppTextStyles.fontFamily,
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: valueColor ?? AppColors.textPrimary,
+            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -291,47 +284,31 @@ class QuoteInvoiceDocument extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.divider),
           ),
-          child: Column(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _totalRow('المجموع', _money(quote.subtotal), false),
-              if (quote.discountPercent > 0) ...[
-                const SizedBox(height: 6),
-                _totalRow('الخصم (${_ar(quote.discountPercent.toStringAsFixed(0))}٪)', '-${_money(quote.discountAmount)}', false),
-              ],
-              const SizedBox(height: 8),
-              Container(height: 1, color: AppColors.divider),
-              const SizedBox(height: 8),
-              _totalRow('الإجمالي النهائي', '${_money(quote.total)} ${AppConstants.currency}', true),
+              const Text(
+                'الإجمالي',
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
+              Text(
+                '${_money(quote.total)} ${AppConstants.currency}',
+                style: const TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _totalRow(String label, String value, bool strong) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: AppTextStyles.fontFamily,
-            fontSize: strong ? 13 : 11,
-            fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-            color: strong ? AppColors.primary : AppColors.textSecondary,
-          ),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            fontFamily: AppTextStyles.fontFamily,
-            fontSize: strong ? 15 : 11,
-            fontWeight: strong ? FontWeight.w800 : FontWeight.w600,
-            color: strong ? AppColors.primary : AppColors.textPrimary,
-          ),
-        ),
-      ],
     );
   }
 
@@ -356,7 +333,7 @@ class QuoteInvoiceDocument extends StatelessWidget {
               border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
             ),
             child: Text(
-              'هذا عرض سعر وليس فاتورة ضريبية — الأسعار سارية حتى تاريخ الانتهاء المذكور أعلاه.',
+              'هذا عرض سعر وليس فاتورة ضريبية — أسعار الأصناف كما هي معلنة لدى المحل.',
               style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 9.5, color: AppColors.primary.withValues(alpha: 0.9), height: 1.5),
             ),
           ),

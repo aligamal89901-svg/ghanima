@@ -41,8 +41,6 @@ class QuotesController extends ChangeNotifier {
 
   Future<QuoteModel?> create({
     required List<QuoteItem> items,
-    required int validDays,
-    double discountPercent = 0,
     String? note,
   }) async {
     if (items.isEmpty) return null;
@@ -55,9 +53,7 @@ class QuotesController extends ChangeNotifier {
         id: '${now.millisecondsSinceEpoch}-$number',
         number: number,
         createdAt: now,
-        validUntil: now.add(Duration(days: validDays)),
         items: items,
-        discountPercent: discountPercent,
         note: note,
       );
       await QuoteService.insertQuote(quote);

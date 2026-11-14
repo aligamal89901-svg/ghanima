@@ -18,12 +18,10 @@ class QuoteBuilderScreen extends StatefulWidget {
 
 class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
   final TextEditingController _search = TextEditingController();
-  final TextEditingController _discount = TextEditingController();
   final TextEditingController _note = TextEditingController();
   final Map<String, int> _quantities = {};
   List<Product> _products = [];
   bool _loading = true;
-  int _validDays = 7;
   String _query = '';
 
   @override
@@ -51,7 +49,6 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
   @override
   void dispose() {
     _search.dispose();
-    _discount.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -83,11 +80,8 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اختر صنفًا واحدًا على الأقل.')));
       return;
     }
-    final discount = double.tryParse(_discount.text.trim()) ?? 0;
     final quote = await widget.controller.create(
       items: items,
-      validDays: _validDays,
-      discountPercent: discount.clamp(0, 90),
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
     );
     if (!mounted) return;
@@ -117,8 +111,6 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                     children: [
-                      _optionsCard(),
-                      const SizedBox(height: 14),
                       TextField(
                         controller: _search,
                         onChanged: (v) => setState(() => _query = v.trim()),
@@ -136,78 +128,24 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
                       ),
                       const SizedBox(height: 12),
                       for (final p in _filtered) _productRow(p),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _note,
+                        decoration: InputDecoration(
+                          hintText: 'ملاحظة اختيارية تظهر أسفل المستند',
+                          hintStyle: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary),
+                          filled: true,
+                          fillColor: AppColors.surface,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.divider)),
+                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.primary)),
+                        ),
+                      ),
                     ],
                   ),
           ),
           _bottomBar(),
-        ],
-      ),
-    );
-  }
-
-  Widget _optionsCard() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('خيارات العرض', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              const Expanded(child: Text('مدة الصلاحية', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary))),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.divider)),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<int>(
-                    value: _validDays,
-                    items: const [
-                      DropdownMenuItem(value: 3, child: Text('3 أيام', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12))),
-                      DropdownMenuItem(value: 7, child: Text('7 أيام', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12))),
-                      DropdownMenuItem(value: 14, child: Text('14 يومًا', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12))),
-                      DropdownMenuItem(value: 30, child: Text('30 يومًا', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12))),
-                    ],
-                    onChanged: (v) => setState(() => _validDays = v ?? 7),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _discount,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              hintText: 'خصم اختياري (٪)',
-              hintStyle: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary),
-              filled: true,
-              fillColor: AppColors.background,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.divider)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.primary)),
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _note,
-            decoration: InputDecoration(
-              hintText: 'ملاحظة اختيارية تظهر أسفل العرض',
-              hintStyle: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary),
-              filled: true,
-              fillColor: AppColors.background,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.divider)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.primary)),
-            ),
-          ),
         ],
       ),
     );
