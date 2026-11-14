@@ -60,22 +60,17 @@ class ProductCard extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [category.color, category.color.withValues(alpha: 0.5)],
-                        begin: AlignmentDirectional.topStart,
-                        end: AlignmentDirectional.bottomEnd,
-                      ),
+                      color: category.color,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    padding: const EdgeInsets.all(8),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(14),
                       child: _hasImage
                           ? Image.network(
                               product.imageUrl!,
                               width: double.infinity,
                               height: double.infinity,
-                              fit: BoxFit.contain,
+                              fit: BoxFit.cover,
                               loadingBuilder: (context, child, progress) =>
                                   progress == null
                                       ? child

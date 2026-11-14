@@ -71,30 +71,30 @@ class _OfferCardState extends State<OfferCard> {
     final (hours, minutes, seconds) = _remaining();
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [offer.colorStart, offer.colorEnd],
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: offer.colorEnd.withValues(alpha: 0.28),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: offer.colorEnd.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Stack(
         children: [
           PositionedDirectional(
-            top: -30,
-            end: -20,
+            top: -26,
+            end: -18,
             child: Container(
-              width: 110,
-              height: 110,
+              width: 96,
+              height: 96,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white.withValues(alpha: 0.08),
@@ -102,11 +102,11 @@ class _OfferCardState extends State<OfferCard> {
             ),
           ),
           Positioned(
-            bottom: -18,
-            left: -10,
+            bottom: -16,
+            left: -8,
             child: Icon(
               widget.category?.icon ?? Icons.local_offer_outlined,
-              size: 74,
+              size: 64,
               color: Colors.white.withValues(alpha: 0.10),
             ),
           ),
@@ -128,21 +128,21 @@ class _OfferCardState extends State<OfferCard> {
                           '-${toArabicDigits('${offer.discountPercent}')}٪',
                           style: const TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
-                            fontSize: 17,
+                            fontSize: 15,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Text(
                       offer.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
@@ -154,11 +154,11 @@ class _OfferCardState extends State<OfferCard> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
-                        fontSize: 11,
+                        fontSize: 10,
                         color: Colors.white.withValues(alpha: 0.85),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -171,17 +171,10 @@ class _OfferCardState extends State<OfferCard> {
                         GestureDetector(
                           onTap: widget.onShopTap,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.10),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
+                              borderRadius: BorderRadius.circular(10),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -190,12 +183,12 @@ class _OfferCardState extends State<OfferCard> {
                                   'تسوّق',
                                   style: TextStyle(
                                     fontFamily: AppTextStyles.fontFamily,
-                                    fontSize: 11,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     color: offer.colorEnd,
                                   ),
                                 ),
-                                Icon(Icons.chevron_left, size: 14, color: offer.colorEnd),
+                                Icon(Icons.chevron_left, size: 13, color: offer.colorEnd),
                               ],
                             ),
                           ),
@@ -205,28 +198,27 @@ class _OfferCardState extends State<OfferCard> {
                   ],
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
                 child: Container(
-                  width: 96,
-                  height: 96,
+                  width: 84,
+                  height: 84,
                   color: Colors.white.withValues(alpha: 0.14),
-                  padding: const EdgeInsets.all(6),
                   child: _hasImage
                       ? Image.network(
                           offer.imageUrl!,
-                          fit: BoxFit.contain,
+                          fit: BoxFit.cover,
                           errorBuilder: (context, error, stack) => Icon(
                             widget.category?.icon ?? Icons.local_offer_outlined,
                             color: Colors.white.withValues(alpha: 0.8),
-                            size: 34,
+                            size: 30,
                           ),
                         )
                       : Icon(
                           widget.category?.icon ?? Icons.local_offer_outlined,
                           color: Colors.white.withValues(alpha: 0.8),
-                          size: 34,
+                          size: 30,
                         ),
                 ),
               ),
@@ -245,10 +237,10 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.22),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(7),
         border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
       ),
       child: Text(
@@ -272,10 +264,10 @@ class _TimeBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
       ),
       child: Column(
@@ -285,9 +277,10 @@ class _TimeBox extends StatelessWidget {
             value,
             style: const TextStyle(
               fontFamily: AppTextStyles.fontFamily,
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: Colors.white,
+              height: 1.2,
             ),
           ),
           Text(
@@ -296,6 +289,7 @@ class _TimeBox extends StatelessWidget {
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 7,
               color: Colors.white.withValues(alpha: 0.75),
+              height: 1.2,
             ),
           ),
         ],
@@ -310,12 +304,12 @@ class _Colon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Text(
         ':',
         style: TextStyle(
           fontFamily: AppTextStyles.fontFamily,
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: FontWeight.w700,
           color: Colors.white.withValues(alpha: 0.7),
         ),
