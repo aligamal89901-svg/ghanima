@@ -13,6 +13,7 @@ class SupabaseService {
 
   static List<Product> cachedProducts = [];
   static List<Offer> cachedOffers = [];
+  static bool homeLoaded = false;
 
   static Future<void> initialize() async {
     await Supabase.initialize(url: _url, publishableKey: _anonKey);
@@ -22,6 +23,7 @@ class SupabaseService {
   static Future<void> prefetchHomeData() async {
     try { cachedProducts = await fetchProducts(); } catch (e) { debugPrint('Prefetch products error: $e'); }
     try { cachedOffers = await fetchOffers(); } catch (e) { debugPrint('Prefetch offers error: $e'); }
+    homeLoaded = true;
   }
 
   static Future<List<Product>> fetchProducts() async {

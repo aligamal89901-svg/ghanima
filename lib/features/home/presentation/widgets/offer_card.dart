@@ -6,7 +6,7 @@ import '../../data/models/category.dart';
 import '../../data/models/offer.dart';
 
 String toArabicDigits(String value) {
-  const map = ['٠', '', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  const map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   return value.split('').map((character) {
     final digit = int.tryParse(character);
     return digit == null ? character : map[digit];
@@ -71,23 +71,42 @@ class _OfferCardState extends State<OfferCard> {
     final (hours, minutes, seconds) = _remaining();
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [offer.colorStart, offer.colorEnd],
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: offer.colorEnd.withValues(alpha: 0.28),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Stack(
         children: [
+          PositionedDirectional(
+            top: -30,
+            end: -20,
+            child: Container(
+              width: 110,
+              height: 110,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
+            ),
+          ),
           Positioned(
-            bottom: -14,
-            left: -8,
+            bottom: -18,
+            left: -10,
             child: Icon(
               widget.category?.icon ?? Icons.local_offer_outlined,
-              size: 70,
+              size: 74,
               color: Colors.white.withValues(alpha: 0.10),
             ),
           ),
@@ -103,13 +122,13 @@ class _OfferCardState extends State<OfferCard> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _Badge(label: offer.badge, alpha: 0.28),
+                        _Badge(label: offer.badge),
                         const SizedBox(width: 6),
                         Text(
                           '-${toArabicDigits('${offer.discountPercent}')}٪',
                           style: const TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
-                            fontSize: 16,
+                            fontSize: 17,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
                           ),
@@ -123,7 +142,7 @@ class _OfferCardState extends State<OfferCard> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
@@ -135,11 +154,11 @@ class _OfferCardState extends State<OfferCard> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
-                        fontSize: 10.5,
+                        fontSize: 11,
                         color: Colors.white.withValues(alpha: 0.85),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -152,11 +171,17 @@ class _OfferCardState extends State<OfferCard> {
                         GestureDetector(
                           onTap: widget.onShopTap,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.10),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -170,8 +195,7 @@ class _OfferCardState extends State<OfferCard> {
                                     color: offer.colorEnd,
                                   ),
                                 ),
-                                Icon(Icons.chevron_left,
-                                    size: 14, color: offer.colorEnd),
+                                Icon(Icons.chevron_left, size: 14, color: offer.colorEnd),
                               ],
                             ),
                           ),
@@ -183,15 +207,16 @@ class _OfferCardState extends State<OfferCard> {
               ),
               const SizedBox(width: 10),
               ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
                 child: Container(
                   width: 96,
                   height: 96,
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: Colors.white.withValues(alpha: 0.14),
+                  padding: const EdgeInsets.all(6),
                   child: _hasImage
                       ? Image.network(
                           offer.imageUrl!,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                           errorBuilder: (context, error, stack) => Icon(
                             widget.category?.icon ?? Icons.local_offer_outlined,
                             color: Colors.white.withValues(alpha: 0.8),
@@ -215,17 +240,16 @@ class _OfferCardState extends State<OfferCard> {
 
 class _Badge extends StatelessWidget {
   final String label;
-  final double alpha;
-
-  const _Badge({required this.label, required this.alpha});
+  const _Badge({required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: alpha),
+        color: Colors.white.withValues(alpha: 0.22),
         borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
       ),
       child: Text(
         label,
@@ -243,16 +267,16 @@ class _Badge extends StatelessWidget {
 class _TimeBox extends StatelessWidget {
   final String value;
   final String label;
-
   const _TimeBox({required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -261,7 +285,7 @@ class _TimeBox extends StatelessWidget {
             value,
             style: const TextStyle(
               fontFamily: AppTextStyles.fontFamily,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: Colors.white,
             ),
@@ -291,7 +315,7 @@ class _Colon extends StatelessWidget {
         ':',
         style: TextStyle(
           fontFamily: AppTextStyles.fontFamily,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
           color: Colors.white.withValues(alpha: 0.7),
         ),

@@ -22,12 +22,12 @@ class MockHomeRepository implements HomeRepository {
   List<Category> getCategories() => MockData.categories;
 
   @override
-  List<Product> getProducts() => SupabaseService.cachedProducts.isNotEmpty
+  List<Product> getProducts() => SupabaseService.homeLoaded
       ? SupabaseService.cachedProducts
       : MockData.products;
 
   @override
-  List<Offer> getOffers() => SupabaseService.cachedOffers.isNotEmpty
+  List<Offer> getOffers() => SupabaseService.homeLoaded
       ? SupabaseService.cachedOffers
       : MockData.offers;
 
@@ -36,7 +36,7 @@ class MockHomeRepository implements HomeRepository {
         .map((e) => '${e.id}:${e.name}:${e.price}:${e.imageUrl}')
         .join('|');
     final o = SupabaseService.cachedOffers
-        .map((e) => '${e.id}:${e.title}:${e.discountPercent}:${e.imageUrl}')
+        .map((e) => '${e.id}:${e.title}:${e.discountPercent}:${e.imageUrl}:${e.endAt}')
         .join('|');
     return '$p#$o';
   }
@@ -51,6 +51,7 @@ class MockHomeRepository implements HomeRepository {
         final offers = await SupabaseService.fetchOffers();
         SupabaseService.cachedProducts = products;
         SupabaseService.cachedOffers = offers;
+        SupabaseService.homeLoaded = true;
         final newSignature = _currentSignature();
         if (newSignature != _signature) {
           _signature = newSignature;
