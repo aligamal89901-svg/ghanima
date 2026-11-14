@@ -128,6 +128,29 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               ),
             ),
           ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: widget.category.color,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.category.icon, size: 14, color: AppColors.primary),
+                const SizedBox(width: 4),
+                Text(
+                  widget.category.name,
+                  style: const TextStyle(
+                    fontFamily: AppTextStyles.fontFamily,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -138,44 +161,50 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     return FadeTransition(
       opacity: animation,
       child: ScaleTransition(
-        scale: Tween<double>(begin: 0.94, end: 1.0).animate(animation),
+        scale: Tween<double>(begin: 0.96, end: 1.0).animate(animation),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: Container(
-            height: 240,
             width: double.infinity,
-            color: widget.category.color,
+            constraints: const BoxConstraints(minHeight: 220, maxHeight: 460),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  widget.category.color,
+                  widget.category.color.withValues(alpha: 0.45),
+                ],
+                begin: AlignmentDirectional.topStart,
+                end: AlignmentDirectional.bottomEnd,
+              ),
+            ),
+            padding: const EdgeInsets.all(14),
             child: _hasImage
                 ? Image.network(
                     widget.product.imageUrl!,
                     width: double.infinity,
-                    height: 240,
-                    fit: BoxFit.cover,
+                    fit: BoxFit.contain,
                     loadingBuilder: (context, child, progress) {
                       if (progress == null) return child;
-                      return Center(
-                        child: Icon(
-                          widget.category.icon,
-                          size: 84,
-                          color: AppColors.primary,
+                      return SizedBox(
+                        height: 220,
+                        child: Center(
+                          child: Icon(widget.category.icon, size: 72, color: AppColors.primary),
                         ),
                       );
                     },
                     errorBuilder: (context, error, stack) {
-                      return Center(
-                        child: Icon(
-                          widget.category.icon,
-                          size: 84,
-                          color: AppColors.primary,
+                      return SizedBox(
+                        height: 220,
+                        child: Center(
+                          child: Icon(widget.category.icon, size: 72, color: AppColors.primary),
                         ),
                       );
                     },
                   )
-                : Center(
-                    child: Icon(
-                      widget.category.icon,
-                      size: 84,
-                      color: AppColors.primary,
+                : SizedBox(
+                    height: 220,
+                    child: Center(
+                      child: Icon(widget.category.icon, size: 72, color: AppColors.primary),
                     ),
                   ),
           ),
@@ -189,9 +218,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     return FadeTransition(
       opacity: animation,
       child: SlideTransition(
-        position:
-            Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
-                .animate(animation),
+        position: Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
+            .animate(animation),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -216,14 +244,22 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     final isFavorite = widget.favorites.isFavorite(widget.product);
                     return GestureDetector(
                       onTap: () => widget.favorites.toggle(widget.product),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: isFavorite
+                              ? AppColors.primary.withValues(alpha: 0.12)
+                              : AppColors.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isFavorite ? AppColors.primary : AppColors.divider,
+                          ),
+                        ),
                         child: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
-                          size: 24,
-                          color: isFavorite
-                              ? AppColors.primary
-                              : AppColors.textSecondary,
+                          size: 20,
+                          color: isFavorite ? AppColors.primary : AppColors.textSecondary,
                         ),
                       ),
                     );
@@ -241,37 +277,76 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               ),
             ),
             const SizedBox(height: 16),
-            Text.rich(
-              TextSpan(
-                text: widget.product.price.toStringAsFixed(2),
-                style: const TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.divider),
+              ),
+              child: Row(
                 children: [
-                  TextSpan(
-                    text: ' ${AppConstants.currency}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                  const Icon(Icons.payments_outlined, size: 20, color: AppColors.primary),
+                  const SizedBox(width: 10),
+                  Text.rich(
+                    TextSpan(
+                      text: widget.product.price.toStringAsFixed(2),
+                      style: const TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: ' ${AppConstants.currency}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              widget.product.description,
-              style: const TextStyle(
-                fontFamily: AppTextStyles.fontFamily,
-                fontSize: 15,
-                height: 1.7,
-                color: AppColors.textSecondary,
+            if (widget.product.description.isNotEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.divider),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'الوصف',
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.product.description,
+                      style: const TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 14,
+                        height: 1.7,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -279,19 +354,28 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   }
 
   Widget _buildInCartNote(int count) {
-    return Row(
-      children: [
-        const Icon(Icons.info_outline, size: 18, color: AppColors.textSecondary),
-        const SizedBox(width: 6),
-        Text(
-          'لديك $count من هذا المنتج في السلة',
-          style: const TextStyle(
-            fontFamily: AppTextStyles.fontFamily,
-            fontSize: 13,
-            color: AppColors.textSecondary,
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.shopping_cart_outlined, size: 18, color: AppColors.primary),
+          const SizedBox(width: 8),
+          Text(
+            'لديك $count من هذا المنتج في السلة',
+            style: const TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -324,8 +408,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 child: Container(
                   height: 52,
                   decoration: BoxDecoration(
-                    color:
-                        _justAdded ? AppColors.primaryDark : AppColors.primary,
+                    gradient: LinearGradient(
+                      colors: _justAdded
+                          ? [AppColors.primaryDark, AppColors.primaryDark]
+                          : [AppColors.primary, AppColors.primaryDark],
+                      begin: AlignmentDirectional.topStart,
+                      end: AlignmentDirectional.bottomEnd,
+                    ),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   alignment: Alignment.center,
