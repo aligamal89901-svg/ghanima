@@ -25,6 +25,7 @@ class FloatingBottomNav extends StatelessWidget {
     FloatingTab(icon: Icons.local_offer_outlined, activeIcon: Icons.local_offer, label: 'العروض'),
     FloatingTab(icon: Icons.shopping_cart_outlined, activeIcon: Icons.shopping_cart, label: 'السلة'),
     FloatingTab(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long, label: 'طلباتي'),
+    FloatingTab(icon: Icons.request_quote_outlined, activeIcon: Icons.request_quote, label: 'عرض سعر'),
     FloatingTab(icon: Icons.person_outline, activeIcon: Icons.person, label: 'الحساب'),
   ];
 
@@ -40,22 +41,18 @@ class FloatingBottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
         child: Container(
-          height: 68,
+          height: 66,
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
+              BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8)),
             ],
             border: Border.all(color: AppColors.divider),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(
@@ -102,24 +99,20 @@ class _NavItem extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
-          padding: EdgeInsets.symmetric(
-            horizontal: isSelected ? 16 : 8,
-            vertical: 8,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: isSelected ? 8 : 4, vertical: 8),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary.withValues(alpha: 0.12) : Colors.transparent,
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Row(
+          child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
             children: [
               Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Icon(
                     isSelected ? tab.activeIcon : tab.icon,
-                    size: 22,
+                    size: 21,
                     color: isSelected ? AppColors.primary : AppColors.textSecondary,
                   ),
                   if (showBadge)
@@ -138,32 +131,24 @@ class _NavItem extends StatelessWidget {
                         child: Text(
                           '$badgeCount',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: 'IBM Plex Sans Arabic',
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
+                          style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white),
                         ),
                       ),
                     ),
                 ],
               ),
-              if (isSelected) ...[
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    tab.label,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'IBM Plex Sans Arabic',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
-                    ),
-                  ),
+              const SizedBox(height: 3),
+              Text(
+                tab.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'IBM Plex Sans Arabic',
+                  fontSize: 9.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
                 ),
-              ],
+              ),
             ],
           ),
         ),

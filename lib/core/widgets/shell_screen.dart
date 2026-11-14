@@ -7,6 +7,8 @@ import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/home/presentation/screens/offers/offers_screen.dart';
 import '../../features/orders/orders_controller.dart';
 import '../../features/orders/presentation/screens/orders_screen.dart';
+import '../../features/quotes/presentation/screens/quotes_screen.dart';
+import '../../features/quotes/quotes_controller.dart';
 import '../../features/drivers/drivers_controller.dart';
 import '../theme/app_theme.dart';
 import 'floating_bottom_nav.dart';
@@ -34,6 +36,7 @@ class _ShellScreenState extends State<ShellScreen>
   late int _index;
   final ValueNotifier<String?> _homeCategoryFilter = ValueNotifier<String?>(null);
   final OrdersController _orders = OrdersController();
+  final QuotesController _quotes = QuotesController();
   late AnimationController _transitionController;
   late Animation<double> _fade;
   late Animation<double> _scale;
@@ -60,6 +63,7 @@ class _ShellScreenState extends State<ShellScreen>
     _transitionController.dispose();
     _homeCategoryFilter.dispose();
     _orders.dispose();
+    _quotes.dispose();
     super.dispose();
   }
 
@@ -112,6 +116,7 @@ class _ShellScreenState extends State<ShellScreen>
                 embedded: true,
                 onBrowseProducts: () => _changeTab(0),
               ),
+              QuotesScreen(controller: _quotes),
               AccountScreen(
                 favorites: widget.favorites,
                 cart: widget.cart,

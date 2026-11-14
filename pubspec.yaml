@@ -14,9 +14,14 @@ dependencies:
   lottie: ^3.1.0
   font_awesome_flutter: ^11.0.0
   url_launcher: ^6.3.2
-  supabase_flutter: ^2.18.0        # <-- تمت الإضافة
-  geolocator: ^10.1.0              # <-- تمت الإضافة
-  permission_handler: ^11.0.1      # <-- تمت الإضافة
+  supabase_flutter: ^2.18.0
+  geolocator: ^10.1.0
+  permission_handler: ^11.0.1
+  shared_preferences: ^2.5.3
+  pdf: ^3.11.3
+  printing: ^5.14.2
+  share_plus: ^10.1.4
+  path_provider: ^2.1.5
 
 dev_dependencies:
   flutter_test:
