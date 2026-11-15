@@ -7,12 +7,14 @@ class TourStep {
   final String title;
   final String description;
   final bool circle;
+  final double radius;
 
   const TourStep({
     this.key,
     required this.title,
     required this.description,
     this.circle = false,
+    this.radius = 16,
   });
 }
 
@@ -106,15 +108,17 @@ class _TourOverlayState extends State<_TourOverlay>
     final isFinal = _index >= widget.steps.length;
     final rect = _targetRect();
     final hasHole = !isFinal && rect != null;
+    final step = isFinal ? null : widget.steps[_index];
     final hole = rect == null
         ? Rect.fromCenter(center: Offset(size.width / 2, size.height / 2), width: 4, height: 4)
-        : rect.inflate(widget.steps[_index].circle ? 10 : 6);
-    final isCircle = hasHole && widget.steps[_index].circle;
+        : rect.inflate(step!.circle ? 8 : 4);
+    final isCircle = hasHole && step!.circle;
+    final radius = step?.radius ?? 16;
 
     final bubbleTop = isFinal
         ? null
         : hasHole
-            ? (hole.bottom + 210 < size.height ? hole.bottom + 16 : (hole.top - 210 - 16).clamp(16.0, size.height - 226))
+            ? (hole.bottom + 210 < size.height ? hole.bottom + 14 : (hole.top - 210 - 14).clamp(16.0, size.height - 226))
             : (size.height - 240) / 2;
 
     return Material(
@@ -126,6 +130,7 @@ class _TourOverlayState extends State<_TourOverlay>
               painter: _HolePainter(
                 hole: hole,
                 circle: isCircle,
+                radius: radius,
                 dim: isFinal ? 0.78 : 0.72,
                 cut: hasHole,
               ),
@@ -138,8 +143,8 @@ class _TourOverlayState extends State<_TourOverlay>
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
-                    borderRadius: isCircle ? null : BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.primary, width: 2.5),
+                    borderRadius: isCircle ? null : BorderRadius.circular(radius + 4),
+                    border: Border.all(color: AppColors.primary, width: 2),
                   ),
                 ),
               ),
@@ -166,10 +171,10 @@ class _TourOverlayState extends State<_TourOverlay>
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: Container(
-                    padding: const EdgeInsets.all(22),
+                    padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(26),
                       boxShadow: [
                         BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 30, offset: const Offset(0, 10)),
                       ],
@@ -178,26 +183,29 @@ class _TourOverlayState extends State<_TourOverlay>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 60,
-                          height: 60,
+                          width: 64,
+                          height: 64,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                             shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6)),
+                            ],
                           ),
-                          child: const Icon(Icons.request_quote_outlined, color: Colors.white, size: 28),
+                          child: const Icon(Icons.request_quote_outlined, color: Colors.white, size: 30),
                         ),
-                        const SizedBox(height: 14),
-                        Text(widget.finalTitle, textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                        const SizedBox(height: 8),
-                        Text(widget.finalDescription, textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, height: 1.7, color: AppColors.textSecondary)),
-                        const SizedBox(height: 18),
+                        const SizedBox(height: 16),
+                        Text(widget.finalTitle, textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                        const SizedBox(height: 10),
+                        Text(widget.finalDescription, textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, height: 1.8, color: AppColors.textSecondary)),
+                        const SizedBox(height: 20),
                         GestureDetector(
                           onTap: widget.onFinish,
                           child: Container(
-                            height: 48,
+                            height: 50,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(15),
                             ),
                             alignment: Alignment.center,
                             child: const Text('ابدأ الاستخدام', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -221,10 +229,10 @@ class _TourOverlayState extends State<_TourOverlay>
     required bool isLast,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 8)),
         ],
@@ -235,17 +243,17 @@ class _TourOverlayState extends State<_TourOverlay>
         children: [
           Row(
             children: [
-              Expanded(child: Text(title, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary))),
+              Expanded(child: Text(title, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.primary))),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(9)),
                 child: Text(counter, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primary)),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(description, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12.5, height: 1.6, color: AppColors.textSecondary)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          Text(description, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, height: 1.7, color: AppColors.textSecondary)),
+          const SizedBox(height: 14),
           Row(
             children: [
               GestureDetector(
@@ -256,10 +264,10 @@ class _TourOverlayState extends State<_TourOverlay>
               GestureDetector(
                 onTap: _next,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(11),
                   ),
                   child: Text(isLast ? 'فهمت' : 'التالي', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
@@ -275,10 +283,17 @@ class _TourOverlayState extends State<_TourOverlay>
 class _HolePainter extends CustomPainter {
   final Rect hole;
   final bool circle;
+  final double radius;
   final double dim;
   final bool cut;
 
-  _HolePainter({required this.hole, required this.circle, required this.dim, required this.cut});
+  _HolePainter({
+    required this.hole,
+    required this.circle,
+    required this.radius,
+    required this.dim,
+    required this.cut,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -289,7 +304,7 @@ class _HolePainter extends CustomPainter {
     }
     final cutPath = circle
         ? (Path()..addOval(hole))
-        : (Path()..addRRect(RRect.fromRectAndRadius(hole, const Radius.circular(14))));
+        : (Path()..addRRect(RRect.fromRectAndRadius(hole, Radius.circular(radius + 4))));
     canvas.drawPath(
       Path.combine(PathOperation.difference, full, cutPath),
       Paint()..color = Colors.black.withValues(alpha: dim),
@@ -298,5 +313,9 @@ class _HolePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _HolePainter oldDelegate) =>
-      oldDelegate.hole != hole || oldDelegate.circle != circle || oldDelegate.dim != dim || oldDelegate.cut != cut;
+      oldDelegate.hole != hole ||
+      oldDelegate.circle != circle ||
+      oldDelegate.radius != radius ||
+      oldDelegate.dim != dim ||
+      oldDelegate.cut != cut;
 }
