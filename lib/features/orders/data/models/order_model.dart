@@ -6,7 +6,7 @@ enum OrderStatus { received, reviewing, preparing, ready, completed, cancelled }
 class OrderItem {
   final Product product;
   final int quantity;
-  const OrderItem({required this.product, required this.quantity});
+  OrderItem({required this.product, required this.quantity});
 }
 
 class OrderModel {
@@ -68,16 +68,16 @@ String orderStatusLabel(OrderStatus status) {
 Color orderStatusColor(OrderStatus status) {
   switch (status) {
     case OrderStatus.received:
-      return const Color(0xFF2E9E63);
+      return Color(0xFF2E9E63);
     case OrderStatus.reviewing:
-      return const Color(0xFFE8833A);
+      return Color(0xFFE8833A);
     case OrderStatus.preparing:
-      return const Color(0xFFC2185B);
+      return Color(0xFFC2185B);
     case OrderStatus.ready:
-      return const Color(0xFF1E6E42);
+      return Color(0xFF1E6E42);
     case OrderStatus.completed:
-      return const Color(0xFF6B7280);
+      return Color(0xFF6B7280);
     case OrderStatus.cancelled:
-      return const Color(0xFFD32F2F);
+      return Color(0xFFD32F2F);
   }
 }

@@ -14,7 +14,7 @@ class ProductDetailsScreen extends StatefulWidget {
   final CartController cart;
   final FavoriteController favorites;
 
-  const ProductDetailsScreen({
+  ProductDetailsScreen({
     super.key,
     required this.product,
     required this.category,
@@ -42,7 +42,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     super.initState();
     _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: Duration(milliseconds: 600),
     );
     _entranceController.forward();
   }
@@ -61,7 +61,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       _quantity = 1;
     });
     _resetTimer?.cancel();
-    _resetTimer = Timer(const Duration(milliseconds: 1200), () {
+    _resetTimer = Timer(Duration(milliseconds: 1200), () {
       if (mounted) {
         setState(() => _justAdded = false);
       }
@@ -88,15 +88,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             _buildTopBar(),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildHero(),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     _buildInfo(),
                     if (inCart > 0) ...[
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                       _buildInCartNote(inCart),
                     ],
                   ],
@@ -112,15 +112,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
   Widget _buildTopBar() {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
+      padding: EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
       child: Row(
         children: [
-          const BackButton(color: AppColors.primary),
-          const SizedBox(width: 4),
+          BackButton(color: AppColors.primary),
+          SizedBox(width: 4),
           Expanded(
             child: Text(
               widget.category.name,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -129,7 +129,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               color: widget.category.color,
               borderRadius: BorderRadius.circular(10),
@@ -138,10 +138,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(widget.category.icon, size: 14, color: AppColors.primary),
-                const SizedBox(width: 4),
+                SizedBox(width: 4),
                 Text(
                   widget.category.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -166,7 +166,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
           borderRadius: BorderRadius.circular(24),
           child: Container(
             width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 220, maxHeight: 460),
+            constraints: BoxConstraints(minHeight: 220, maxHeight: 460),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -177,7 +177,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 end: AlignmentDirectional.bottomEnd,
               ),
             ),
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(14),
             child: _hasImage
                 ? Image.network(
                     widget.product.imageUrl!,
@@ -218,7 +218,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     return FadeTransition(
       opacity: animation,
       child: SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 0.06), end: Offset.zero)
+        position: Tween<Offset>(begin: Offset(0, 0.06), end: Offset.zero)
             .animate(animation),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,7 +229,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 Expanded(
                   child: Text(
                     widget.product.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
@@ -267,18 +267,18 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4),
             Text(
               widget.product.unit,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 14,
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
@@ -286,12 +286,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.payments_outlined, size: 20, color: AppColors.primary),
-                  const SizedBox(width: 10),
+                  Icon(Icons.payments_outlined, size: 20, color: AppColors.primary),
+                  SizedBox(width: 10),
                   Text.rich(
                     TextSpan(
                       text: widget.product.price.toStringAsFixed(2),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
@@ -300,7 +300,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                       children: [
                         TextSpan(
                           text: ' ${AppConstants.currency}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textSecondary,
@@ -312,11 +312,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             if (widget.product.description.isNotEmpty)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
@@ -325,7 +325,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'الوصف',
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
@@ -334,10 +334,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6),
                     Text(
                       widget.product.description,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 14,
                         height: 1.7,
@@ -355,7 +355,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
   Widget _buildInCartNote(int count) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
@@ -363,11 +363,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       ),
       child: Row(
         children: [
-          const Icon(Icons.shopping_cart_outlined, size: 18, color: AppColors.primary),
-          const SizedBox(width: 8),
+          Icon(Icons.shopping_cart_outlined, size: 18, color: AppColors.primary),
+          SizedBox(width: 8),
           Text(
             'لديك $count من هذا المنتج في السلة',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -381,7 +381,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
   Widget _buildBottomBar(double total) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.divider)),
@@ -389,17 +389,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
-            offset: const Offset(0, -2),
+            offset: Offset(0, -2),
           ),
         ],
       ),
       child: Row(
         children: [
           _buildStepper(),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
+              duration: Duration(milliseconds: 200),
               transitionBuilder: (child, animation) =>
                   ScaleTransition(scale: animation, child: child),
               child: GestureDetector(
@@ -422,7 +422,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     _justAdded
                         ? 'تمت الإضافة ✓'
                         : 'أضف للسلة • ${total.toStringAsFixed(2)} ${AppConstants.currency}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -458,7 +458,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             child: Text(
               '$_quantity',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,

@@ -7,7 +7,7 @@ class CartBottomBar extends StatelessWidget {
   final CartController cart;
   final VoidCallback onViewCart;
 
-  const CartBottomBar({
+  CartBottomBar({
     super.key,
     required this.cart,
     required this.onViewCart,
@@ -16,8 +16,8 @@ class CartBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: EdgeInsets.all(16),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.primary,
         borderRadius: BorderRadius.circular(16),
@@ -25,7 +25,7 @@ class CartBottomBar extends StatelessWidget {
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.15),
             blurRadius: 12,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -38,17 +38,17 @@ class CartBottomBar extends StatelessWidget {
               children: [
                 Text(
                   '${cart.totalCount} صنف في السلة',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   '${cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 12,
                     color: Colors.white70,
@@ -60,12 +60,12 @@ class CartBottomBar extends StatelessWidget {
           GestureDetector(
             onTap: onViewCart,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
+              child: Text(
                 'عرض السلة',
                 style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -9,8 +10,13 @@ import 'quote_preview_screen.dart';
 
 class QuoteBuilderScreen extends StatefulWidget {
   final QuotesController controller;
+  final Map<String, int> initialQuantities;
 
-  const QuoteBuilderScreen({super.key, required this.controller});
+  QuoteBuilderScreen({
+    super.key,
+    required this.controller,
+    this.initialQuantities = const {},
+  });
 
   @override
   State<QuoteBuilderScreen> createState() => _QuoteBuilderScreenState();
@@ -27,6 +33,7 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
   @override
   void initState() {
     super.initState();
+    _quantities.addAll(widget.initialQuantities);
     _loadProducts();
   }
 
@@ -68,6 +75,18 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
     return sum;
   }
 
+  void _change(Product p, int delta) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      final next = (_quantities[p.id] ?? 0) + delta;
+      if (next <= 0) {
+        _quantities.remove(p.id);
+      } else {
+        _quantities[p.id] = next;
+      }
+    });
+  }
+
   Future<void> _continue() async {
     final items = <QuoteItem>[];
     for (final p in _products) {
@@ -77,7 +96,7 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
       }
     }
     if (items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اختر صنفًا واحدًا على الأقل.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('اختر صنفًا واحدًا على الأقل.')));
       return;
     }
     final quote = await widget.controller.create(
@@ -86,7 +105,7 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
     );
     if (!mounted) return;
     if (quote == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('فشل حفظ العرض، حاول مجددًا.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('فشل حفظ العرض، حاول مجددًا.')));
       return;
     }
     Navigator.of(context).pushReplacement(
@@ -101,45 +120,68 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text('عرض سعر جديد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        title: Text('عرض سعر جديد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
       ),
       body: Column(
         children: [
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? Center(child: CircularProgressIndicator())
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                    padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
                     children: [
+                      if (widget.initialQuantities.isNotEmpty) ...[
+                        Container(
+                          padding: EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.shopping_cart_outlined, size: 18, color: AppColors.primary),
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'تم تعبئة الأصناف من سلتك — عدّل الكميات كما تريد. سلتك تبقى كما هي.',
+                                  style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.primary, height: 1.5),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                      ],
                       TextField(
                         controller: _search,
                         onChanged: (v) => setState(() => _query = v.trim()),
                         decoration: InputDecoration(
                           hintText: 'ابحث عن صنف...',
-                          hintStyle: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary),
-                          prefixIcon: const Icon(Icons.search, size: 20, color: AppColors.textSecondary),
+                          hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary),
+                          prefixIcon: Icon(Icons.search, size: 20, color: AppColors.textSecondary),
                           filled: true,
                           fillColor: AppColors.surface,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                          contentPadding: EdgeInsets.symmetric(vertical: 12),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.divider)),
-                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.primary)),
+                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.primary)),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       for (final p in _filtered) _productRow(p),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6),
                       TextField(
                         controller: _note,
                         decoration: InputDecoration(
                           hintText: 'ملاحظة اختيارية تظهر أسفل المستند',
-                          hintStyle: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary),
+                          hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary),
                           filled: true,
                           fillColor: AppColors.surface,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
                           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.divider)),
-                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.primary)),
+                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: AppColors.primary)),
                         ),
                       ),
                     ],
@@ -154,8 +196,8 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
   Widget _productRow(Product p) {
     final q = _quantities[p.id] ?? 0;
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      margin: EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: q > 0 ? AppColors.primary.withValues(alpha: 0.05) : AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -167,27 +209,28 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                const SizedBox(height: 2),
-                Text('${p.price.toStringAsFixed(2)} ${AppConstants.currency} • ${p.unit}', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                SizedBox(height: 2),
+                Text('${p.price.toStringAsFixed(2)} ${AppConstants.currency} • ${p.unit}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
               ],
             ),
           ),
           Container(
-            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.divider)),
+            height: 44,
+            decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.divider)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 GestureDetector(
-                  onTap: () => setState(() {
-                    if (q > 0) _quantities[p.id] = q - 1;
-                  }),
-                  child: const SizedBox(width: 34, height: 34, child: Icon(Icons.remove, size: 16, color: AppColors.primary)),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _change(p, -1),
+                  child: SizedBox(width: 44, height: 44, child: Center(child: Icon(Icons.remove, size: 16, color: AppColors.primary))),
                 ),
-                SizedBox(width: 26, child: Text('$q', textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
+                SizedBox(width: 28, child: Text('$q', textAlign: TextAlign.center, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
                 GestureDetector(
-                  onTap: () => setState(() => _quantities[p.id] = q + 1),
-                  child: const SizedBox(width: 34, height: 34, child: Icon(Icons.add, size: 16, color: AppColors.primary)),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _change(p, 1),
+                  child: SizedBox(width: 44, height: 44, child: Center(child: Icon(Icons.add, size: 16, color: AppColors.primary))),
                 ),
               ],
             ),
@@ -199,7 +242,7 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
 
   Widget _bottomBar() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.divider)),
@@ -210,8 +253,8 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('$_selectedCount صنف محدد', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
-                Text('${_subtotal.toStringAsFixed(2)} ${AppConstants.currency}', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                Text('$_selectedCount صنف محدد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                Text('${_subtotal.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ],
             ),
           ),
@@ -219,15 +262,15 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
             onTap: widget.controller.busy ? null : _continue,
             child: Container(
               height: 48,
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: EdgeInsets.symmetric(horizontal: 24),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
+                gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
               child: widget.controller.busy
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                  : const Text('حفظ ومعاينة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : Text('حفظ ومعاينة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
           ),
         ],

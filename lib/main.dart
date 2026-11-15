@@ -11,7 +11,23 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SupabaseService.initialize();
   await SupabaseService.prefetchHomeData();
-  runApp(MyApp());
+  await ThemeController.instance.load();
+  runApp(
+    Directionality(
+      textDirection: TextDirection.rtl,
+      child: Overlay(
+        key: ThemeController.overlayKey,
+        initialEntries: [
+          OverlayEntry(
+            builder: (_) => RepaintBoundary(
+              key: ThemeController.boundaryKey,
+              child: MyApp(),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -23,11 +39,16 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppConstants.storeName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: SplashScreen(cart: cart, favorites: favorites, drivers: drivers),
+    return ListenableBuilder(
+      listenable: ThemeController.instance,
+      builder: (context, child) => MaterialApp(
+        title: AppConstants.storeName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeController.instance.isDark ? ThemeMode.dark : ThemeMode.light,
+        home: SplashScreen(cart: cart, favorites: favorites, drivers: drivers),
+      ),
     );
   }
 }

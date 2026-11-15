@@ -7,7 +7,7 @@ class StoreShift {
   final String phone;
   final String? whatsapp;
 
-  const StoreShift({
+  StoreShift({
     required this.label,
     required this.openTime,
     required this.closeTime,
@@ -35,7 +35,7 @@ class StoreInfo {
   final String politeNote;
   final List<StoreShift> shifts;
 
-  const StoreInfo({
+  StoreInfo({
     required this.name,
     required this.tagline,
     required this.address,
@@ -78,7 +78,7 @@ class StoreInfo {
   }
 
   /// البيانات الافتراضية (تُستخدم كخطة بديلة عند انقطاع الإنترنت)
-  static const StoreInfo current = StoreInfo(
+  static StoreInfo current = StoreInfo(
     name: 'تموينات غنيمة',
     tagline: 'كل اللي تحتاجه، أقرب لك.',
     address: 'حضرموت - مديرية القطن - غنيمة - عرض الشارع العام',

@@ -5,7 +5,7 @@ class QuoteItem {
   final double price;
   final int quantity;
 
-  const QuoteItem({
+  QuoteItem({
     required this.productId,
     required this.name,
     required this.unit,
@@ -39,7 +39,7 @@ class QuoteModel {
   final List<QuoteItem> items;
   final String? note;
 
-  const QuoteModel({
+  QuoteModel({
     required this.id,
     required this.number,
     required this.createdAt,

@@ -18,7 +18,7 @@ class CheckoutScreen extends StatefulWidget {
   final DriversController drivers;
   final VoidCallback? onBackToHome;
 
-  const CheckoutScreen({
+  CheckoutScreen({
     super.key,
     required this.cart,
     required this.orders,
@@ -87,7 +87,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (status.isGranted) {
         final position = await Geolocator.getCurrentPosition(
           desiredAccuracy: LocationAccuracy.high,
-          timeLimit: const Duration(seconds: 10),
+          timeLimit: Duration(seconds: 10),
         );
         setState(() {
           _latitude = position.latitude;
@@ -215,12 +215,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 120),
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 8, 8),
+              padding: EdgeInsetsDirectional.fromSTEB(0, 8, 8, 8),
               child: Row(
-                children: const [
+                children: [
                   BackButton(color: AppColors.primary),
                   SizedBox(width: 4),
                   Expanded(
@@ -237,11 +237,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             _buildStatusBanner(),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             _sectionTitle('طريقة الاستلام', Icons.swap_horiz),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -252,7 +252,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     subtitle: 'استلم طلبك مباشرة من المحل',
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                   child: _methodTile(
                     isDelivery: true,
@@ -263,23 +263,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             if (_isDelivery) ...[
               _sectionTitle('اختر المندوب', Icons.person_pin),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               ListenableBuilder(
                 listenable: widget.drivers,
                 builder: (context, child) {
                   final activeDrivers = widget.drivers.items.where((d) => d.isActive).toList();
                   if (activeDrivers.isEmpty) {
                     return Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: AppColors.divider),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(Icons.info_outline, size: 18, color: AppColors.textSecondary),
                           SizedBox(width: 8),
@@ -303,22 +303,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 },
               ),
               if (_driverErrorText != null) ...[
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD32F2F).withValues(alpha: 0.08),
+                    color: Color(0xFFD32F2F).withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFD32F2F).withValues(alpha: 0.3)),
+                    border: Border.all(color: Color(0xFFD32F2F).withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, size: 16, color: Color(0xFFD32F2F)),
-                      const SizedBox(width: 8),
+                      Icon(Icons.error_outline, size: 16, color: Color(0xFFD32F2F)),
+                      SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _driverErrorText!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -330,53 +330,53 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               _buildLocationCard(),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               _field(_addressController, 'تفاصيل إضافية للعنوان (مثال: بجوار المسجد)', lines: 2),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               _field(_noteController, 'ملاحظة اختيارية للمندوب', lines: 2),
             ],
             if (!_isDelivery) ...[
               _sectionTitle('فترة الاستلام', Icons.schedule),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(child: _shiftTile(PickupShift.morning)),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(child: _shiftTile(PickupShift.evening)),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               _field(_nameController, 'اسم العميل الثلاثي'),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               _field(_phoneController, 'رقم الجوال', keyboard: TextInputType.phone),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               _field(_noteController, 'ملاحظة اختيارية (مثال: الاتصال قبل الوصول)', lines: 2),
             ],
             if (_isDelivery) ...[
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               _field(_nameController, 'اسم العميل الثلاثي'),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               _field(_phoneController, 'رقم الجوال', keyboard: TextInputType.phone),
             ],
             if (_errorText != null) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD32F2F).withValues(alpha: 0.08),
+                  color: Color(0xFFD32F2F).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFD32F2F).withValues(alpha: 0.3)),
+                  border: Border.all(color: Color(0xFFD32F2F).withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline, size: 16, color: Color(0xFFD32F2F)),
-                    const SizedBox(width: 8),
+                    Icon(Icons.error_outline, size: 16, color: Color(0xFFD32F2F)),
+                    SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _errorText!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: AppTextStyles.fontFamily,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -388,19 +388,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ),
               ),
             ],
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
           ],
         ),
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.surface,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
-              offset: const Offset(0, -2),
+              offset: Offset(0, -2),
             ),
           ],
         ),
@@ -409,7 +409,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           child: Container(
             height: 52,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 colors: [AppColors.primary, AppColors.primaryDark],
                 begin: AlignmentDirectional.topStart,
                 end: AlignmentDirectional.bottomEnd,
@@ -419,7 +419,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             alignment: Alignment.center,
             child: Text(
               'مراجعة الطلب • ${_finalTotal.toStringAsFixed(2)} ${AppConstants.currency}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -436,17 +436,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(6),
+          padding: EdgeInsets.all(6),
           decoration: BoxDecoration(
             color: AppColors.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, size: 16, color: AppColors.primary),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTextStyles.fontFamily,
             fontSize: 14,
             fontWeight: FontWeight.w700,
@@ -476,9 +476,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         });
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
+        duration: Duration(milliseconds: 220),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary.withValues(alpha: 0.08) : AppColors.surface,
           borderRadius: BorderRadius.circular(18),
@@ -497,7 +497,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   height: 46,
                   decoration: BoxDecoration(
                     gradient: isSelected
-                        ? const LinearGradient(
+                        ? LinearGradient(
                             colors: [AppColors.primary, AppColors.primaryDark],
                             begin: AlignmentDirectional.topStart,
                             end: AlignmentDirectional.bottomEnd,
@@ -517,17 +517,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     top: -4,
                     right: -4,
                     child: Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: const BoxDecoration(
+                      padding: EdgeInsets.all(3),
+                      decoration: BoxDecoration(
                         color: Color(0xFF2E9E63),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.check, size: 12, color: Colors.white),
+                      child: Icon(Icons.check, size: 12, color: Colors.white),
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               title,
               style: TextStyle(
@@ -537,11 +537,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 color: isSelected ? AppColors.primary : AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: 2),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 10,
                 color: AppColors.textSecondary,
@@ -572,9 +572,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       child: Opacity(
         opacity: isSelectable || isSelected ? 1 : 0.6,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(12),
+          duration: Duration(milliseconds: 220),
+          margin: EdgeInsets.only(bottom: 10),
+          padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary.withValues(alpha: 0.08) : AppColors.surface,
             borderRadius: BorderRadius.circular(18),
@@ -598,12 +598,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         child: Image.network(
                           driver.photoUrl!,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const Icon(Icons.person_outline, color: AppColors.primary, size: 26),
+                          errorBuilder: (_, _, _) => Icon(Icons.person_outline, color: AppColors.primary, size: 26),
                         ),
                       )
-                    : const Icon(Icons.person_outline, color: AppColors.primary, size: 26),
+                    : Icon(Icons.person_outline, color: AppColors.primary, size: 26),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -612,40 +612,40 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       driver.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6),
                     Row(
                       children: [
                         _badge(
                           icon: driver.vehicleType == 'car' ? Icons.directions_car : Icons.two_wheeler,
                           label: driver.vehicleType == 'car' ? 'سيارة' : 'دراجة',
                         ),
-                        const SizedBox(width: 6),
+                        SizedBox(width: 6),
                         _badge(icon: Icons.schedule, label: '${driver.avgTimeMinutes} دقيقة'),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6),
                     Row(
                       children: [
                         Icon(
                           isSelectable ? Icons.check_circle_outline : Icons.lock_outline,
                           size: 13,
-                          color: isSelectable ? const Color(0xFF2E9E63) : const Color(0xFFD32F2F),
+                          color: isSelectable ? Color(0xFF2E9E63) : Color(0xFFD32F2F),
                         ),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4),
                         Text(
                           'أدنى طلب ${driver.minOrder.toStringAsFixed(0)} ر.ي',
                           style: TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
-                            color: isSelectable ? AppColors.textSecondary : const Color(0xFFD32F2F),
+                            color: isSelectable ? AppColors.textSecondary : Color(0xFFD32F2F),
                           ),
                         ),
                       ],
@@ -653,20 +653,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     driver.deliveryFee.toStringAsFixed(0),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: AppColors.primary,
                     ),
                   ),
-                  const Text(
+                  Text(
                     'رسوم التوصيل',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
@@ -674,7 +674,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   Icon(
                     isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
                     color: isSelected ? AppColors.primary : AppColors.divider,
@@ -691,7 +691,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _badge({required IconData icon, required String label}) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(8),
@@ -701,10 +701,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 12, color: AppColors.textSecondary),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 10,
               fontWeight: FontWeight.w600,
@@ -718,12 +718,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _buildLocationCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: _latitude != null ? const Color(0xFF2E9E63) : AppColors.divider,
+          color: _latitude != null ? Color(0xFF2E9E63) : AppColors.divider,
           width: _latitude != null ? 2 : 1,
         ),
       ),
@@ -733,18 +733,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(6),
+                padding: EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: (_latitude != null ? const Color(0xFF2E9E63) : AppColors.primary).withValues(alpha: 0.1),
+                  color: (_latitude != null ? Color(0xFF2E9E63) : AppColors.primary).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   Icons.location_on_outlined,
-                  color: _latitude != null ? const Color(0xFF2E9E63) : AppColors.primary,
+                  color: _latitude != null ? Color(0xFF2E9E63) : AppColors.primary,
                   size: 18,
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: Text(
                   _latitude != null ? 'تم تحديد الموقع بنجاح' : 'موقع التوصيل',
@@ -752,26 +752,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: _latitude != null ? const Color(0xFF2E9E63) : AppColors.textPrimary,
+                    color: _latitude != null ? Color(0xFF2E9E63) : AppColors.textPrimary,
                   ),
                 ),
               ),
               if (_isFetchingLocation)
-                const SizedBox(
+                SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Row(
             children: [
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: _isFetchingLocation ? null : _getCurrentLocation,
-                  icon: const Icon(Icons.my_location, size: 18),
-                  label: const Text(
+                  icon: Icon(Icons.my_location, size: 18),
+                  label: Text(
                     'موقعي الحالي',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
@@ -783,17 +783,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
               ),
               if (_latitude != null) ...[
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _openInMaps,
-                    icon: const Icon(Icons.map_outlined, size: 18),
-                    label: const Text(
+                    icon: Icon(Icons.map_outlined, size: 18),
+                    label: Text(
                       'عرض بالخريطة',
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
@@ -803,9 +803,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary),
+                      side: BorderSide(color: AppColors.primary),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      padding: EdgeInsets.symmetric(vertical: 12),
                     ),
                   ),
                 ),
@@ -813,10 +813,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ],
           ),
           if (_latitude != null) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               'الإحداثيات: ${_latitude!.toStringAsFixed(5)}, ${_longitude!.toStringAsFixed(5)}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 11,
                 color: AppColors.textSecondary,
@@ -831,13 +831,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Widget _buildStatusBanner() {
     if (_isOpen) {
       return Container(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF2E9E63).withValues(alpha: 0.1),
+          color: Color(0xFF2E9E63).withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF2E9E63).withValues(alpha: 0.35)),
+          border: Border.all(color: Color(0xFF2E9E63).withValues(alpha: 0.35)),
         ),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.store_outlined, size: 18, color: Color(0xFF2E9E63)),
             SizedBox(width: 8),
@@ -857,13 +857,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
     }
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.secondary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.secondary.withValues(alpha: 0.35)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.info_outline, size: 18, color: AppColors.secondary),
           SizedBox(width: 8),
@@ -909,10 +909,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 color: isSelected ? AppColors.primary : AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: 2),
             Text(
               StoreHours.shiftHoursLabel(shift),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 11,
                 color: AppColors.textSecondary,
@@ -936,7 +936,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       maxLines: lines,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontFamily: AppTextStyles.fontFamily,
           color: AppColors.textSecondary,
         ),
@@ -952,7 +952,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.primary),
+          borderSide: BorderSide(color: AppColors.primary),
         ),
       ),
     );
@@ -997,7 +997,7 @@ class _ConfirmSheet extends StatelessWidget {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
     return Container(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottom),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -1015,8 +1015,8 @@ class _ConfirmSheet extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          const Text(
+          SizedBox(height: 20),
+          Text(
             'مراجعة الطلب',
             style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
@@ -1025,9 +1025,9 @@ class _ConfirmSheet extends StatelessWidget {
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: AppColors.background,
               borderRadius: BorderRadius.circular(14),
@@ -1051,7 +1051,7 @@ class _ConfirmSheet extends StatelessWidget {
                 _row('رقم الجوال', customerPhone, ltr: true),
                 if (hasLocation) ...[
                   _divider(),
-                  _row('موقع التوصيل', 'تم تحديده عبر GPS', color: const Color(0xFF2E9E63)),
+                  _row('موقع التوصيل', 'تم تحديده عبر GPS', color: Color(0xFF2E9E63)),
                 ],
                 if (customAddress != null) ...[
                   _divider(),
@@ -1069,7 +1069,7 @@ class _ConfirmSheet extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'الإجمالي النهائي',
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
@@ -1080,7 +1080,7 @@ class _ConfirmSheet extends StatelessWidget {
                     ),
                     Text(
                       '${finalTotal.toStringAsFixed(2)} ${AppConstants.currency}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -1092,7 +1092,7 @@ class _ConfirmSheet extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
           Row(
             children: [
               Expanded(
@@ -1105,7 +1105,7 @@ class _ConfirmSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: Text(
                       'إلغاء',
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
@@ -1117,7 +1117,7 @@ class _ConfirmSheet extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 flex: 2,
                 child: GestureDetector(
@@ -1125,7 +1125,7 @@ class _ConfirmSheet extends StatelessWidget {
                   child: Container(
                     height: 50,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [AppColors.primary, AppColors.primaryDark],
                         begin: AlignmentDirectional.topStart,
                         end: AlignmentDirectional.bottomEnd,
@@ -1133,7 +1133,7 @@ class _ConfirmSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: Text(
                       'تأكيد الطلب',
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
@@ -1153,7 +1153,7 @@ class _ConfirmSheet extends StatelessWidget {
   }
 
   Widget _divider() {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(vertical: 8),
       child: Divider(height: 1, color: AppColors.divider),
     );
@@ -1165,7 +1165,7 @@ class _ConfirmSheet extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTextStyles.fontFamily,
             fontSize: 13,
             color: AppColors.textSecondary,
@@ -1173,7 +1173,7 @@ class _ConfirmSheet extends StatelessWidget {
         ),
         Flexible(
           child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 12),
+            padding: EdgeInsetsDirectional.only(start: 12),
             child: Text(
               value,
               textDirection: ltr ? TextDirection.ltr : TextDirection.rtl,

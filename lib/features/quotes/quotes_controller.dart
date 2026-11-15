@@ -3,6 +3,8 @@ import 'data/models/quote_model.dart';
 import 'data/quote_service.dart';
 
 class QuotesController extends ChangeNotifier {
+  static final QuotesController shared = QuotesController();
+
   final List<QuoteModel> _items = [];
   bool _loading = true;
   bool _busy = false;

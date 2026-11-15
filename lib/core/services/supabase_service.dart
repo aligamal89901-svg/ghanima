@@ -6,8 +6,8 @@ import '../../features/orders/data/models/order_model.dart';
 import '../../features/store_info/data/models/store_info.dart';
 
 class SupabaseService {
-  static const String _url = 'https://vulfjjlptgzbqiuxwpij.supabase.co';
-  static const String _anonKey = 'sb_publishable_C4RQAuxR_D2KsNTHo6vaJQ_Jlyqf_fM';
+  static String _url = 'https://vulfjjlptgzbqiuxwpij.supabase.co';
+  static String _anonKey = 'sb_publishable_C4RQAuxR_D2KsNTHo6vaJQ_Jlyqf_fM';
 
   static late final SupabaseClient client;
 

@@ -1,82 +1,249 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class AppPalette {
+  final Color primary;
+  final Color primaryDark;
+  final Color secondary;
+  final Color background;
+  final Color surface;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color divider;
+
+  AppPalette({
+    required this.primary,
+    required this.primaryDark,
+    required this.secondary,
+    required this.background,
+    required this.surface,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.divider,
+  });
+
+  static AppPalette light = AppPalette(
+    primary: Color(0xFFC2185B),
+    primaryDark: Color(0xFF8E1043),
+    secondary: Color(0xFFD97706),
+    background: Color(0xFFFDF6F8),
+    surface: Color(0xFFFFFFFF),
+    textPrimary: Color(0xFF1A1A1A),
+    textSecondary: Color(0xFF6B7280),
+    divider: Color(0xFFE5E7EB),
+  );
+
+  static AppPalette dark = AppPalette(
+    primary: Color(0xFFE0558C),
+    primaryDark: Color(0xFFB03066),
+    secondary: Color(0xFFF59E0B),
+    background: Color(0xFF141118),
+    surface: Color(0xFF1E1A22),
+    textPrimary: Color(0xFFF4EEF2),
+    textSecondary: Color(0xFFA79DA6),
+    divider: Color(0xFF332D38),
+  );
+}
+
+class ThemeController extends ChangeNotifier {
+  ThemeController._();
+  static final ThemeController instance = ThemeController._();
+
+  static final GlobalKey<OverlayState> overlayKey = GlobalKey<OverlayState>();
+  static final GlobalKey boundaryKey = GlobalKey();
+
+  bool _isDark = false;
+  bool get isDark => _isDark;
+
+  AppPalette get palette => _isDark ? AppPalette.dark : AppPalette.light;
+
+  Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    _isDark = prefs.getBool('dark_mode') ?? false;
+    notifyListeners();
+  }
+
+  Future<void> setDark(bool value) async {
+    if (_isDark == value) return;
+    _isDark = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('dark_mode', value);
+    notifyListeners();
+  }
+
+  Future<void> toggleWithReveal(BuildContext context, {Offset? origin}) async {
+    final overlay = overlayKey.currentState;
+    Uint8List? oldBytes;
+    Size? size;
+
+    if (overlay != null) {
+      final boundary =
+          boundaryKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      final overlayBox = overlay.context.findRenderObject() as RenderBox?;
+      if (boundary != null && overlayBox != null && boundary.hasSize) {
+        size = overlayBox.size;
+        final image = await boundary.toImage(pixelRatio: 1.5);
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        oldBytes = data?.buffer.asUint8List();
+      }
+    }
+
+    _isDark = !_isDark;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('dark_mode', _isDark);
+    notifyListeners();
+
+    if (overlay == null || oldBytes == null || size == null) return;
+    final Uint8List bytes = oldBytes;
+    final Size sz = size;
+    await Future<void>.delayed(Duration(milliseconds: 60));
+
+    final center = origin ?? Offset(size.width / 2, size.height / 2);
+    final maxRadius = [
+      (center - Offset.zero).distance,
+      (center - Offset(size.width, 0)).distance,
+      (center - Offset(0, size.height)).distance,
+      (center - Offset(size.width, size.height)).distance,
+    ].reduce((a, b) => a > b ? a : b);
+
+    final controller = AnimationController(
+      vsync: overlay,
+      duration: Duration(milliseconds: 520),
+    );
+    late OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => AnimatedBuilder(
+        animation: controller,
+        builder: (_, _) => IgnorePointer(
+          child: ClipPath(
+            clipper: _RevealClipper(
+              origin: center,
+              radius: controller.value * (maxRadius + 40),
+            ),
+            child: Image.memory(
+              bytes,
+              width: sz.width,
+              height: sz.height,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(entry);
+    await controller.forward();
+    entry.remove();
+    controller.dispose();
+  }
+}
+
+class _RevealClipper extends CustomClipper<Path> {
+  final Offset origin;
+  final double radius;
+
+  _RevealClipper({required this.origin, required this.radius});
+
+  @override
+  Path getClip(Size size) {
+    final full = Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
+    if (radius <= 0) return full;
+    final hole = Path()..addOval(Rect.fromCircle(center: origin, radius: radius));
+    return Path.combine(PathOperation.difference, full, hole);
+  }
+
+  @override
+  bool shouldReclip(covariant _RevealClipper oldClipper) =>
+      oldClipper.radius != radius || oldClipper.origin != origin;
+}
 
 class AppColors {
-  // Light Theme Colors — مستوحاة من شعار تموينات غنيمة
-  static const Color primary = Color(0xFFC2185B); // ماجنتا عميق (لون الهوية)
-  static const Color primaryDark = Color(0xFF8E1043); // للتدرجات
-  static const Color secondary = Color(0xFFD97706); // كهرماني للشارات
-  static const Color background = Color(0xFFFDF6F8); // وردي فاتح جدًا هادئ
-  static const Color surface = Color(0xFFFFFFFF); // أبيض نقي
-  static const Color textPrimary = Color(0xFF1A1A1A); // نص أساسي
-  static const Color textSecondary = Color(0xFF6B7280); // نص ثانوي
-  static const Color divider = Color(0xFFE5E7EB); // فواصل
+  static Color get primary => ThemeController.instance.palette.primary;
+  static Color get primaryDark => ThemeController.instance.palette.primaryDark;
+  static Color get secondary => ThemeController.instance.palette.secondary;
+  static Color get background => ThemeController.instance.palette.background;
+  static Color get surface => ThemeController.instance.palette.surface;
+  static Color get textPrimary => ThemeController.instance.palette.textPrimary;
+  static Color get textSecondary => ThemeController.instance.palette.textSecondary;
+  static Color get divider => ThemeController.instance.palette.divider;
 }
 
 class AppTextStyles {
-  static const String fontFamily = 'IBM Plex Sans Arabic';
+  static String fontFamily = 'IBM Plex Sans Arabic';
 
-  // Headings
-  static const TextStyle h1 = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 32,
-    fontWeight: FontWeight.w700,
-    height: 1.2,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get h1 => TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 32,
+        fontWeight: FontWeight.w700,
+        height: 1.2,
+        color: AppColors.textPrimary,
+      );
 
-  static const TextStyle h2 = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 24,
-    fontWeight: FontWeight.w600,
-    height: 1.3,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get h2 => TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 24,
+        fontWeight: FontWeight.w600,
+        height: 1.3,
+        color: AppColors.textPrimary,
+      );
 
-  static const TextStyle h3 = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-    height: 1.4,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get h3 => TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+        color: AppColors.textPrimary,
+      );
 
-  // Body
-  static const TextStyle bodyLarge = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 16,
-    fontWeight: FontWeight.w400,
-    height: 1.5,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get bodyLarge => TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 16,
+        fontWeight: FontWeight.w400,
+        height: 1.5,
+        color: AppColors.textPrimary,
+      );
 
-  static const TextStyle bodyMedium = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    height: 1.5,
-    color: AppColors.textSecondary,
-  );
+  static TextStyle get bodyMedium => TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.5,
+        color: AppColors.textSecondary,
+      );
 
-  // Buttons
-  static const TextStyle button = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    height: 1.2,
-  );
+  static TextStyle get button => TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        height: 1.2,
+      );
 }
 
 class AppTheme {
-  static ThemeData get lightTheme {
+  static ThemeData get lightTheme => _build(AppPalette.light, Brightness.light);
+  static ThemeData get darkTheme => _build(AppPalette.dark, Brightness.dark);
+
+  static ThemeData _build(AppPalette p, Brightness brightness) {
     return ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.light(
-        primary: AppColors.primary,
-        secondary: AppColors.secondary,
-        surface: AppColors.surface,
+      brightness: brightness,
+      colorScheme: ColorScheme(
+        brightness: brightness,
+        primary: p.primary,
+        onPrimary: Colors.white,
+        secondary: p.secondary,
+        onSecondary: Colors.white,
+        error: Color(0xFFD32F2F),
+        onError: Colors.white,
+        surface: p.surface,
+        onSurface: p.textPrimary,
       ),
-      scaffoldBackgroundColor: AppColors.background,
-      textTheme: const TextTheme(
+      scaffoldBackgroundColor: p.background,
+      textTheme: TextTheme(
         displayLarge: AppTextStyles.h1,
         displayMedium: AppTextStyles.h2,
         displaySmall: AppTextStyles.h3,
@@ -85,6 +252,9 @@ class AppTheme {
         labelLarge: AppTextStyles.button,
       ),
       fontFamily: AppTextStyles.fontFamily,
+      dividerColor: p.divider,
+      splashColor: p.primary.withValues(alpha: 0.08),
+      highlightColor: p.primary.withValues(alpha: 0.06),
     );
   }
 }

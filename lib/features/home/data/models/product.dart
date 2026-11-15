@@ -7,7 +7,7 @@ class Product {
   final String description;
   final String? imageUrl;
 
-  const Product({
+  Product({
     required this.id,
     required this.name,
     required this.price,

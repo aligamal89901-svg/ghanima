@@ -10,7 +10,7 @@ class OrdersScreen extends StatefulWidget {
   final bool embedded;
   final VoidCallback? onBrowseProducts;
 
-  const OrdersScreen({
+  OrdersScreen({
     super.key,
     required this.orders,
     this.embedded = false,
@@ -57,16 +57,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(title, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        title: Text(title, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
         content: Text(
           'سيتم إزالة ${ids.length} طلب من سجلّك على هذا الهاتف فقط، ولن يؤثر ذلك على سجل المتجر.',
-          style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary, height: 1.6),
+          style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary, height: 1.6),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('تراجع', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text('تراجع', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('حذف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w700, color: Color(0xFFD32F2F))),
+            child: Text('حذف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w700, color: Color(0xFFD32F2F))),
           ),
         ],
       ),
@@ -86,12 +86,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.primary,
-          margin: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          margin: EdgeInsets.fromLTRB(20, 0, 20, 20),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          duration: const Duration(milliseconds: 1500),
+          duration: Duration(milliseconds: 1500),
           content: Text(
             'تم حذف ${ids.length} طلب من سجلّك',
-            style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+            style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
           ),
         ),
       );
@@ -110,12 +110,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
             return Column(
               children: [
                 Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
+                  padding: EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
                   child: Row(
                     children: [
                       if (!widget.embedded) ...[
-                        const BackButton(color: AppColors.primary),
-                        const SizedBox(width: 4),
+                        BackButton(color: AppColors.primary),
+                        SizedBox(width: 4),
                       ],
                       Expanded(
                         child: Column(
@@ -123,12 +123,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
                           children: [
                             Text(
                               _selecting ? 'محدد: ${_selected.length}' : 'طلباتي',
-                              style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                              style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                             ),
                             if (!_selecting)
                               Text(
                                 items.isEmpty ? 'سجل طلباتك يظهر هنا' : '${items.length} طلب في سجلّك',
-                                style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
+                                style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
                               ),
                           ],
                         ),
@@ -136,12 +136,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       if (items.isNotEmpty) ...[
                         if (_selecting) ...[
                           IconButton(
-                            icon: const Icon(Icons.delete_outline, color: Color(0xFFD32F2F)),
+                            icon: Icon(Icons.delete_outline, color: Color(0xFFD32F2F)),
                             tooltip: 'حذف المحدد',
                             onPressed: _selected.isEmpty ? null : () => _confirmDelete(_selected.toList(), 'حذف الطلبات المحددة'),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.close, color: AppColors.textSecondary),
+                            icon: Icon(Icons.close, color: AppColors.textSecondary),
                             tooltip: 'إلغاء التحديد',
                             onPressed: () => setState(() {
                               _selecting = false;
@@ -150,12 +150,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
                           ),
                         ] else ...[
                           IconButton(
-                            icon: const Icon(Icons.checklist_outlined, color: AppColors.primary),
+                            icon: Icon(Icons.checklist_outlined, color: AppColors.primary),
                             tooltip: 'تحديد متعدد',
                             onPressed: () => setState(() => _selecting = true),
                           ),
                           IconButton(
-                            icon: const Icon(Icons.delete_sweep_outlined, color: Color(0xFFD32F2F)),
+                            icon: Icon(Icons.delete_sweep_outlined, color: Color(0xFFD32F2F)),
                             tooltip: 'حذف الكل',
                             onPressed: () => _confirmDelete(items.map((o) => o.id).toList(), 'حذف كل الطلبات'),
                           ),
@@ -168,9 +168,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   child: items.isEmpty
                       ? _buildEmpty(context)
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+                          padding: EdgeInsets.fromLTRB(16, 8, 16, 120),
                           itemCount: items.length,
-                          separatorBuilder: (context, index) => const SizedBox(height: 12),
+                          separatorBuilder: (context, index) => SizedBox(height: 12),
                           itemBuilder: (context, index) => _buildCard(context, items[index], index),
                         ),
                 ),
@@ -185,7 +185,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
   Widget _buildEmpty(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -193,22 +193,22 @@ class _OrdersScreenState extends State<OrdersScreen> {
               width: 96,
               height: 96,
               decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
-              child: const Icon(Icons.receipt_long_outlined, size: 44, color: AppColors.primary),
+              child: Icon(Icons.receipt_long_outlined, size: 44, color: AppColors.primary),
             ),
-            const SizedBox(height: 16),
-            const Text('لا توجد طلبات بعد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-            const SizedBox(height: 6),
-            const Text('أتمم أول طلب لك ليظهر سجله هنا.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary)),
-            const SizedBox(height: 24),
+            SizedBox(height: 16),
+            Text('لا توجد طلبات بعد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+            SizedBox(height: 6),
+            Text('أتمم أول طلب لك ليظهر سجله هنا.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary)),
+            SizedBox(height: 24),
             GestureDetector(
               onTap: () => _browseProducts(context),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
+                  gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Text('تصفح المنتجات', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+                child: Text('تصفح المنتجات', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
               ),
             ),
           ],
@@ -247,13 +247,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
           }
         },
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary.withValues(alpha: 0.06) : AppColors.surface,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider),
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4)),
+              BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: Offset(0, 4)),
             ],
           ),
           child: Column(
@@ -262,7 +262,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 children: [
                   if (_selecting)
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 10),
+                      padding: EdgeInsetsDirectional.only(end: 10),
                       child: Icon(
                         isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
                         color: isSelected ? AppColors.primary : AppColors.divider,
@@ -270,47 +270,47 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       ),
                     ),
                   Container(width: 10, height: 10, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   Expanded(
-                    child: Text(order.id, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    child: Text(order.id, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: statusColor.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
                     child: Text(orderStatusLabel(order.status), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: statusColor)),
                   ),
                   if (!_selecting) ...[
-                    const SizedBox(width: 6),
+                    SizedBox(width: 6),
                     GestureDetector(
                       onTap: () => _confirmDelete([order.id], 'حذف الطلب ${order.id}'),
                       child: Container(
                         width: 30,
                         height: 30,
-                        decoration: BoxDecoration(color: const Color(0xFFD32F2F).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-                        child: const Icon(Icons.delete_outline, size: 16, color: Color(0xFFD32F2F)),
+                        decoration: BoxDecoration(color: Color(0xFFD32F2F).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+                        child: Icon(Icons.delete_outline, size: 16, color: Color(0xFFD32F2F)),
                       ),
                     ),
                   ],
                 ],
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: LinearProgressIndicator(
                   value: _stageProgress(order.status),
                   minHeight: 5,
-                  backgroundColor: isCancelled ? const Color(0xFFD32F2F).withValues(alpha: 0.15) : AppColors.background,
-                  valueColor: AlwaysStoppedAnimation<Color>(isCancelled ? const Color(0xFFD32F2F) : AppColors.primary),
+                  backgroundColor: isCancelled ? Color(0xFFD32F2F).withValues(alpha: 0.15) : AppColors.background,
+                  valueColor: AlwaysStoppedAnimation<Color>(isCancelled ? Color(0xFFD32F2F) : AppColors.primary),
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               Row(
                 children: [
-                  Text(_dateLabel(order.createdAt), style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
-                  const SizedBox(width: 6),
-                  Text('• ${order.itemCount} صنف', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
-                  const Spacer(),
-                  Text('${order.total.toStringAsFixed(2)} ${AppConstants.currency}', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  Text(_dateLabel(order.createdAt), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                  SizedBox(width: 6),
+                  Text('• ${order.itemCount} صنف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                  Spacer(),
+                  Text('${order.total.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
                 ],
               ),
             ],

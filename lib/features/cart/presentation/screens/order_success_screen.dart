@@ -9,7 +9,7 @@ class OrderSuccessScreen extends StatefulWidget {
   final OrdersController orders;
   final VoidCallback onBackToHome;
 
-  const OrderSuccessScreen({
+  OrderSuccessScreen({
     super.key,
     required this.order,
     required this.orders,
@@ -29,7 +29,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: Duration(milliseconds: 500),
     );
     _controller.forward();
   }
@@ -58,7 +58,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(32),
+            padding: EdgeInsets.all(32),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -71,7 +71,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                     width: 96,
                     height: 96,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [AppColors.primary, AppColors.primaryDark],
                         begin: AlignmentDirectional.topStart,
                         end: AlignmentDirectional.bottomEnd,
@@ -81,15 +81,15 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                         BoxShadow(
                           color: AppColors.primary.withValues(alpha: 0.25),
                           blurRadius: 24,
-                          offset: const Offset(0, 8),
+                          offset: Offset(0, 8),
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.check, color: Colors.white, size: 48),
+                    child: Icon(Icons.check, color: Colors.white, size: 48),
                   ),
                 ),
-                const SizedBox(height: 24),
-                const Text(
+                SizedBox(height: 24),
+                Text(
                   'تم استلام طلبك!',
                   style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
@@ -98,17 +98,17 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     'رقم الطلب: ${widget.order.id}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -116,8 +116,8 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Text(
+                SizedBox(height: 16),
+                Text(
                   'سيتم تجهيز طلبك للاستلام من المتجر.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -127,14 +127,14 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                     height: 1.6,
                   ),
                 ),
-                const SizedBox(height: 32),
+                SizedBox(height: 32),
                 GestureDetector(
                   onTap: _openTracking,
                   child: Container(
                     height: 52,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [AppColors.primary, AppColors.primaryDark],
                         begin: AlignmentDirectional.topStart,
                         end: AlignmentDirectional.bottomEnd,
@@ -142,7 +142,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                       borderRadius: BorderRadius.circular(14),
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: Text(
                       'تتبع الطلب',
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
@@ -153,7 +153,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 GestureDetector(
                   onTap: widget.onBackToHome,
                   child: Container(
@@ -165,7 +165,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
                       border: Border.all(color: AppColors.divider),
                     ),
                     alignment: Alignment.center,
-                    child: const Text(
+                    child: Text(
                       'العودة للرئيسية',
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,

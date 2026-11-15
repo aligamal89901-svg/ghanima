@@ -6,7 +6,7 @@ import 'package:ghanima/features/splash/presentation/screens/placeholder_screen.
 import 'package:ghanima/main.dart';
 
 void _usePhoneScreen(WidgetTester tester) {
-  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.physicalSize = Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
 }
@@ -16,7 +16,7 @@ void main() {
       (tester) async {
     _usePhoneScreen(tester);
     await tester.pumpWidget(MyApp());
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     expect(find.byType(AuthScreen), findsOneWidget);
@@ -29,14 +29,14 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(Duration(seconds: 5));
     await tester.pumpAndSettle();
   });
 
   testWidgets('Guest continues to Shell', (tester) async {
     _usePhoneScreen(tester);
     await tester.pumpWidget(MyApp());
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('المتابعة كضيف'));
@@ -48,7 +48,7 @@ void main() {
   testWidgets('Shell renders HomeScreen initially', (tester) async {
     _usePhoneScreen(tester);
     await tester.pumpWidget(MyApp());
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('المتابعة كضيف'));
@@ -59,7 +59,7 @@ void main() {
   });
 
   testWidgets('Placeholder screen shows success message', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: PlaceholderScreen()));
+    await tester.pumpWidget(MaterialApp(home: PlaceholderScreen()));
     expect(find.text('تم تحميل التطبيق بنجاح'), findsOneWidget);
   });
 }

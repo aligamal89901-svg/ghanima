@@ -29,7 +29,7 @@ class ChatController extends ChangeNotifier {
     _messages.addAll(rows.map((r) => ChatMessage.fromRow(r)));
     notifyListeners();
     _subscribe(deliveryId);
-    _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) => _pollRefresh());
+    _pollTimer = Timer.periodic(Duration(seconds: 2), (_) => _pollRefresh());
   }
 
   Future<void> _pollRefresh() async {

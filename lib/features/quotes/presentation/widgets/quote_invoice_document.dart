@@ -20,7 +20,7 @@ class QuoteInvoiceDocument extends StatelessWidget {
   final QuoteModel quote;
   final StoreInfo store;
 
-  const QuoteInvoiceDocument({
+  QuoteInvoiceDocument({
     super.key,
     required this.quote,
     required this.store,
@@ -49,8 +49,8 @@ class QuoteInvoiceDocument extends StatelessWidget {
 
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-      decoration: const BoxDecoration(
+      padding: EdgeInsets.fromLTRB(20, 22, 20, 18),
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.primary, AppColors.primaryDark],
           begin: AlignmentDirectional.topStart,
@@ -72,7 +72,7 @@ class QuoteInvoiceDocument extends StatelessWidget {
               child: Image.asset(
                 'assets/images/store_logo.png',
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stack) => const Icon(
+                errorBuilder: (context, error, stack) => Icon(
                   Icons.shopping_bag_outlined,
                   size: 30,
                   color: AppColors.primary,
@@ -80,21 +80,21 @@ class QuoteInvoiceDocument extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   store.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: 3),
                 Text(
                   store.tagline,
                   style: TextStyle(
@@ -103,7 +103,7 @@ class QuoteInvoiceDocument extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
-                const SizedBox(height: 3),
+                SizedBox(height: 3),
                 Text(
                   store.address,
                   style: TextStyle(
@@ -120,12 +120,12 @@ class QuoteInvoiceDocument extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
+                child: Text(
                   'عرض سعر',
                   style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
@@ -135,10 +135,10 @@ class QuoteInvoiceDocument extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               Text(
                 quote.numberLabel,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -154,8 +154,8 @@ class QuoteInvoiceDocument extends StatelessWidget {
 
   Widget _buildMetaBand() {
     return Container(
-      color: const Color(0xFFF7F3F5),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      color: Color(0xFFF7F3F5),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Row(
         children: [
           Expanded(child: _meta('تاريخ الإصدار', _date(quote.createdAt))),
@@ -172,16 +172,16 @@ class QuoteInvoiceDocument extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTextStyles.fontFamily,
             fontSize: 9,
             color: AppColors.textSecondary,
           ),
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: 2),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTextStyles.fontFamily,
             fontSize: 11,
             fontWeight: FontWeight.w700,
@@ -194,16 +194,16 @@ class QuoteInvoiceDocument extends StatelessWidget {
 
   Widget _buildTable() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
               color: AppColors.primary,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Expanded(flex: 4, child: Text('الصنف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white))),
                 Expanded(flex: 2, child: Text('الكمية', textAlign: TextAlign.center, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white))),
@@ -212,12 +212,12 @@ class QuoteInvoiceDocument extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           for (var i = 0; i < quote.items.length; i++)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
-                color: i.isEven ? const Color(0xFFFBF8FA) : Colors.white,
+                color: i.isEven ? Color(0xFFFBF8FA) : Colors.white,
                 border: Border(bottom: BorderSide(color: AppColors.divider.withValues(alpha: 0.6))),
               ),
               child: Row(
@@ -229,12 +229,12 @@ class QuoteInvoiceDocument extends StatelessWidget {
                       children: [
                         Text(
                           quote.items[i].name,
-                          style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                          style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                         ),
                         if (quote.items[i].unit.isNotEmpty)
                           Text(
                             quote.items[i].unit,
-                            style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 9, color: AppColors.textSecondary),
+                            style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 9, color: AppColors.textSecondary),
                           ),
                       ],
                     ),
@@ -244,7 +244,7 @@ class QuoteInvoiceDocument extends StatelessWidget {
                     child: Text(
                       _ar('${quote.items[i].quantity}'),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                     ),
                   ),
                   Expanded(
@@ -252,7 +252,7 @@ class QuoteInvoiceDocument extends StatelessWidget {
                     child: Text(
                       _money(quote.items[i].price),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
+                      style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
                     ),
                   ),
                   Expanded(
@@ -260,7 +260,7 @@ class QuoteInvoiceDocument extends StatelessWidget {
                     child: Text(
                       _money(quote.items[i].lineTotal),
                       textAlign: TextAlign.end,
-                      style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                      style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                     ),
                   ),
                 ],
@@ -273,21 +273,21 @@ class QuoteInvoiceDocument extends StatelessWidget {
 
   Widget _buildTotals() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
+      padding: EdgeInsets.fromLTRB(20, 10, 20, 6),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: Container(
           width: 250,
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFFF7F3F5),
+            color: Color(0xFFF7F3F5),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.divider),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'الإجمالي',
                 style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
@@ -298,7 +298,7 @@ class QuoteInvoiceDocument extends StatelessWidget {
               ),
               Text(
                 '${_money(quote.total)} ${AppConstants.currency}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
@@ -314,19 +314,19 @@ class QuoteInvoiceDocument extends StatelessWidget {
 
   Widget _buildFooter() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+      padding: EdgeInsets.fromLTRB(20, 10, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (quote.note != null && quote.note!.isNotEmpty) ...[
             Text(
               'ملاحظة: ${quote.note}',
-              style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10.5, color: AppColors.textSecondary, height: 1.5),
+              style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10.5, color: AppColors.textSecondary, height: 1.5),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
           ],
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.06),
               borderRadius: BorderRadius.circular(10),

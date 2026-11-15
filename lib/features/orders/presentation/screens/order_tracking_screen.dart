@@ -11,7 +11,7 @@ class OrderTrackingScreen extends StatefulWidget {
   final OrderModel order;
   final OrdersController orders;
 
-  const OrderTrackingScreen({
+  OrderTrackingScreen({
     super.key,
     required this.order,
     required this.orders,
@@ -32,7 +32,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   String? _driverPhoto;
   bool _loadingChat = false;
 
-  static const List<OrderStatus> _steps = [
+  static List<OrderStatus> _steps = [
     OrderStatus.received,
     OrderStatus.reviewing,
     OrderStatus.preparing,
@@ -43,12 +43,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   @override
   void initState() {
     super.initState();
-    _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+    _pollTimer = Timer.periodic(Duration(seconds: 2), (_) {
       if (mounted) setState(() {});
     });
     if (widget.order.driverId != null && widget.order.driverId!.isNotEmpty) {
       _loadDeliveryInfo();
-      _chatTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      _chatTimer = Timer.periodic(Duration(seconds: 5), (_) {
         if (mounted && _deliveryId != null) _refreshDelivery();
       });
     }
@@ -129,8 +129,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-        decoration: const BoxDecoration(
+        padding: EdgeInsets.fromLTRB(20, 20, 20, 28),
+        decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
@@ -148,8 +148,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            const Text(
+            SizedBox(height: 20),
+            Text(
               'إلغاء الطلب',
               style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
@@ -158,17 +158,17 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 color: AppColors.textPrimary,
               ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             Text(
               'هل تريد إلغاء الطلب ${widget.order.id}؟ لا يمكن التراجع عن الإلغاء.',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 13,
                 color: AppColors.textSecondary,
                 height: 1.6,
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             Row(
               children: [
                 Expanded(
@@ -181,7 +181,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                       alignment: Alignment.center,
-                      child: const Text(
+                      child: Text(
                         'تراجع',
                         style: TextStyle(
                           fontFamily: AppTextStyles.fontFamily,
@@ -193,7 +193,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                   child: GestureDetector(
                     onTap: () {
@@ -202,7 +202,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
                         ..showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             behavior: SnackBarBehavior.floating,
                             backgroundColor: Color(0xFFD32F2F),
                             margin: EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -224,12 +224,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     },
                     child: Container(
                       height: 48,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: Color(0xFFD32F2F),
                         borderRadius: BorderRadius.all(Radius.circular(14)),
                       ),
                       alignment: Alignment.center,
-                      child: const Text(
+                      child: Text(
                         'تأكيد الإلغاء',
                         style: TextStyle(
                           fontFamily: AppTextStyles.fontFamily,
@@ -267,12 +267,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
+              padding: EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
               child: Row(
                 children: [
-                  const BackButton(color: AppColors.primary),
-                  const SizedBox(width: 4),
-                  const Expanded(
+                  BackButton(color: AppColors.primary),
+                  SizedBox(width: 4),
+                  Expanded(
                     child: Text(
                       'تتبع الطلب',
                       style: TextStyle(
@@ -288,33 +288,33 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
                   _buildHeaderCard(currentOrder),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 12),
                   _buildPickupCard(currentOrder),
                   if (isDelivery) ...[
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     _buildDriverCard(),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     _buildChatButton(),
                   ],
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   if (isCancelled) _buildCancelledBanner(),
-                  if (isCancelled) const SizedBox(height: 16),
+                  if (isCancelled) SizedBox(height: 16),
                   _buildTimeline(currentIndex),
                   if (currentOrder.cancellable) ...[
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24),
                     GestureDetector(
                       onTap: () => _showCancelSheet(context),
                       child: Container(
                         height: 50,
                         decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0xFFD32F2F)),
+                          border: Border.all(color: Color(0xFFD32F2F)),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
-                        child: const Text(
+                        child: Text(
                           'إلغاء الطلب',
                           style: TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
@@ -337,7 +337,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
   Widget _buildDriverCard() {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -358,17 +358,17 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     child: Image.network(
                       _driverPhoto!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const Icon(Icons.person_outline, color: AppColors.primary, size: 26),
+                      errorBuilder: (_, _, _) => Icon(Icons.person_outline, color: AppColors.primary, size: 26),
                     ),
                   )
-                : const Icon(Icons.person_outline, color: AppColors.primary, size: 26),
+                : Icon(Icons.person_outline, color: AppColors.primary, size: 26),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'المندوب المسؤول',
                   style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
@@ -376,10 +376,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   _loadingChat ? '...' : (_driverName ?? 'المندوب'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -390,12 +390,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
           ),
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.delivery_dining_outlined, color: AppColors.primary, size: 20),
+            child: Icon(Icons.delivery_dining_outlined, color: AppColors.primary, size: 20),
           ),
         ],
       ),
@@ -405,13 +405,13 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   Widget _buildChatButton() {
     if (_loadingChat) {
       return Container(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.divider),
         ),
-        child: const Center(
+        child: Center(
           child: SizedBox(
             width: 20,
             height: 20,
@@ -423,13 +423,13 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     if (_deliveryId == null) {
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppColors.divider),
         ),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.info_outline, size: 18, color: AppColors.textSecondary),
             SizedBox(width: 8),
@@ -450,13 +450,13 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     if (_sessionEnded) {
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFF6B7280).withValues(alpha: 0.08),
+          color: Color(0xFF6B7280).withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFF6B7280).withValues(alpha: 0.3)),
+          border: Border.all(color: Color(0xFF6B7280).withValues(alpha: 0.3)),
         ),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.lock_outline, size: 18, color: Color(0xFF6B7280)),
             SizedBox(width: 8),
@@ -478,7 +478,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
     if (!_chatEnabled) {
       return Container(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.secondary.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(14),
@@ -486,12 +486,12 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.hourglass_bottom, size: 18, color: AppColors.secondary),
-            const SizedBox(width: 8),
+            Icon(Icons.hourglass_bottom, size: 18, color: AppColors.secondary),
+            SizedBox(width: 8),
             Expanded(
               child: Text(
                 'تُفتح المحادثة مع ${_driverName ?? 'المندوب'} تلقائيًا عند تجهيز الطلب.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -507,9 +507,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     return GestureDetector(
       onTap: _openChat,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [AppColors.primary, AppColors.primaryDark],
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
@@ -519,29 +519,29 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 18),
+              child: Icon(Icons.chat_bubble_outline, color: Colors.white, size: 18),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'محادثة ${_driverName ?? 'المندوب'}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  const Text(
+                  SizedBox(height: 2),
+                  Text(
                     'الطلب جاهز للتسليم · اضغط للمحادثة',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
@@ -552,7 +552,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+            Icon(Icons.arrow_back, color: Colors.white, size: 20),
           ],
         ),
       ),
@@ -561,9 +561,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
   Widget _buildHeaderCard(OrderModel order) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [AppColors.primary, AppColors.primaryDark],
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
@@ -584,10 +584,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                     color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
                   order.id,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -602,14 +602,14 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             children: [
               Text(
                 '${order.total.toStringAsFixed(2)} ${AppConstants.currency}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Text(
                 '${order.itemCount} صنف',
                 style: TextStyle(
@@ -627,7 +627,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
   Widget _buildPickupCard(OrderModel order) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -638,11 +638,11 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.schedule, size: 18, color: AppColors.primary),
-              const SizedBox(width: 8),
+              Icon(Icons.schedule, size: 18, color: AppColors.primary),
+              SizedBox(width: 8),
               Text(
                 'فترة الاستلام: ${order.pickupLabel}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -652,10 +652,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ],
           ),
           if (order.note != null && order.note!.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               'ملاحظتك: ${order.note}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 12,
                 color: AppColors.textSecondary,
@@ -669,15 +669,15 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
   Widget _buildCancelledBanner() {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFD32F2F).withValues(alpha: 0.1),
+        color: Color(0xFFD32F2F).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: const Color(0xFFD32F2F).withValues(alpha: 0.4),
+          color: Color(0xFFD32F2F).withValues(alpha: 0.4),
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.cancel_outlined, size: 20, color: Color(0xFFD32F2F)),
           SizedBox(width: 8),
@@ -697,7 +697,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 
   Widget _buildTimeline(int currentIndex) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
@@ -709,7 +709,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             _buildStep(_steps[i], i, currentIndex),
             if (i < _steps.length - 1)
               Padding(
-                padding: const EdgeInsetsDirectional.only(start: 16),
+                padding: EdgeInsetsDirectional.only(start: 16),
                 child: SizedBox(
                   height: 24,
                   child: Container(
@@ -748,7 +748,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             color: isActive ? Colors.white : AppColors.divider,
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -763,7 +763,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 ),
               ),
               if (isCurrent)
-                const Text(
+                Text(
                   'طلبك الآن هنا',
                   style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,

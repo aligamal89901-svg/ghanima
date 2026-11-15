@@ -6,7 +6,7 @@ import '../../../../core/services/supabase_service.dart';
 import '../../data/models/store_info.dart';
 
 class StoreInfoScreen extends StatefulWidget {
-  const StoreInfoScreen({super.key});
+  StoreInfoScreen({super.key});
 
   @override
   State<StoreInfoScreen> createState() => _StoreInfoScreenState();
@@ -39,7 +39,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
             final info = snapshot.data ?? StoreInfo.current;
 
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return Center(child: CircularProgressIndicator());
             }
 
             return Stack(
@@ -69,22 +69,22 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                   ),
                 ),
                 ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
                     _buildTopBar(),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     _buildHero(info),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     _buildLocationCard(info),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     _buildHoursCard(info),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     _buildContactCard(info),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     Center(
                       child: Text(
                         '${AppConstants.storeName} · v${AppConstants.appVersion}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: AppTextStyles.fontFamily,
                           fontSize: 11,
                           color: AppColors.textSecondary,
@@ -103,9 +103,9 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
 
   Widget _buildTopBar() {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 8, 8),
+      padding: EdgeInsetsDirectional.fromSTEB(0, 8, 8, 8),
       child: Row(
-        children: const [
+        children: [
           BackButton(color: AppColors.primary),
           SizedBox(width: 4),
           Expanded(
@@ -136,11 +136,11 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
           ),
         ),
         Transform.translate(
-          offset: const Offset(0, -20),
+          offset: Offset(0, -20),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: EdgeInsets.symmetric(horizontal: 14),
             child: Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(18),
@@ -148,7 +148,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.06),
                     blurRadius: 18,
-                    offset: const Offset(0, 6),
+                    offset: Offset(0, 6),
                   ),
                 ],
               ),
@@ -156,24 +156,24 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                 children: [
                   Text(
                     info.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
                       color: AppColors.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     info.tagline,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  const Row(
+                  SizedBox(height: 12),
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _TagChip(label: 'مواد غذائية'),
@@ -192,7 +192,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
 
   Widget _card(Widget child) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
@@ -200,7 +200,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 16,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -224,10 +224,10 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
           ),
           child: Icon(icon, size: 20, color: Colors.white),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppTextStyles.fontFamily,
             fontSize: 16,
             fontWeight: FontWeight.w700,
@@ -246,25 +246,25 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
           _cardHeader(
             Icons.location_on_outlined,
             'موقعنا',
-            const [AppColors.primary, AppColors.primaryDark],
+            [AppColors.primary, AppColors.primaryDark],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Text(
             info.address,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 13,
               height: 1.7,
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           GestureDetector(
             onTap: () => _openUrl(Uri.parse(info.mapUrl)),
             child: Container(
               height: 48,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   colors: [AppColors.primary, AppColors.primaryDark],
                   begin: AlignmentDirectional.topStart,
                   end: AlignmentDirectional.bottomEnd,
@@ -274,11 +274,11 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                   BoxShadow(
                     color: AppColors.primary.withValues(alpha: 0.3),
                     blurRadius: 12,
-                    offset: const Offset(0, 4),
+                    offset: Offset(0, 4),
                   ),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.map_outlined, size: 18, color: Colors.white),
@@ -311,10 +311,10 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
             'أوقات العمل',
             const [Color(0xFFE8833A), Color(0xFFC2571B)],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           for (int i = 0; i < info.shifts.length; i++) ...[
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppColors.background,
                 borderRadius: BorderRadius.circular(14),
@@ -329,30 +329,30 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                       color: AppColors.secondary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.schedule,
                       size: 18,
                       color: AppColors.secondary,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           info.shifts[i].label,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2),
                         Text(
                           '${info.shifts[i].openTime} — ${info.shifts[i].closeTime}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -365,12 +365,12 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                 ],
               ),
             ),
-            if (i < info.shifts.length - 1) const SizedBox(height: 10),
+            if (i < info.shifts.length - 1) SizedBox(height: 10),
           ],
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppColors.secondary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
@@ -380,16 +380,16 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.info_outline,
                   size: 16,
                   color: AppColors.secondary,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     info.politeNote,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -415,12 +415,12 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
             'تواصل معنا',
             const [Color(0xFF2E9E63), Color(0xFF1E6E42)],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           for (int i = 0; i < info.shifts.length; i++) ...[
             _buildShiftContact(info.shifts[i]),
-            if (i < info.shifts.length - 1) const SizedBox(height: 10),
+            if (i < info.shifts.length - 1) SizedBox(height: 10),
           ],
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _buildShopContact(info.shopPhone),
         ],
       ),
@@ -429,7 +429,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
 
   Widget _buildShiftContact(StoreShift shift) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(14),
@@ -443,7 +443,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
               Expanded(
                 child: Text(
                   shift.label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -454,7 +454,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
               Text(
                 shift.phone.substring(3),
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -463,18 +463,18 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: _ActionButton(
                   label: 'اتصال',
                   icon: Icons.call,
-                  gradient: const [AppColors.primary, AppColors.primaryDark],
+                  gradient: [AppColors.primary, AppColors.primaryDark],
                   onTap: () => _openUrl(Uri.parse('tel:+${shift.phone}')),
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Expanded(
                 child: _ActionButton(
                   label: 'واتساب',
@@ -493,7 +493,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
 
   Widget _buildShopContact(String phone) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.circular(14),
@@ -504,7 +504,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'رقم المحل (اتصال فقط)',
                   style: TextStyle(
@@ -518,7 +518,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
               Text(
                 phone.substring(3),
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -527,11 +527,11 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _ActionButton(
             label: 'اتصل بالمحل',
             icon: Icons.call,
-            gradient: const [AppColors.primary, AppColors.primaryDark],
+            gradient: [AppColors.primary, AppColors.primaryDark],
             onTap: () => _openUrl(Uri.parse('tel:+$phone')),
           ),
         ],
@@ -548,14 +548,14 @@ class _TagChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: AppTextStyles.fontFamily,
           fontSize: 11,
           fontWeight: FontWeight.w600,
@@ -596,7 +596,7 @@ class _ActionButton extends StatelessWidget {
             BoxShadow(
               color: gradient.first.withValues(alpha: 0.3),
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: Offset(0, 4),
             ),
           ],
         ),
@@ -604,10 +604,10 @@ class _ActionButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, size: 16, color: Colors.white),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,

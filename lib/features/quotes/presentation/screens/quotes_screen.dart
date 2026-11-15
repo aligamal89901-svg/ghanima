@@ -11,7 +11,7 @@ class QuotesScreen extends StatefulWidget {
   final QuotesController controller;
   final bool isActive;
 
-  const QuotesScreen({
+  QuotesScreen({
     super.key,
     required this.controller,
     this.isActive = false,
@@ -50,7 +50,7 @@ class _QuotesScreenState extends State<QuotesScreen> {
       context,
       prefsKey: 'quotes_tour_seen_v3',
       steps: [
-        const TourStep(
+        TourStep(
           title: 'مرحبًا بك في عروض الأسعار',
           description: 'هنا تجهّز قائمة بأصناف تموينات غنيمة وأسعارها، وتحفظها لتعود إليها متى شئت، وتشاركها كصورة أو ملف PDF مع من تريد.',
         ),
@@ -80,11 +80,11 @@ class _QuotesScreenState extends State<QuotesScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('حذف عرض السعر', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-        content: Text('سيتم حذف العرض ${quote.numberLabel} نهائيًا.', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary)),
+        title: Text('حذف عرض السعر', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        content: Text('سيتم حذف العرض ${quote.numberLabel} نهائيًا.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('تراجع', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('حذف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w700, color: Color(0xFFD32F2F)))),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text('تراجع', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text('حذف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w700, color: Color(0xFFD32F2F)))),
         ],
       ),
     );
@@ -98,9 +98,9 @@ class _QuotesScreenState extends State<QuotesScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: const Text('عروض الأسعار', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        title: Text('عروض الأسعار', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh, color: AppColors.primary), onPressed: () => widget.controller.refresh()),
+          IconButton(icon: Icon(Icons.refresh, color: AppColors.primary), onPressed: () => widget.controller.refresh()),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -109,21 +109,21 @@ class _QuotesScreenState extends State<QuotesScreen> {
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (context) => QuoteBuilderScreen(controller: widget.controller)),
         ),
-        icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text('عرض سعر جديد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+        icon: Icon(Icons.add, color: Colors.white),
+        label: Text('عرض سعر جديد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
       ),
       body: ListenableBuilder(
         listenable: widget.controller,
         builder: (context, child) {
           final items = widget.controller.items;
           if (widget.controller.loading) {
-            return const Center(child: CircularProgressIndicator());
+            return Center(child: CircularProgressIndicator());
           }
           if (items.isEmpty) {
             return Center(
               key: _listKey,
               child: Padding(
-                padding: const EdgeInsets.all(32),
+                padding: EdgeInsets.all(32),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -131,12 +131,12 @@ class _QuotesScreenState extends State<QuotesScreen> {
                       width: 96,
                       height: 96,
                       decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
-                      child: const Icon(Icons.request_quote_outlined, size: 44, color: AppColors.primary),
+                      child: Icon(Icons.request_quote_outlined, size: 44, color: AppColors.primary),
                     ),
-                    const SizedBox(height: 16),
-                    const Text('لا توجد عروض أسعار بعد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                    const SizedBox(height: 6),
-                    const Text('أنشئ أول عرض سعر وشاركه للمقارنة.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary)),
+                    SizedBox(height: 16),
+                    Text('لا توجد عروض أسعار بعد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                    SizedBox(height: 6),
+                    Text('أنشئ أول عرض سعر وشاركه للمقارنة.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary)),
                   ],
                 ),
               ),
@@ -144,9 +144,9 @@ class _QuotesScreenState extends State<QuotesScreen> {
           }
           return ListView.separated(
             key: _listKey,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 100),
             itemCount: items.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 12),
+            separatorBuilder: (context, index) => SizedBox(height: 12),
             itemBuilder: (context, index) => _card(items[index]),
           );
         },
@@ -160,13 +160,13 @@ class _QuotesScreenState extends State<QuotesScreen> {
         MaterialPageRoute(builder: (context) => QuotePreviewScreen(quote: quote)),
       ),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: AppColors.divider),
           boxShadow: [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: const Offset(0, 4)),
+            BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 10, offset: Offset(0, 4)),
           ],
         ),
         child: Column(
@@ -180,16 +180,16 @@ class _QuotesScreenState extends State<QuotesScreen> {
                     color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.request_quote_outlined, size: 20, color: AppColors.primary),
+                  child: Icon(Icons.request_quote_outlined, size: 20, color: AppColors.primary),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(quote.numberLabel, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                      const SizedBox(height: 2),
-                      Text('${_date(quote.createdAt)} • ${quote.items.length} صنف', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                      Text(quote.numberLabel, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                      SizedBox(height: 2),
+                      Text('${_date(quote.createdAt)} • ${quote.items.length} صنف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
                     ],
                   ),
                 ),
@@ -198,18 +198,18 @@ class _QuotesScreenState extends State<QuotesScreen> {
                   child: Container(
                     width: 30,
                     height: 30,
-                    decoration: BoxDecoration(color: const Color(0xFFD32F2F).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-                    child: const Icon(Icons.delete_outline, size: 16, color: Color(0xFFD32F2F)),
+                    decoration: BoxDecoration(color: Color(0xFFD32F2F).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+                    child: Icon(Icons.delete_outline, size: 16, color: Color(0xFFD32F2F)),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Row(
               children: [
-                const Text('الإجمالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
-                const Spacer(),
-                Text('${quote.total.toStringAsFixed(2)} ${AppConstants.currency}', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                Text('الإجمالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                Spacer(),
+                Text('${quote.total.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ],
             ),
           ],

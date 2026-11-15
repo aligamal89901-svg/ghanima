@@ -12,7 +12,7 @@ class AuthScreen extends StatefulWidget {
   final FavoriteController favorites;
   final DriversController drivers;
 
-  const AuthScreen({
+  AuthScreen({
     super.key,
     required this.cart,
     required this.favorites,
@@ -27,7 +27,7 @@ class _AuthScreenState extends State<AuthScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
-  static const List<String> _features = [
+  static List<String> _features = [
     'منتجات طازجة يوميًا',
     'أسعار عادلة وواضحة',
     'خدمة سريعة ومحترمة',
@@ -38,7 +38,7 @@ class _AuthScreenState extends State<AuthScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: Duration(milliseconds: 700),
     );
     _controller.forward();
   }
@@ -121,20 +121,20 @@ class _AuthScreenState extends State<AuthScreen>
             ),
             Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(24),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _buildLogo(),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     _buildHeadline(),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     _buildChips(),
-                    const SizedBox(height: 36),
+                    SizedBox(height: 36),
                     _buildGoogleButton(),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     _buildGuestButton(),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     _buildFooter(),
                   ],
                 ),
@@ -156,7 +156,7 @@ class _AuthScreenState extends State<AuthScreen>
           width: 96,
           height: 96,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               colors: [AppColors.primary, AppColors.primaryDark],
               begin: AlignmentDirectional.topStart,
               end: AlignmentDirectional.bottomEnd,
@@ -166,11 +166,11 @@ class _AuthScreenState extends State<AuthScreen>
               BoxShadow(
                 color: AppColors.primary.withValues(alpha: 0.25),
                 blurRadius: 24,
-                offset: const Offset(0, 8),
+                offset: Offset(0, 8),
               ),
             ],
           ),
-          child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 44),
+          child: Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 44),
         ),
       ),
     );
@@ -180,7 +180,7 @@ class _AuthScreenState extends State<AuthScreen>
     return FadeTransition(
       opacity: _phase(0.15, 0.65),
       child: Column(
-        children: const [
+        children: [
           Text(
             AppConstants.storeName,
             style: TextStyle(
@@ -221,7 +221,7 @@ class _AuthScreenState extends State<AuthScreen>
     return FadeTransition(
       opacity: animation,
       child: SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero)
+        position: Tween<Offset>(begin: Offset(0, 0.08), end: Offset.zero)
             .animate(animation),
         child: GestureDetector(
           onTap: _onGooglePressed,
@@ -233,13 +233,13 @@ class _AuthScreenState extends State<AuthScreen>
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.divider),
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
+                children: [
                   FaIcon(FontAwesomeIcons.google, size: 20, color: Color(0xFF4285F4)),
                   SizedBox(width: 10),
                   Text(
@@ -265,7 +265,7 @@ class _AuthScreenState extends State<AuthScreen>
     return FadeTransition(
       opacity: animation,
       child: SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero)
+        position: Tween<Offset>(begin: Offset(0, 0.08), end: Offset.zero)
             .animate(animation),
         child: GestureDetector(
           onTap: _onGuestPressed,
@@ -273,7 +273,7 @@ class _AuthScreenState extends State<AuthScreen>
             height: 54,
             width: double.infinity,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 colors: [AppColors.primary, AppColors.primaryDark],
                 begin: AlignmentDirectional.topStart,
                 end: AlignmentDirectional.bottomEnd,
@@ -285,7 +285,7 @@ class _AuthScreenState extends State<AuthScreen>
               fit: BoxFit.scaleDown,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: const [
+                children: [
                   Icon(Icons.person_outline, color: Colors.white, size: 20),
                   SizedBox(width: 8),
                   Text(
@@ -311,7 +311,7 @@ class _AuthScreenState extends State<AuthScreen>
       opacity: _phase(0.6, 1.0),
       child: Text(
         '${AppConstants.storeName} · v${AppConstants.appVersion}',
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: AppTextStyles.fontFamily,
           fontSize: 11,
           color: AppColors.textSecondary,
@@ -329,7 +329,7 @@ class _FeatureChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -338,11 +338,11 @@ class _FeatureChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.check, size: 14, color: AppColors.primary),
-          const SizedBox(width: 6),
+          Icon(Icons.check, size: 14, color: AppColors.primary),
+          SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 12,
               fontWeight: FontWeight.w500,

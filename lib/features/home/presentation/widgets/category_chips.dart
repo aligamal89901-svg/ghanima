@@ -7,7 +7,7 @@ class CategoryChips extends StatelessWidget {
   final String? selectedCategoryId;
   final ValueChanged<String?> onSelected;
 
-  const CategoryChips({
+  CategoryChips({
     super.key,
     required this.categories,
     required this.selectedCategoryId,
@@ -59,12 +59,12 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
+      padding: EdgeInsetsDirectional.only(end: 8),
       child: GestureDetector(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          duration: Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(12),
@@ -79,7 +79,7 @@ class _Chip extends StatelessWidget {
                 size: 18,
                 color: isSelected ? Colors.white : AppColors.textSecondary,
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: 6),
               Text(
                 label,
                 style: TextStyle(

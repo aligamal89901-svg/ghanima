@@ -19,7 +19,7 @@ class ShellScreen extends StatefulWidget {
   final DriversController drivers;
   final int initialIndex;
 
-  const ShellScreen({
+  ShellScreen({
     super.key,
     required this.cart,
     required this.favorites,
@@ -36,7 +36,7 @@ class _ShellScreenState extends State<ShellScreen>
   late int _index;
   final ValueNotifier<String?> _homeCategoryFilter = ValueNotifier<String?>(null);
   final OrdersController _orders = OrdersController();
-  final QuotesController _quotes = QuotesController();
+  final QuotesController _quotes = QuotesController.shared;
   late AnimationController _transitionController;
   late Animation<double> _fade;
   late Animation<double> _scale;
@@ -47,7 +47,7 @@ class _ShellScreenState extends State<ShellScreen>
     _index = widget.initialIndex;
     _transitionController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 260),
+      duration: Duration(milliseconds: 260),
     );
     _fade = Tween<double>(begin: 0.4, end: 1.0).animate(
       CurvedAnimation(parent: _transitionController, curve: Curves.easeOut),
@@ -63,7 +63,6 @@ class _ShellScreenState extends State<ShellScreen>
     _transitionController.dispose();
     _homeCategoryFilter.dispose();
     _orders.dispose();
-    _quotes.dispose();
     super.dispose();
   }
 

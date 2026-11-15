@@ -9,7 +9,7 @@ class OffersScreen extends StatefulWidget {
   final CartController cart;
   final ValueChanged<String> onShopOffer;
 
-  const OffersScreen({
+  OffersScreen({
     super.key,
     required this.cart,
     required this.onShopOffer,
@@ -64,13 +64,13 @@ class _OffersScreenState extends State<OffersScreen> {
           color: AppColors.primary,
           onRefresh: _refreshNow,
           child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+            physics: AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 120),
             children: [
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [AppColors.primary, AppColors.primaryDark],
                     begin: AlignmentDirectional.topStart,
                     end: AlignmentDirectional.bottomEnd,
@@ -80,13 +80,13 @@ class _OffersScreenState extends State<OffersScreen> {
                     BoxShadow(
                       color: AppColors.primary.withValues(alpha: 0.25),
                       blurRadius: 16,
-                      offset: const Offset(0, 6),
+                      offset: Offset(0, 6),
                     ),
                   ],
                 ),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -100,15 +100,15 @@ class _OffersScreenState extends State<OffersScreen> {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), shape: BoxShape.circle),
-                      child: const Icon(Icons.local_offer_outlined, color: Colors.white, size: 26),
+                      child: Icon(Icons.local_offer_outlined, color: Colors.white, size: 26),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               if (offers.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 60),
+                  padding: EdgeInsets.symmetric(vertical: 60),
                   child: Center(
                     child: Column(
                       children: [
@@ -116,12 +116,12 @@ class _OffersScreenState extends State<OffersScreen> {
                           width: 96,
                           height: 96,
                           decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
-                          child: const Icon(Icons.local_offer_outlined, size: 44, color: AppColors.primary),
+                          child: Icon(Icons.local_offer_outlined, size: 44, color: AppColors.primary),
                         ),
-                        const SizedBox(height: 12),
-                        const Text('لا توجد عروض حاليًا', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                        const SizedBox(height: 4),
-                        const Text('نجهّز عروضًا مميزة لك، تابعنا قريبًا.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary)),
+                        SizedBox(height: 12),
+                        Text('لا توجد عروض حاليًا', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                        SizedBox(height: 4),
+                        Text('نجهّز عروضًا مميزة لك، تابعنا قريبًا.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary)),
                       ],
                     ),
                   ),
@@ -129,7 +129,7 @@ class _OffersScreenState extends State<OffersScreen> {
               else
                 for (var i = 0; i < offers.length; i++)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
+                    padding: EdgeInsets.only(bottom: 14),
                     child: TweenAnimationBuilder<double>(
                       tween: Tween(begin: 0, end: 1),
                       duration: Duration(milliseconds: 300 + (i * 60).clamp(0, 300)),

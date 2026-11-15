@@ -9,7 +9,7 @@ class TourStep {
   final bool circle;
   final double radius;
 
-  const TourStep({
+  TourStep({
     this.key,
     required this.title,
     required this.description,
@@ -28,7 +28,7 @@ class SpotlightTour {
   }) async {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(prefsKey) ?? false) return;
-    await Future.delayed(const Duration(milliseconds: 450));
+    await Future.delayed(Duration(milliseconds: 450));
     if (!context.mounted) return;
     final overlay = Overlay.of(context);
     late OverlayEntry entry;
@@ -74,7 +74,7 @@ class _TourOverlayState extends State<_TourOverlay>
     super.initState();
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 260),
+      duration: Duration(milliseconds: 260),
     )..forward();
   }
 
@@ -102,6 +102,21 @@ class _TourOverlayState extends State<_TourOverlay>
     return offset & box.size;
   }
 
+  double _bubbleTop(Size size, Rect? hole, bool isFinal) {
+    const bubbleH = 260.0;
+    double top;
+    if (isFinal || hole == null) {
+      top = (size.height - bubbleH) / 2;
+    } else if (hole.bottom + bubbleH + 20 < size.height) {
+      top = hole.bottom + 14;
+    } else if (hole.top - bubbleH - 20 > 16) {
+      top = hole.top - bubbleH - 14;
+    } else {
+      top = (size.height - bubbleH) / 2;
+    }
+    return top.clamp(16.0, (size.height - bubbleH - 16).clamp(16.0, size.height));
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -114,12 +129,7 @@ class _TourOverlayState extends State<_TourOverlay>
         : rect.inflate(step!.circle ? 8 : 4);
     final isCircle = hasHole && step!.circle;
     final radius = step?.radius ?? 16;
-
-    final bubbleTop = isFinal
-        ? null
-        : hasHole
-            ? (hole.bottom + 210 < size.height ? hole.bottom + 14 : (hole.top - 210 - 14).clamp(16.0, size.height - 226))
-            : (size.height - 240) / 2;
+    final bubbleTop = _bubbleTop(size, hasHole ? hole : null, isFinal);
 
     return Material(
       color: Colors.transparent,
@@ -169,14 +179,14 @@ class _TourOverlayState extends State<_TourOverlay>
               child: FadeTransition(
                 opacity: _anim,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  padding: EdgeInsets.symmetric(horizontal: 28),
                   child: Container(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(24),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(26),
                       boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 30, offset: const Offset(0, 10)),
+                        BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 30, offset: Offset(0, 10)),
                       ],
                     ),
                     child: Column(
@@ -186,29 +196,29 @@ class _TourOverlayState extends State<_TourOverlay>
                           width: 64,
                           height: 64,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
+                            gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                             shape: BoxShape.circle,
                             boxShadow: [
-                              BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6)),
+                              BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 18, offset: Offset(0, 6)),
                             ],
                           ),
-                          child: const Icon(Icons.request_quote_outlined, color: Colors.white, size: 30),
+                          child: Icon(Icons.request_quote_outlined, color: Colors.white, size: 30),
                         ),
-                        const SizedBox(height: 16),
-                        Text(widget.finalTitle, textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                        const SizedBox(height: 10),
-                        Text(widget.finalDescription, textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, height: 1.8, color: AppColors.textSecondary)),
-                        const SizedBox(height: 20),
+                        SizedBox(height: 16),
+                        Text(widget.finalTitle, textAlign: TextAlign.center, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                        SizedBox(height: 10),
+                        Text(widget.finalDescription, textAlign: TextAlign.center, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, height: 1.8, color: AppColors.textSecondary)),
+                        SizedBox(height: 20),
                         GestureDetector(
                           onTap: widget.onFinish,
                           child: Container(
                             height: 50,
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
+                              gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                               borderRadius: BorderRadius.circular(15),
                             ),
                             alignment: Alignment.center,
-                            child: const Text('ابدأ الاستخدام', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
+                            child: Text('ابدأ الاستخدام', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
                           ),
                         ),
                       ],
@@ -229,12 +239,12 @@ class _TourOverlayState extends State<_TourOverlay>
     required bool isLast,
   }) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 8)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 24, offset: Offset(0, 8)),
         ],
       ),
       child: Column(
@@ -243,33 +253,33 @@ class _TourOverlayState extends State<_TourOverlay>
         children: [
           Row(
             children: [
-              Expanded(child: Text(title, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.primary))),
+              Expanded(child: Text(title, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.primary))),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(9)),
-                child: Text(counter, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                child: Text(counter, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primary)),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(description, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, height: 1.7, color: AppColors.textSecondary)),
-          const SizedBox(height: 14),
+          SizedBox(height: 8),
+          Text(description, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, height: 1.7, color: AppColors.textSecondary)),
+          SizedBox(height: 14),
           Row(
             children: [
               GestureDetector(
                 onTap: widget.onFinish,
-                child: const Text('تخطي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+                child: Text('تخطي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
               ),
-              const Spacer(),
+              Spacer(),
               GestureDetector(
                 onTap: _next,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
+                    gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                     borderRadius: BorderRadius.circular(11),
                   ),
-                  child: Text(isLast ? 'فهمت' : 'التالي', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                  child: Text(isLast ? 'فهمت' : 'التالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
               ),
             ],

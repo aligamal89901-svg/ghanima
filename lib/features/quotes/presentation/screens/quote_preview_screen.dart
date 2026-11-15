@@ -18,7 +18,7 @@ import '../widgets/quote_invoice_document.dart';
 class QuotePreviewScreen extends StatefulWidget {
   final QuoteModel quote;
 
-  const QuotePreviewScreen({super.key, required this.quote});
+  QuotePreviewScreen({super.key, required this.quote});
 
   @override
   State<QuotePreviewScreen> createState() => _QuotePreviewScreenState();
@@ -110,20 +110,20 @@ class _QuotePreviewScreenState extends State<QuotePreviewScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: Text('معاينة ${widget.quote.numberLabel}', style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        title: Text('معاينة ${widget.quote.numberLabel}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
         actions: [
-          IconButton(icon: const Icon(Icons.print_outlined, color: AppColors.primary), onPressed: _exporting ? null : _print),
+          IconButton(icon: Icon(Icons.print_outlined, color: AppColors.primary), onPressed: _exporting ? null : _print),
         ],
       ),
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 100),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 24, offset: const Offset(0, 8)),
+                  BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 24, offset: Offset(0, 8)),
                 ],
               ),
               child: ClipRRect(
@@ -139,14 +139,14 @@ class _QuotePreviewScreenState extends State<QuotePreviewScreen> {
             Positioned.fill(
               child: Container(
                 color: Colors.black.withValues(alpha: 0.35),
-                child: const Center(child: CircularProgressIndicator(color: Colors.white)),
+                child: Center(child: CircularProgressIndicator(color: Colors.white)),
               ),
             ),
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Row(
             children: [
               Expanded(
@@ -160,7 +160,7 @@ class _QuotePreviewScreenState extends State<QuotePreviewScreen> {
                       border: Border.all(color: AppColors.primary),
                     ),
                     alignment: Alignment.center,
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.image_outlined, size: 18, color: AppColors.primary),
@@ -171,18 +171,18 @@ class _QuotePreviewScreenState extends State<QuotePreviewScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: GestureDetector(
                   onTap: _exporting ? null : _sharePdf,
                   child: Container(
                     height: 50,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
+                      gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     alignment: Alignment.center,
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.picture_as_pdf_outlined, size: 18, color: Colors.white),

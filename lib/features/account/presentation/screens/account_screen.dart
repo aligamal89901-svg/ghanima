@@ -14,7 +14,7 @@ class AccountScreen extends StatelessWidget {
   final CartController cart;
   final OrdersController orders;
 
-  const AccountScreen({
+  AccountScreen({
     super.key,
     required this.favorites,
     required this.cart,
@@ -28,23 +28,23 @@ class AccountScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 120),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('حسابي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-              const SizedBox(height: 20),
+              Text('حسابي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+              SizedBox(height: 20),
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [AppColors.primary, AppColors.primaryDark],
                     begin: AlignmentDirectional.topStart,
                     end: AlignmentDirectional.bottomEnd,
                   ),
                   borderRadius: BorderRadius.circular(22),
                   boxShadow: [
-                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6)),
+                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                 ),
                 child: Row(
@@ -57,23 +57,23 @@ class AccountScreen extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 2),
                       ),
-                      child: const Icon(Icons.person_outline, color: Colors.white, size: 30),
+                      child: Icon(Icons.person_outline, color: Colors.white, size: 30),
                     ),
-                    const SizedBox(width: 16),
-                    const Expanded(
+                    SizedBox(width: 16),
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('مرحبًا بك في ضيافتنا', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
                           SizedBox(height: 4),
-                          Text('تسوّق كضيف · سجل لاحقًا لحفظ طلباتك', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white70)),
+                          Text('تسوّق كضيف · سجل لاحقًا لحفظ طلباتك', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
                         ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
@@ -89,7 +89,7 @@ class AccountScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: ListenableBuilder(
                       listenable: favorites,
@@ -107,26 +107,87 @@ class AccountScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              const _SectionTitle('المتجر'),
+              SizedBox(height: 20),
+              _SectionTitle('المظهر'),
+              ListenableBuilder(
+                listenable: ThemeController.instance,
+                builder: (context, child) {
+                  final dark = ThemeController.instance.isDark;
+                  return GestureDetector(
+                    onTap: () {
+                      final box = context.findRenderObject() as RenderBox?;
+                      final origin = box == null
+                          ? null
+                          : box.localToGlobal(box.size.center(Offset.zero));
+                      ThemeController.instance.toggleWithReveal(context, origin: origin);
+                    },
+                    child: Container(
+                      margin: EdgeInsets.only(bottom: 10),
+                      padding: EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: AppColors.divider),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(dark ? Icons.dark_mode : Icons.light_mode, size: 18, color: AppColors.primary),
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('الوضع الليلي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                                SizedBox(height: 2),
+                                Text(dark ? 'مفعّل — مريح للعين ليلاً' : 'معطّل — المظهر النهاري', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                              ],
+                            ),
+                          ),
+                          Switch(
+                            value: dark,
+                            activeThumbColor: AppColors.primary,
+                            onChanged: (_) {
+                              final box = context.findRenderObject() as RenderBox?;
+                              final origin = box == null
+                                  ? null
+                                  : box.localToGlobal(box.size.center(Offset.zero));
+                              ThemeController.instance.toggleWithReveal(context, origin: origin);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+              SizedBox(height: 12),
+              _SectionTitle('المتجر'),
               _MenuTile(
                 icon: Icons.storefront_outlined,
                 label: 'معلومات المتجر',
                 note: 'القطن',
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const StoreInfoScreen()),
+                  MaterialPageRoute(builder: (context) => StoreInfoScreen()),
                 ),
               ),
-              const _MenuTile(icon: Icons.language_outlined, label: 'اللغة', note: 'العربية'),
-              const _MenuTile(icon: Icons.help_outline, label: 'المساعدة والدعم'),
-              const SizedBox(height: 12),
-              const _SectionTitle('التطبيق'),
+              _MenuTile(icon: Icons.language_outlined, label: 'اللغة', note: 'العربية'),
+              _MenuTile(icon: Icons.help_outline, label: 'المساعدة والدعم'),
+              SizedBox(height: 12),
+              _SectionTitle('التطبيق'),
               _MenuTile(
                 icon: Icons.info_outline,
                 label: 'عن التطبيق',
                 note: 'v${AppConstants.appVersion}',
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const AboutAppScreen()),
+                  MaterialPageRoute(builder: (context) => AboutAppScreen()),
                 ),
               ),
             ],
@@ -144,10 +205,10 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+      padding: EdgeInsetsDirectional.only(start: 4, bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
+        style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary),
       ),
     );
   }
@@ -166,7 +227,7 @@ class _StatCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -180,13 +241,13 @@ class _StatCard extends StatelessWidget {
               decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
               child: Icon(icon, size: 19, color: AppColors.primary),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(value, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                  Text(label, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                  Text(value, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                  Text(label, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
                 ],
               ),
             ),
@@ -210,8 +271,8 @@ class _MenuTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
+        margin: EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(14),
@@ -225,14 +286,14 @@ class _MenuTile extends StatelessWidget {
               decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
               child: Icon(icon, size: 18, color: AppColors.primary),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
-              child: Text(label, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+              child: Text(label, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
             ),
             if (note != null)
-              Text(note!, style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
-            const SizedBox(width: 6),
-            const Icon(Icons.chevron_left, size: 18, color: AppColors.textSecondary),
+              Text(note!, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+            SizedBox(width: 6),
+            Icon(Icons.chevron_left, size: 18, color: AppColors.textSecondary),
           ],
         ),
       ),

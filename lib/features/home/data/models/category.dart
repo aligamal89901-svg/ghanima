@@ -6,7 +6,7 @@ class Category {
   final IconData icon;
   final Color color;
 
-  const Category({
+  Category({
     required this.id,
     required this.name,
     required this.icon,

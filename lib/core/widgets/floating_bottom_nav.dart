@@ -8,7 +8,7 @@ class FloatingTab {
   final IconData activeIcon;
   final String label;
 
-  const FloatingTab({
+  FloatingTab({
     required this.icon,
     required this.activeIcon,
     required this.label,
@@ -20,7 +20,7 @@ class FloatingBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final CartController cart;
 
-  static const List<FloatingTab> tabs = [
+  static List<FloatingTab> tabs = [
     FloatingTab(icon: Icons.home_outlined, activeIcon: Icons.home, label: 'الرئيسية'),
     FloatingTab(icon: Icons.local_offer_outlined, activeIcon: Icons.local_offer, label: 'العروض'),
     FloatingTab(icon: Icons.shopping_cart_outlined, activeIcon: Icons.shopping_cart, label: 'السلة'),
@@ -29,45 +29,71 @@ class FloatingBottomNav extends StatelessWidget {
     FloatingTab(icon: Icons.person_outline, activeIcon: Icons.person, label: 'الحساب'),
   ];
 
-  const FloatingBottomNav({
+  FloatingBottomNav({
     super.key,
     required this.selectedIndex,
     required this.onTap,
     required this.cart,
   });
 
+  double _alignmentX(int index) {
+    final n = tabs.length;
+    return -1 + 2 * (index + 0.5) / n;
+  }
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+        padding: EdgeInsets.fromLTRB(14, 8, 14, 12),
         child: Container(
-          height: 66,
+          height: 68,
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(24),
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8)),
+              BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: Offset(0, 8)),
             ],
             border: Border.all(color: AppColors.divider),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: List.generate(
-              tabs.length,
-              (index) => _NavItem(
-                tab: tabs[index],
-                isSelected: index == selectedIndex,
-                showBadge: index == 2 && cart.totalCount > 0,
-                badgeCount: cart.totalCount,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onTap(index);
-                },
+          padding: EdgeInsets.all(6),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedAlign(
+                  duration: Duration(milliseconds: 320),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment(_alignmentX(selectedIndex), 0),
+                  child: FractionallySizedBox(
+                    widthFactor: 1 / tabs.length,
+                    heightFactor: 1,
+                    child: Container(
+                      margin: EdgeInsets.symmetric(horizontal: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
+              Row(
+                children: List.generate(
+                  tabs.length,
+                  (index) => _NavItem(
+                    tab: tabs[index],
+                    isSelected: index == selectedIndex,
+                    showBadge: index == 2 && cart.totalCount > 0,
+                    badgeCount: cart.totalCount,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      onTap(index);
+                    },
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -96,61 +122,56 @@ class _NavItem extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.symmetric(horizontal: isSelected ? 8 : 4, vertical: 8),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary.withValues(alpha: 0.12) : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AnimatedSwitcher(
+                  duration: Duration(milliseconds: 220),
+                  transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+                  child: Icon(
                     isSelected ? tab.activeIcon : tab.icon,
+                    key: ValueKey(isSelected),
                     size: 21,
                     color: isSelected ? AppColors.primary : AppColors.textSecondary,
                   ),
-                  if (showBadge)
-                    Positioned.directional(
-                      textDirection: Directionality.of(context),
-                      top: -6,
-                      end: -10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: AppColors.secondary,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: AppColors.surface, width: 2),
-                        ),
-                        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                        child: Text(
-                          '$badgeCount',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white),
-                        ),
+                ),
+                if (showBadge)
+                  Positioned.directional(
+                    textDirection: Directionality.of(context),
+                    top: -6,
+                    end: -10,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondary,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.surface, width: 2),
+                      ),
+                      constraints: BoxConstraints(minWidth: 16, minHeight: 16),
+                      child: Text(
+                        '$badgeCount',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'IBM Plex Sans Arabic', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
                     ),
-                ],
+                  ),
+              ],
+            ),
+            SizedBox(height: 3),
+            AnimatedDefaultTextStyle(
+              duration: Duration(milliseconds: 220),
+              style: TextStyle(
+                fontFamily: 'IBM Plex Sans Arabic',
+                fontSize: 9.5,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: isSelected ? AppColors.primary : AppColors.textSecondary,
               ),
-              const SizedBox(height: 3),
-              Text(
-                tab.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'IBM Plex Sans Arabic',
-                  fontSize: 9.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
+              child: Text(tab.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ],
         ),
       ),
     );

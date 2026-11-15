@@ -12,7 +12,7 @@ class Offer {
   final DateTime endAt;
   final String? imageUrl;
 
-  const Offer({
+  Offer({
     required this.id,
     required this.title,
     required this.subtitle,
