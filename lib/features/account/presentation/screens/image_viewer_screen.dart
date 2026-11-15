@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:image_gallery_saver/image_gallery_saver.dart';
+import 'package:gal/gal.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class ImageViewerScreen extends StatefulWidget {
@@ -25,21 +25,22 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
       final chunks = <int>[];
       await response.forEach((chunk) => chunks.addAll(chunk));
       final bytes = Uint8List.fromList(chunks);
-      final result = await ImageGallerySaver.saveImage(
-        bytes,
-        name: 'ghanima_${DateTime.now().millisecondsSinceEpoch}',
-        quality: 100,
-      );
-      if (!mounted) return;
-      final ok = result['isSuccess'] == true;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            ok ? 'تم حفظ الصورة في المعرض.' : 'تعذر حفظ الصورة.',
-            style: TextStyle(fontFamily: AppTextStyles.fontFamily),
-          ),
-        ),
-      );
+      final temp = File('${Directory.systemTemp.path}/ghanima_${DateTime.now().millisecondsSinceEpoch}.png');
+      await temp.writeAsBytes(bytes);
+      try {
+        await Gal.putImage(temp.path);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم حفظ الصورة في المعرض.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))),
+        );
+      } on Exception catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذر حفظ الصورة: $e', style: TextStyle(fontFamily: AppTextStyles.fontFamily))),
+        );
+      } finally {
+        try { await temp.delete(); } catch (_) {}
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
