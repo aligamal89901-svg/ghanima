@@ -19,4 +19,10 @@ class FavoriteController extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  void clear() {
+    if (_items.isEmpty) return;
+    _items.clear();
+    notifyListeners();
+  }
 }

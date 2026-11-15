@@ -173,7 +173,7 @@ class AppColors {
 }
 
 class AppTextStyles {
-  static String fontFamily = 'IBM Plex Sans Arabic';
+  static const String fontFamily = 'IBM Plex Sans Arabic';
 
   static TextStyle get h1 => TextStyle(
         fontFamily: fontFamily,

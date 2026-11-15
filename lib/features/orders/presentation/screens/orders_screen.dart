@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../orders_controller.dart';
@@ -48,6 +49,25 @@ class _OrdersScreenState extends State<OrdersScreen> {
     } else {
       Navigator.of(context).pop();
     }
+  }
+
+  Future<void> _shareOrder(OrderModel order) async {
+    final buffer = StringBuffer();
+    buffer.writeln('🧾 طلب من ${AppConstants.storeName}');
+    buffer.writeln('رقم الطلب: ${order.id}');
+    buffer.writeln('التاريخ: ${_dateLabel(order.createdAt)}');
+    buffer.writeln('الحالة: ${orderStatusLabel(order.status)}');
+    buffer.writeln('──────────────');
+    buffer.writeln('الأصناف:');
+    for (final item in order.items) {
+      buffer.writeln('• ${item.product.name} × ${item.quantity} = ${(item.product.price * item.quantity).toStringAsFixed(2)} ${AppConstants.currency}');
+    }
+    buffer.writeln('──────────────');
+    buffer.writeln('الإجمالي: ${order.total.toStringAsFixed(2)} ${AppConstants.currency}');
+    if (order.note != null && order.note!.isNotEmpty) {
+      buffer.writeln('ملاحظة: ${order.note}');
+    }
+    await Share.share(buffer.toString(), subject: 'طلب ${order.id}');
   }
 
   Future<void> _confirmDelete(List<String> ids, String title) async {
@@ -192,7 +212,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
             Container(
               width: 96,
               height: 96,
-              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
               child: Icon(Icons.receipt_long_outlined, size: 44, color: AppColors.primary),
             ),
             SizedBox(height: 16),
@@ -269,7 +292,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         size: 22,
                       ),
                     ),
-                  Container(width: 10, height: 10, decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle)),
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
+                  ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(order.id, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
@@ -280,6 +307,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     child: Text(orderStatusLabel(order.status), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: statusColor)),
                   ),
                   if (!_selecting) ...[
+                    SizedBox(width: 6),
+                    GestureDetector(
+                      onTap: () => _shareOrder(order),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+                        child: Icon(Icons.share_outlined, size: 16, color: AppColors.primary),
+                      ),
+                    ),
                     SizedBox(width: 6),
                     GestureDetector(
                       onTap: () => _confirmDelete([order.id], 'حذف الطلب ${order.id}'),

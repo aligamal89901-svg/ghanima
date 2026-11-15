@@ -36,10 +36,6 @@ class FloatingBottomNav extends StatelessWidget {
     required this.cart,
   });
 
-  double _alignmentX(int index) {
-    final n = tabs.length;
-    return -1 + 2 * (index + 0.5) / n;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,16 +54,19 @@ class FloatingBottomNav extends StatelessWidget {
             border: Border.all(color: AppColors.divider),
           ),
           padding: EdgeInsets.all(6),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: AnimatedAlign(
-                  duration: Duration(milliseconds: 320),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment(_alignmentX(selectedIndex), 0),
-                  child: FractionallySizedBox(
-                    widthFactor: 1 / tabs.length,
-                    heightFactor: 1,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final slotWidth = constraints.maxWidth / tabs.length;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  AnimatedPositioned(
+                    duration: Duration(milliseconds: 320),
+                    curve: Curves.easeOutCubic,
+                    top: 0,
+                    bottom: 0,
+                    left: slotWidth * selectedIndex,
+                    width: slotWidth,
                     child: Container(
                       margin: EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
@@ -76,24 +75,24 @@ class FloatingBottomNav extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
-              ),
-              Row(
-                children: List.generate(
-                  tabs.length,
-                  (index) => _NavItem(
-                    tab: tabs[index],
-                    isSelected: index == selectedIndex,
-                    showBadge: index == 2 && cart.totalCount > 0,
-                    badgeCount: cart.totalCount,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      onTap(index);
-                    },
+                  Row(
+                    children: List.generate(
+                      tabs.length,
+                      (index) => _NavItem(
+                        tab: tabs[index],
+                        isSelected: index == selectedIndex,
+                        showBadge: index == 2 && cart.totalCount > 0,
+                        badgeCount: cart.totalCount,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          onTap(index);
+                        },
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           ),
         ),
       ),

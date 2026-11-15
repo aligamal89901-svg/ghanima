@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../features/home/data/models/offer.dart';
 import '../../features/home/data/models/product.dart';
@@ -6,8 +9,8 @@ import '../../features/orders/data/models/order_model.dart';
 import '../../features/store_info/data/models/store_info.dart';
 
 class SupabaseService {
-  static String _url = 'https://vulfjjlptgzbqiuxwpij.supabase.co';
-  static String _anonKey = 'sb_publishable_C4RQAuxR_D2KsNTHo6vaJQ_Jlyqf_fM';
+  static const String _url = 'https://vulfjjlptgzbqiuxwpij.supabase.co';
+  static const String _anonKey = 'sb_publishable_C4RQAuxR_D2KsNTHo6vaJQ_Jlyqf_fM';
 
   static late final SupabaseClient client;
 
@@ -214,5 +217,59 @@ class SupabaseService {
       debugPrint('Fetch store info error: $e');
     }
     return null;
+  }
+
+  // ===== Support =====
+  static Future<String> supportDeviceId() async {
+    final prefs = await SharedPreferences.getInstance();
+    var id = prefs.getString('support_device_id');
+    if (id == null || id.isEmpty) {
+      id = 'D-${DateTime.now().millisecondsSinceEpoch}';
+      await prefs.setString('support_device_id', id);
+    }
+    return id;
+  }
+
+  static Future<Map<String, dynamic>> supportTicket() async {
+    final deviceId = await supportDeviceId();
+    final existing = await client.from('support_tickets').select().eq('device_id', deviceId).maybeSingle();
+    if (existing != null) return Map<String, dynamic>.from(existing);
+    final row = {
+      'id': 'T-${DateTime.now().millisecondsSinceEpoch}',
+      'device_id': deviceId,
+      'status': 'open',
+    };
+    await client.from('support_tickets').insert(row);
+    return row;
+  }
+
+  static Future<List<Map<String, dynamic>>> supportMessages(String ticketId) async {
+    final response = await client.from('support_messages').select().eq('ticket_id', ticketId).order('created_at', ascending: true);
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  static Future<void> supportSend({
+    required String ticketId,
+    required String sender,
+    String? body,
+    String? imageUrl,
+  }) async {
+    await client.from('support_messages').insert({
+      'ticket_id': ticketId,
+      'sender': sender,
+      'body': body,
+      'image_url': imageUrl,
+    });
+    await client.from('support_tickets').update({'updated_at': DateTime.now().toIso8601String()}).eq('id', ticketId);
+  }
+
+  static Future<String> uploadSupportImage(Uint8List bytes) async {
+    final path = 'support/img_${DateTime.now().millisecondsSinceEpoch}.png';
+    await client.storage.from('store-images').uploadBinary(
+      path,
+      bytes,
+      fileOptions: const FileOptions(contentType: 'image/png', upsert: true),
+    );
+    return client.storage.from('store-images').getPublicUrl(path);
   }
 }

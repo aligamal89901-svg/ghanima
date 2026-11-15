@@ -276,7 +276,7 @@ class _AboutAppScreenState extends State<AboutAppScreen>
         ),
         SizedBox(height: 16),
         Text(
-          'صُمم بحب في حضرموت ❤️',
+          'جميع الحقوق محفوظة لدى أثير | ATHEER',
           style: TextStyle(
             fontFamily: AppTextStyles.fontFamily,
             fontSize: 12,

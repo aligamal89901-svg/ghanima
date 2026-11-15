@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../data/models/quote_model.dart';
@@ -46,6 +47,13 @@ class _QuotesScreenState extends State<QuotesScreen> {
   Future<void> _startTour() async {
     if (_tourStarted) return;
     _tourStarted = true;
+    await widget.controller.load();
+    if (!mounted) return;
+    if (widget.controller.items.isNotEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('quotes_tour_seen_v3', true);
+      return;
+    }
     await SpotlightTour.show(
       context,
       prefsKey: 'quotes_tour_seen_v3',

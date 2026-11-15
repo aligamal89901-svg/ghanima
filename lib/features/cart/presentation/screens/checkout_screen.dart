@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -57,7 +58,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _selectedShift = current ?? StoreHours.nextShift(now);
     _nameController.text = SessionService.savedCustomerName ?? '';
     _phoneController.text = SessionService.savedCustomerPhone ?? '';
+    _loadSavedAddress();
     widget.drivers.refresh();
+  }
+
+  Future<void> _loadSavedAddress() async {
+    final prefs = await SharedPreferences.getInstance();
+    final enabled = prefs.getBool('saved_address_enabled') ?? false;
+    final address = prefs.getString('saved_address') ?? '';
+    if (enabled && address.isNotEmpty && mounted) {
+      setState(() => _addressController.text = address);
+    }
   }
 
   @override
