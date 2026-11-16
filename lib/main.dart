@@ -1,4 +1,7 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'core/services/notification_service.dart';
+import 'core/services/push_service.dart';
 import 'core/app_constants.dart';
 import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
@@ -9,6 +12,10 @@ import 'features/splash/presentation/screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  await NotificationService.instance.init();
+  await NotificationService.instance.requestPermission();
+  await PushService.register(app: 'client', role: 'customer');
   await SupabaseService.initialize();
   await SupabaseService.prefetchHomeData();
   await ThemeController.instance.load();

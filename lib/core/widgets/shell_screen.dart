@@ -1,4 +1,6 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import '../../core/services/notification_service.dart';
 import '../../features/account/presentation/screens/account_screen.dart';
 import '../../features/cart/cart_controller.dart';
 import '../../features/cart/presentation/screens/cart_screen.dart';
@@ -19,7 +21,7 @@ class ShellScreen extends StatefulWidget {
   final DriversController drivers;
   final int initialIndex;
 
-  ShellScreen({
+  const ShellScreen({
     super.key,
     required this.cart,
     required this.favorites,
@@ -47,7 +49,7 @@ class _ShellScreenState extends State<ShellScreen>
     _index = widget.initialIndex;
     _transitionController = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: 260),
+      duration: const Duration(milliseconds: 260),
     );
     _fade = Tween<double>(begin: 0.4, end: 1.0).animate(
       CurvedAnimation(parent: _transitionController, curve: Curves.easeOut),
@@ -56,6 +58,29 @@ class _ShellScreenState extends State<ShellScreen>
       CurvedAnimation(parent: _transitionController, curve: Curves.easeOutCubic),
     );
     _transitionController.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initPush());
+  }
+
+  void _initPush() {
+    FirebaseMessaging.onMessage.listen((message) {
+      final notification = message.notification;
+      if (notification != null) {
+        NotificationService.instance.show(
+          notification.title ?? '',
+          notification.body ?? '',
+          payload: message.data['route'],
+        );
+      }
+    });
+    FirebaseMessaging.onMessageOpenedApp.listen((message) => _openRoute(message.data['route']));
+    FirebaseMessaging.instance.getInitialMessage().then((message) {
+      if (message != null) _openRoute(message.data['route']);
+    });
+  }
+
+  void _openRoute(String? route) {
+    if (!mounted) return;
+    if (route == 'orders') _changeTab(3);
   }
 
   @override

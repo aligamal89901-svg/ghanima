@@ -12,6 +12,7 @@ import '../../../drivers/data/models/driver_model.dart';
 import '../../../drivers/drivers_controller.dart';
 import '../../../orders/orders_controller.dart';
 import 'order_success_screen.dart';
+import '../../../../core/services/push_service.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final CartController cart;
@@ -191,7 +192,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  void _placeOrder(String name, String digits, String note, String address) {
+  Future<void> _placeOrder(String name, String digits, String note, String address) async {
     SessionService.savedCustomerName = name;
     SessionService.savedCustomerPhone = digits;
 
@@ -207,6 +208,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       customAddress: address.isEmpty ? null : address,
       driverId: _isDelivery ? _selectedDriver?.id : null,
     );
+    PushService.attachCustomerDevice(order.id);
     widget.cart.clear();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(

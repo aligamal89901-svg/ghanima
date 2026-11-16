@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "180923775747",
+    "project_id": "ghanima-745bb",
+    "storage_bucket": "ghanima-745bb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:180923775747:android:2998f261bc7948a6710736",
+        "android_client_info": {
+          "package_name": "com.ghanima.supplies.ghanima"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAV5AAq-YGDRydd7rt3JZXyh1xveu1uYGU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
