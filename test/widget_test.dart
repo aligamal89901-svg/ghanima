@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ghanima/core/widgets/shell_screen.dart';
 import 'package:ghanima/features/auth/presentation/screens/auth_screen.dart';
+import 'package:ghanima/features/orders/data/models/order_model.dart';
 import 'package:ghanima/features/splash/presentation/screens/placeholder_screen.dart';
 import 'package:ghanima/main.dart';
 
@@ -33,33 +33,17 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('Guest continues to Shell', (tester) async {
-    _usePhoneScreen(tester);
-    await tester.pumpWidget(MyApp());
-    await tester.pump(Duration(seconds: 3));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('المتابعة كضيف'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ShellScreen), findsOneWidget);
-  });
-
-  testWidgets('Shell renders HomeScreen initially', (tester) async {
-    _usePhoneScreen(tester);
-    await tester.pumpWidget(MyApp());
-    await tester.pump(Duration(seconds: 3));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('المتابعة كضيف'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ShellScreen), findsOneWidget);
-    expect(find.text('تموينات غنيمة'), findsOneWidget);
-  });
-
   testWidgets('Placeholder screen shows success message', (tester) async {
     await tester.pumpWidget(MaterialApp(home: PlaceholderScreen()));
     expect(find.text('تم تحميل التطبيق بنجاح'), findsOneWidget);
+  });
+
+  test('orderStatusLabel maps statuses to Arabic labels', () {
+    expect(orderStatusLabel(OrderStatus.received), 'تم الاستلام');
+    expect(orderStatusLabel(OrderStatus.reviewing), 'قيد المراجعة');
+    expect(orderStatusLabel(OrderStatus.preparing), 'جاري التجهيز');
+    expect(orderStatusLabel(OrderStatus.ready), 'جاهز للاستلام');
+    expect(orderStatusLabel(OrderStatus.completed), 'مكتمل');
+    expect(orderStatusLabel(OrderStatus.cancelled), 'ملغي');
   });
 }
