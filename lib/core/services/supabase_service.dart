@@ -7,6 +7,8 @@ import '../../features/home/data/models/offer.dart';
 import '../../features/home/data/models/product.dart';
 import '../../features/orders/data/models/order_model.dart';
 import '../../features/store_info/data/models/store_info.dart';
+import 'child_lock.dart';
+import 'push_service.dart';
 
 class SupabaseService {
   static const String _url = 'https://vulfjjlptgzbqiuxwpij.supabase.co';
@@ -133,7 +135,9 @@ class SupabaseService {
     String? customAddress,
     String? driverId,
   }) async {
-    final orderRow = {
+    if (!await ChildLock.guard()) throw Exception('تم إلغاء الطلب بواسطة قفل الحماية');
+    final deviceId = await PushService.deviceId();
+    final orderRow = <String, dynamic>{
       'id': orderId,
       'customer_name': customerName,
       'customer_phone': customerPhone,
@@ -146,6 +150,7 @@ class SupabaseService {
       'longitude': longitude,
       'custom_address': customAddress,
       'driver_id': driverId,
+      'customer_device_id': deviceId,
     };
     await client.from('orders').insert(orderRow);
 
@@ -163,10 +168,18 @@ class SupabaseService {
   }
 
   static Future<List<OrderModel>> fetchMyOrders() async {
-    final response = await client.from('orders').select().order('created_at', ascending: false);
+    final deviceId = await PushService.deviceId();
+    final response = await client
+        .from('orders')
+        .select()
+        .eq('customer_device_id', deviceId)
+        .order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
-    final allItems = await client.from('order_items').select();
-    final itemRows = List<Map<String, dynamic>>.from(allItems);
+    final myIds = [for (final r in rows) r['id'] as String];
+    final itemRows = myIds.isEmpty
+        ? <Map<String, dynamic>>[]
+        : List<Map<String, dynamic>>.from(
+            await client.from('order_items').select().inFilter('order_id', myIds));
     final byOrder = <String, List<Map<String, dynamic>>>{};
     for (final r in itemRows) {
       final key = r['order_id'] as String;
@@ -219,7 +232,6 @@ class SupabaseService {
     return null;
   }
 
-  // ===== Support =====
   static Future<String> supportDeviceId() async {
     final prefs = await SharedPreferences.getInstance();
     var id = prefs.getString('support_device_id');

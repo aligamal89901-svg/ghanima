@@ -1,0 +1,175 @@
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../features/home/data/models/product.dart';
+import 'push_service.dart';
+import 'supabase_service.dart';
+
+class FeatureService {
+  static SupabaseClient get c => SupabaseService.client;
+  static Future<String> me() => PushService.deviceId();
+
+  static Future<List<Map<String, dynamic>>> myLists() async {
+    final id = await me();
+    final r = await c.from('shopping_lists').select().eq('device_id', id).order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(r);
+  }
+
+  static Future<String> createList(String name, String emoji) async {
+    final id = 'L-${DateTime.now().millisecondsSinceEpoch}';
+    await c.from('shopping_lists').insert({'id': id, 'device_id': await me(), 'name': name, 'emoji': emoji});
+    return id;
+  }
+
+  static Future<void> renameList(String id, String name, String emoji) =>
+      c.from('shopping_lists').update({'name': name, 'emoji': emoji}).eq('id', id);
+
+  static Future<void> deleteList(String id) => c.from('shopping_lists').delete().eq('id', id);
+
+  static Future<List<Map<String, dynamic>>> listItems(String listId) async {
+    final r = await c.from('shopping_list_items').select().eq('list_id', listId);
+    return List<Map<String, dynamic>>.from(r);
+  }
+
+  static Future<void> addListItem(String listId, Map<String, dynamic> row) =>
+      c.from('shopping_list_items').insert({...row, 'list_id': listId});
+
+  static Future<void> deleteListItem(String id) => c.from('shopping_list_items').delete().eq('id', id);
+
+  static Map<String, dynamic>? fuzzyFind(String line) {
+    final q = line.trim().toLowerCase();
+    if (q.isEmpty) return null;
+    Map<String, dynamic>? best;
+    int bestScore = 0;
+    for (final prod in SupabaseService.cachedProducts) {
+      final name = prod.name.toLowerCase();
+      int score = 0;
+      if (name == q) {
+        score = 100;
+      } else if (name.contains(q) || q.contains(name)) {
+        score = 80;
+      } else {
+        final qw = q.split(RegExp(r'\s+')).where((w) => w.length > 2);
+        for (final w in qw) {
+          if (name.contains(w)) score += 30;
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = {'id': prod.id, 'name': prod.name, 'price': prod.price, 'unit': prod.unit};
+      }
+    }
+    return bestScore >= 30 ? best : null;
+  }
+
+  static int qtyFromLine(String line) {
+    final m = RegExp(r'(\d+)').firstMatch(line);
+    return m != null ? int.parse(m.group(1)!) : 1;
+  }
+
+  static Product productFromRow(Map<String, dynamic> it) {
+    final hit = SupabaseService.cachedProducts.where((p) => p.id == it['product_id']).toList();
+    if (hit.isNotEmpty) return hit.first;
+    return Product(
+      id: (it['product_id'] ?? '') as String,
+      name: (it['name'] ?? it['product_name'] ?? '') as String,
+      price: ((it['price'] ?? it['product_price'] ?? 0) as num).toDouble(),
+      unit: (it['unit'] ?? '') as String,
+      categoryId: '',
+      description: '',
+    );
+  }
+
+  static Future<Map<String, dynamic>> createFamily(String name) async {
+    final id = 'F-${DateTime.now().millisecondsSinceEpoch}';
+    final code = (100000 + DateTime.now().millisecondsSinceEpoch % 900000).toString();
+    final row = {'id': id, 'code': code, 'owner_device': await me(), 'name': name};
+    await c.from('family_carts').insert(row);
+    return row;
+  }
+
+  static Future<Map<String, dynamic>?> joinFamily(String code) async {
+    final r = await c.from('family_carts').select().eq('code', code).eq('status', 'open').maybeSingle();
+    return r == null ? null : Map<String, dynamic>.from(r);
+  }
+
+  static Future<void> familyAdd(String cartId, Map<String, dynamic> row, String by) =>
+      c.from('family_cart_items').insert({...row, 'cart_id': cartId, 'added_by': by});
+
+  static Future<void> familyRemove(String itemId) => c.from('family_cart_items').delete().eq('id', itemId);
+
+  static Stream<List<Map<String, dynamic>>> familyStream(String cartId) =>
+      c.from('family_cart_items').stream(primaryKey: ['id']).eq('cart_id', cartId);
+
+  static Future<void> familyClose(String cartId) => c.from('family_carts').update({'status': 'closed'}).eq('id', cartId);
+
+  static Future<String> startVoice() async {
+    final rec = AudioRecorder();
+    if (!await rec.hasPermission()) throw Exception('إذن الميكروفون مرفوض');
+    final dir = await getTemporaryDirectory();
+    final path = '${dir.path}/voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    await rec.start(const RecordConfig(), path: path);
+    return path;
+  }
+
+  static Future<void> stopAndUploadVoice(String path, int seconds) async {
+    await AudioRecorder().stop();
+    final id = 'V-${DateTime.now().millisecondsSinceEpoch}';
+    final bytes = await File(path).readAsBytes();
+    await c.storage.from('store-images').uploadBinary('voice/$id.m4a', bytes, fileOptions: const FileOptions(contentType: 'audio/mp4', upsert: true));
+    final url = c.storage.from('store-images').getPublicUrl('voice/$id.m4a');
+    await c.from('voice_orders').insert({'id': id, 'device_id': await me(), 'audio_url': url, 'duration_sec': seconds});
+  }
+
+  static Future<void> cancelVoice(String path) async {
+    try { await AudioRecorder().stop(); } catch (_) {}
+    try { File(path).deleteSync(); } catch (_) {}
+  }
+
+  static Future<Map<String, dynamic>?> myCredit() async {
+    final r = await c.from('credit_accounts').select().eq('device_id', await me()).maybeSingle();
+    return r == null ? null : Map<String, dynamic>.from(r);
+  }
+
+  static Future<List<Map<String, dynamic>>> myLedger() async {
+    final r = await c.from('credit_entries').select().eq('device_id', await me()).order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(r);
+  }
+
+  static Future<List<Map<String, dynamic>>> myInvoices() async {
+    final r = await c.from('invoices').select().eq('device_id', await me()).order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(r);
+  }
+
+  static Future<Map<String, dynamic>?> openOrder() async {
+    final r = await c.from('orders').select().eq('customer_device_id', await me()).inFilter('status', ['received', 'reviewing', 'preparing']).order('created_at', ascending: false).limit(1).maybeSingle();
+    return r == null ? null : Map<String, dynamic>.from(r);
+  }
+
+  static Future<void> attachItem(String orderId, Map<String, dynamic> prod, int qty) async {
+    await c.from('order_items').insert({'order_id': orderId, 'product_id': prod['id'], 'product_name': prod['name'], 'product_price': prod['price'], 'quantity': qty, 'item_status': 'pending'});
+    final o = await c.from('orders').select('total').eq('id', orderId).single();
+    await c.from('orders').update({'total': (o['total'] as num) + (prod['price'] as num) * qty, 'updated_at': DateTime.now().toIso8601String()}).eq('id', orderId);
+  }
+
+  static Future<void> requestFresh(String productId, String name) async {
+    final id = await me();
+    await c.from('fresh_requests').insert({'device_id': id, 'product_id': productId, 'product_name': name});
+  }
+
+  static Future<List<Map<String, dynamic>>> myFresh() async {
+    final r = await c.from('fresh_requests').select().eq('device_id', await me()).order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(r);
+  }
+
+  static Future<List<Map<String, dynamic>>> lastOrders() async {
+    final r = await c.from('orders').select('id,total,created_at,status').eq('customer_device_id', await me()).order('created_at', ascending: false).limit(3);
+    return List<Map<String, dynamic>>.from(r);
+  }
+
+  static Future<List<Map<String, dynamic>>> orderItems(String orderId) async {
+    final r = await c.from('order_items').select().eq('order_id', orderId);
+    return List<Map<String, dynamic>>.from(r);
+  }
+}
