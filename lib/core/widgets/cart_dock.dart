@@ -41,9 +41,9 @@ class _CartDockState extends State<CartDock> {
 
   void _openCart() {
     final cart = AiBridge.cart;
-    final orders = AiBridge.orders;
     final drivers = AiBridge.drivers;
-    if (cart == null || orders == null || drivers == null) return;
+    if (cart == null || drivers == null) return;
+    final orders = AiBridge.orders;
     AiBridge.navKey.currentState?.push(MaterialPageRoute(
       builder: (_) => CartScreen(cart: cart, orders: orders, drivers: drivers),
     ));
@@ -131,14 +131,14 @@ class _CartDockState extends State<CartDock> {
         Material(
           elevation: 10, borderRadius: BorderRadius.circular(30),
           color: theme.primaryColor,
-          shadowColor: theme.primaryColor.withOpacity(0.5),
+          shadowColor: theme.primaryColor.withValues(alpha: 0.5),
           child: InkWell(
             borderRadius: BorderRadius.circular(30),
             onTap: _openCart,
             onLongPress: _reorderSheet,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), gradient: LinearGradient(colors: [theme.primaryColor, theme.primaryColor.withOpacity(0.75)])),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), gradient: LinearGradient(colors: [theme.primaryColor, theme.primaryColor.withValues(alpha: 0.75)])),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.shopping_basket_rounded, color: Colors.white, size: 20),
                 const SizedBox(width: 8),

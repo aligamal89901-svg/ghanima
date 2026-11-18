@@ -7,6 +7,7 @@ class AiBridge {
   static final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
   static final ValueNotifier<bool> enabled = ValueNotifier<bool>(true);
   static CartController? cart;
-  static OrdersController? orders;
   static DriversController? drivers;
+  static OrdersController? _orders;
+  static OrdersController get orders => _orders ??= OrdersController();
 }

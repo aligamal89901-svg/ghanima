@@ -10,7 +10,6 @@ import 'core/theme/app_theme.dart';
 import 'features/cart/cart_controller.dart';
 import 'features/favorites/favorite_controller.dart';
 import 'features/drivers/drivers_controller.dart';
-import 'features/orders/orders_controller.dart';
 import 'features/ai/agent_overlay.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 
@@ -49,12 +48,10 @@ class MyApp extends StatelessWidget {
   final CartController cart = CartController();
   final FavoriteController favorites = FavoriteController();
   final DriversController drivers = DriversController();
-  final OrdersController orders = OrdersController();
 
   @override
   Widget build(BuildContext context) {
     AiBridge.cart = cart;
-    AiBridge.orders = orders;
     AiBridge.drivers = drivers;
     return ListenableBuilder(
       listenable: ThemeController.instance,
