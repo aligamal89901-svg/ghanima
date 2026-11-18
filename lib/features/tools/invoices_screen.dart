@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/services/feature_service.dart';
+import 'tools_theme.dart';
 
 class InvoicesScreen extends StatefulWidget {
   const InvoicesScreen({super.key});
@@ -24,17 +26,33 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text('🧾 فواتيري')), body: _loading ? const Center(child: CircularProgressIndicator()) : _inv.isEmpty ? const Center(child: Text('لا فواتير بعد — تكتمل فواتيرك هنا تلقائياً')) : ListView.builder(padding: const EdgeInsets.all(14), itemCount: _inv.length, itemBuilder: (c, i) {
-      final v = _inv[i];
-      final p = Map<String, dynamic>.from(v['payload'] as Map);
-      return Card(margin: const EdgeInsets.only(bottom: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)), child: ListTile(
-        leading: const Icon(Icons.receipt_long_rounded, size: 32),
-        title: Text('فاتورة ${v['order_id']}', style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text('${p['total']} ر.ي — ${v['payment_method'] == 'credit' ? 'على الحساب' : v['payment_method'] == 'deposit' ? 'إيداع' : 'نقداً'}'),
-        trailing: const Icon(Icons.chevron_left_rounded),
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => InvoiceView(inv: v))),
-      ));
-    }));
+    return ToolsUi.scaffold(
+      title: '🧾 فواتيري',
+      body: _loading
+          ? Center(child: CircularProgressIndicator(color: AppColors.primary))
+          : _inv.isEmpty
+              ? ToolsUi.empty('🧾', 'لا فواتير بعد', 'تكتمل فواتيرك هنا تلقائياً عند تجهيز طلبك')
+              : ListView.builder(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), itemCount: _inv.length, itemBuilder: (c, i) {
+                  final v = _inv[i];
+                  final p = Map<String, dynamic>.from(v['payload'] as Map);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: ToolsUi.card(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => InvoiceView(inv: v))),
+                      child: Row(children: [
+                        ToolsUi.iconTile(Icons.receipt_long_rounded),
+                        const SizedBox(width: 12),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('فاتورة ${v['order_id']}', style: ToolsUi.title),
+                          const SizedBox(height: 3),
+                          Text('${p['total']} ر.ي — ${v['payment_method'] == 'credit' ? 'على الحساب' : v['payment_method'] == 'deposit' ? 'إيداع' : 'نقداً'}', style: ToolsUi.sub),
+                        ])),
+                        Icon(Icons.chevron_left, color: AppColors.textSecondary),
+                      ]),
+                    ),
+                  );
+                }),
+    );
   }
 }
 
@@ -60,7 +78,7 @@ class _InvoiceViewState extends State<InvoiceView> {
       await f.writeAsBytes(bytes!.buffer.asUint8List());
       await Share.shareXFiles([XFile(f.path)], text: 'فاتورة غنيمة ${widget.inv['order_id']}');
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر التصدير: $e')));
+      if (mounted) ToolsUi.toast(context, 'تعذر التصدير: $e');
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -69,14 +87,19 @@ class _InvoiceViewState extends State<InvoiceView> {
   Widget build(BuildContext context) {
     final p = Map<String, dynamic>.from(widget.inv['payload'] as Map);
     final items = List<Map<String, dynamic>>.from(p['items'] as List? ?? []);
-    final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('فاتورة ${widget.inv['order_id']}'), actions: [IconButton(onPressed: _busy ? null : _share, icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.share_rounded))]),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        title: Text('فاتورة ${widget.inv['order_id']}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        actions: [IconButton(onPressed: _busy ? null : _share, icon: _busy ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)) : Icon(Icons.share_rounded, color: AppColors.primary))],
+      ),
       body: SingleChildScrollView(padding: const EdgeInsets.all(16), child: RepaintBoundary(key: _key, child: Container(
         padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: t.primaryColor.withOpacity(0.3), width: 2)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 2)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [const Text('🛒', style: TextStyle(fontSize: 30)), const SizedBox(width: 10), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p['store_name'] as String? ?? 'غنيمة للتموينات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: t.primaryColor)), const Text('فاتورة ضريبية مبسطة', style: TextStyle(fontSize: 10, color: Colors.black54))])]),
+          Row(children: [const Text('🛒', style: TextStyle(fontSize: 30)), const SizedBox(width: 10), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p['store_name'] as String? ?? 'غنيمة للتموينات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary, fontFamily: AppTextStyles.fontFamily)), const Text('فاتورة ضريبية مبسطة', style: TextStyle(fontSize: 10, color: Colors.black54))])]),
           const Divider(height: 24),
           Text('رقم الطلب: ${widget.inv['order_id']}', style: const TextStyle(fontSize: 12, color: Colors.black87)),
           Text('التاريخ: ${p['date'] ?? ''}', style: const TextStyle(fontSize: 12, color: Colors.black87)),
@@ -90,9 +113,9 @@ class _InvoiceViewState extends State<InvoiceView> {
               Text('${it['line_total']} ر.ي', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.black87)),
             ])),
           const Divider(height: 24),
-          Row(children: [const Expanded(child: Text('الإجمالي', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Colors.black))), Text('${p['total']} ر.ي', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: t.primaryColor))]),
+          Row(children: [const Expanded(child: Text('الإجمالي', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Colors.black))), Text('${p['total']} ر.ي', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.primary, fontFamily: AppTextStyles.fontFamily))]),
           const SizedBox(height: 8),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: t.primaryColor.withOpacity(0.1), borderRadius: BorderRadius.circular(10)), child: Text(widget.inv['payment_method'] == 'credit' ? '💳 على الحساب (آجل موثق)' : widget.inv['payment_method'] == 'deposit' ? '🏦 إيداع بنكي' : '💵 نقداً عند الاستلام', textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.black87))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Text(widget.inv['payment_method'] == 'credit' ? '💳 على الحساب (آجل موثق)' : widget.inv['payment_method'] == 'deposit' ? '🏦 إيداع بنكي' : '💵 نقداً عند الاستلام', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.black87, fontFamily: AppTextStyles.fontFamily))),
           const SizedBox(height: 12),
           const Text('شكراً لتسوقك من غنيمة ❤️', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.black54)),
         ]),

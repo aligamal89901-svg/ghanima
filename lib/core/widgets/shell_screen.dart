@@ -1,7 +1,11 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import '../../core/app_constants.dart';
+import '../../core/services/ai_bridge.dart';
+import '../../core/services/feature_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../features/account/presentation/screens/account_screen.dart';
+import '../../features/ai/ai_chat_screen.dart';
 import '../../features/cart/cart_controller.dart';
 import '../../features/cart/presentation/screens/cart_screen.dart';
 import '../../features/favorites/favorite_controller.dart';
@@ -36,6 +40,7 @@ class ShellScreen extends StatefulWidget {
 class _ShellScreenState extends State<ShellScreen>
     with SingleTickerProviderStateMixin {
   late int _index;
+  bool _quotesVisited = false;
   final ValueNotifier<String?> _homeCategoryFilter = ValueNotifier<String?>(null);
   final OrdersController _orders = OrdersController();
   final QuotesController _quotes = QuotesController.shared;
@@ -47,6 +52,7 @@ class _ShellScreenState extends State<ShellScreen>
   void initState() {
     super.initState();
     _index = widget.initialIndex;
+    if (_index == 4) _quotesVisited = true;
     _transitionController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 260),
@@ -93,6 +99,7 @@ class _ShellScreenState extends State<ShellScreen>
 
   void _changeTab(int newIndex) {
     if (newIndex == _index) return;
+    if (newIndex == 4) _quotesVisited = true;
     _transitionController.reset();
     setState(() => _index = newIndex);
     _transitionController.forward();
@@ -106,6 +113,51 @@ class _ShellScreenState extends State<ShellScreen>
   void _backToHomeFromCart() {
     Navigator.of(context).popUntil((route) => route.isFirst);
     _changeTab(0);
+  }
+
+  void _openAi() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
+  }
+
+  Future<void> _cartLongPress() async {
+    final orders = await FeatureService.lastOrders();
+    if (!mounted) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(padding: const EdgeInsets.all(14), child: Text('⚡ إعادة طلب فوري', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.textPrimary))),
+          if (orders.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('لا توجد طلبات سابقة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
+          for (final o in orders)
+            ListTile(
+              leading: Icon(Icons.receipt_long_rounded, color: AppColors.primary),
+              title: Text('طلب ${o['id']}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              subtitle: Text('${o['total']} ر.ي — ${o['status']}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+              trailing: GestureDetector(
+                onTap: () async {
+                  final items = await FeatureService.orderItems(o['id'] as String);
+                  for (final it in items) {
+                    widget.cart.addQuantity(FeatureService.productFromRow(it), (it['quantity'] as num).toInt());
+                  }
+                  if (c.mounted) Navigator.pop(c);
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: AppColors.primary, content: Text('✅ أُضيفت عناصر الطلب للسلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white))));
+                    _changeTab(2);
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), borderRadius: BorderRadius.circular(10)),
+                  child: Text('إعادة الطلب', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+                ),
+              ),
+            ),
+          const SizedBox(height: 10),
+        ]),
+      ),
+    );
   }
 
   @override
@@ -140,10 +192,12 @@ class _ShellScreenState extends State<ShellScreen>
                 embedded: true,
                 onBrowseProducts: () => _changeTab(0),
               ),
-              QuotesScreen(
-                controller: _quotes,
-                isActive: _index == 4,
-              ),
+              _quotesVisited
+                  ? QuotesScreen(
+                      controller: _quotes,
+                      isActive: _index == 4,
+                    )
+                  : const SizedBox.shrink(),
               AccountScreen(
                 favorites: widget.favorites,
                 cart: widget.cart,
@@ -153,12 +207,54 @@ class _ShellScreenState extends State<ShellScreen>
           ),
         ),
       ),
+      floatingActionButton: ListenableBuilder(
+        listenable: AiBridge.mode,
+        builder: (context, _) => AiBridge.mode.value == 'float'
+            ? FloatingActionButton.small(
+                heroTag: 'ai_float',
+                backgroundColor: AppColors.primary,
+                onPressed: _openAi,
+                child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
+              )
+            : const SizedBox.shrink(),
+      ),
       bottomNavigationBar: ListenableBuilder(
         listenable: widget.cart,
-        builder: (context, child) => FloatingBottomNav(
-          selectedIndex: _index,
-          cart: widget.cart,
-          onTap: _changeTab,
+        builder: (context, child) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.cart.totalCount > 0)
+              GestureDetector(
+                onTap: () => _changeTab(2),
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.centerStart, end: AlignmentDirectional.centerEnd),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 4))],
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.shopping_basket_rounded, color: Colors.white, size: 18),
+                      const SizedBox(width: 8),
+                      Text('${widget.cart.totalCount} صنف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                      const Spacer(),
+                      Text('${widget.cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.chevron_left, color: Colors.white70, size: 18),
+                    ],
+                  ),
+                ),
+              ),
+            FloatingBottomNav(
+              selectedIndex: _index,
+              cart: widget.cart,
+              onTap: _changeTab,
+              onAiTap: _openAi,
+              onCartLongPress: _cartLongPress,
+            ),
+          ],
         ),
       ),
     );

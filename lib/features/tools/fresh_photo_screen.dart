@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/services/feature_service.dart';
 import '../../core/services/supabase_service.dart';
+import 'tools_theme.dart';
 
 class FreshPhotoScreen extends StatefulWidget {
   const FreshPhotoScreen({super.key});
@@ -18,29 +20,61 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
     if (mounted) setState(() { _reqs = r; _loading = false; });
   }
 
-  Future<void> _request(BuildContext context, String id, String name) async {
-    final messenger = ScaffoldMessenger.of(context);
+  Future<void> _request(BuildContext ctx, String id, String name) async {
+    final messenger = ScaffoldMessenger.of(ctx);
     await FeatureService.requestFresh(id, name);
     await _load();
-    if (mounted) messenger.showSnackBar(const SnackBar(content: Text('✅ طلب الصورة أُرسل للمجهز')));
+    messenger.showSnackBar(SnackBar(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.primary,
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 90),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      duration: const Duration(milliseconds: 1600),
+      content: Row(
+        children: [
+          const Icon(Icons.check_circle, color: Colors.white, size: 20),
+          const SizedBox(width: 10),
+          Expanded(child: Text('طلب الصورة أُرسل للمجهز', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white))),
+        ],
+      ),
+    ));
   }
 
   void _preview(BuildContext context, String url) {
-    showDialog(context: context, builder: (_) => Dialog(child: Image.network(url)));
+    showDialog(context: context, builder: (_) => Dialog(child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.network(url))));
   }
 
   @override
   Widget build(BuildContext context) {
     final produce = SupabaseService.cachedProducts.where((p) => p.name.contains('خضار') || p.name.contains('فواكه') || p.name.contains('طماط') || p.name.contains('موز') || p.name.contains('تفاح')).toList();
-    return Scaffold(appBar: AppBar(title: const Text('🍅 صورة الطازج')), body: _loading ? const Center(child: CircularProgressIndicator()) : ListView(padding: const EdgeInsets.all(14), children: [
-      const Text('اطلب صورة سريعة من كاميرا المجهز لترى جودة الصنف اليوم قبل اعتماده.', style: TextStyle(height: 1.6, fontSize: 13)),
-      const SizedBox(height: 12),
-      for (final p in (produce.isEmpty ? SupabaseService.cachedProducts.take(8).toList() : produce))
-        Card(child: ListTile(dense: true, title: Text(p.name), trailing: FilledButton.tonal(onPressed: () => _request(context, p.id, p.name), child: const Text('اطلب صورة')))),
-      const Divider(height: 30),
-      const Text('طلباتي السابقة', style: TextStyle(fontWeight: FontWeight.w800)),
-      for (final r in _reqs)
-        Card(child: ListTile(dense: true, title: Text(r['product_name'] as String), subtitle: Text(r['status'] == 'done' ? 'وصلت الصورة ✅' : 'بانتظار المجهز...'), trailing: r['image_url'] != null ? IconButton(icon: const Icon(Icons.image_rounded), onPressed: () => _preview(context, r['image_url'] as String)) : const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)))),
-    ]));
+    return ToolsUi.scaffold(
+      title: '🍅 صورة الطازج',
+      body: _loading
+          ? Center(child: CircularProgressIndicator(color: AppColors.primary))
+          : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
+              ToolsUi.card(child: Text('اطلب صورة سريعة من كاميرا المجهز لترى جودة الصنف اليوم قبل اعتماده.', style: ToolsUi.body)),
+              const SizedBox(height: 12),
+              for (final p in (produce.isEmpty ? SupabaseService.cachedProducts.take(8).toList() : produce))
+                Padding(padding: const EdgeInsets.only(bottom: 8), child: ToolsUi.card(child: Row(children: [
+                  ToolsUi.iconTile(Icons.eco_rounded),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(p.name, style: ToolsUi.body)),
+                  GestureDetector(onTap: () => _request(context, p.id, p.name), child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Text('اطلب صورة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)))),
+                ]))),
+              const SizedBox(height: 8),
+              Text('طلباتي السابقة', style: ToolsUi.title),
+              const SizedBox(height: 8),
+              for (final r in _reqs)
+                Padding(padding: const EdgeInsets.only(bottom: 8), child: ToolsUi.card(child: Row(children: [
+                  ToolsUi.iconTile(Icons.photo_camera_rounded),
+                  const SizedBox(width: 12),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(r['product_name'] as String, style: ToolsUi.body),
+                    Text(r['status'] == 'done' ? 'وصلت الصورة ✅' : 'بانتظار المجهز...', style: ToolsUi.sub),
+                  ])),
+                  r['image_url'] != null ? IconButton(icon: Icon(Icons.image_rounded, color: AppColors.primary), onPressed: () => _preview(context, r['image_url'] as String)) : SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
+                ]))),
+            ]),
+    );
   }
 }

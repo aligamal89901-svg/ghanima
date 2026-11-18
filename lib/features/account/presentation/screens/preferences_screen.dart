@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/services/ai_bridge.dart';
 import '../../../../core/theme/app_theme.dart';
 
 class PreferencesScreen extends StatefulWidget {
@@ -18,6 +19,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   @override
   void initState() {
     super.initState();
+    AiBridge.loadMode();
     _load();
   }
 
@@ -116,6 +118,44 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                         ),
                       ],
                     ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ListenableBuilder(
+                  listenable: AiBridge.mode,
+                  builder: (context, _) => Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AiBridge.mode.value == 'float' ? AppColors.primary : AppColors.divider),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+                          child: Icon(Icons.auto_awesome_rounded, size: 20, color: AppColors.primary),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('زر مساعد عائم إضافي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                              const SizedBox(height: 2),
+                              Text('الأساسي يبقى في منتصف الشريط السفلي. هذا خيار إضافي لمن يحب الوصول السريع.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, color: AppColors.textSecondary, height: 1.5)),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: AiBridge.mode.value == 'float',
+                          activeThumbColor: AppColors.primary,
+                          onChanged: (v) => AiBridge.setMode(v ? 'float' : 'nav'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),

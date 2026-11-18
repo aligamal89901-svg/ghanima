@@ -19,6 +19,8 @@ class FloatingBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTap;
   final CartController cart;
+  final VoidCallback onAiTap;
+  final VoidCallback? onCartLongPress;
 
   static List<FloatingTab> tabs = [
     FloatingTab(icon: Icons.home_outlined, activeIcon: Icons.home, label: 'الرئيسية'),
@@ -34,8 +36,11 @@ class FloatingBottomNav extends StatelessWidget {
     required this.selectedIndex,
     required this.onTap,
     required this.cart,
+    required this.onAiTap,
+    this.onCartLongPress,
   });
 
+  int _slotOf(int index) => index < 3 ? index : index + 1;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +61,7 @@ class FloatingBottomNav extends StatelessWidget {
           padding: EdgeInsets.all(6),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final slotWidth = constraints.maxWidth / tabs.length;
+              final slotWidth = constraints.maxWidth / 7;
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -65,7 +70,7 @@ class FloatingBottomNav extends StatelessWidget {
                     curve: Curves.easeOutCubic,
                     top: 0,
                     bottom: 0,
-                    left: slotWidth * selectedIndex,
+                    left: slotWidth * _slotOf(selectedIndex),
                     width: slotWidth,
                     child: Container(
                       margin: EdgeInsets.symmetric(horizontal: 2),
@@ -76,19 +81,58 @@ class FloatingBottomNav extends StatelessWidget {
                     ),
                   ),
                   Row(
-                    children: List.generate(
-                      tabs.length,
-                      (index) => _NavItem(
-                        tab: tabs[index],
-                        isSelected: index == selectedIndex,
-                        showBadge: index == 2 && cart.totalCount > 0,
-                        badgeCount: cart.totalCount,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          onTap(index);
-                        },
+                    children: [
+                      for (int i = 0; i < 3; i++)
+                        _NavItem(
+                          tab: tabs[i],
+                          isSelected: selectedIndex == i,
+                          showBadge: i == 2 && cart.totalCount > 0,
+                          badgeCount: cart.totalCount,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            onTap(i);
+                          },
+                          onLongPress: i == 2 ? onCartLongPress : null,
+                        ),
+                      SizedBox(
+                        width: slotWidth,
+                        child: Center(
+                          child: Transform.translate(
+                            offset: Offset(0, -22),
+                            child: GestureDetector(
+                              onTap: () {
+                                HapticFeedback.mediumImpact();
+                                onAiTap();
+                              },
+                              child: Container(
+                                width: 52,
+                                height: 52,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: AppColors.surface, width: 4),
+                                  boxShadow: [
+                                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 14, offset: Offset(0, 6)),
+                                  ],
+                                ),
+                                child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 24),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      for (int i = 3; i < 6; i++)
+                        _NavItem(
+                          tab: tabs[i],
+                          isSelected: selectedIndex == i,
+                          showBadge: false,
+                          badgeCount: 0,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            onTap(i);
+                          },
+                        ),
+                    ],
                   ),
                 ],
               );
@@ -106,6 +150,7 @@ class _NavItem extends StatelessWidget {
   final bool showBadge;
   final int badgeCount;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   const _NavItem({
     required this.tab,
@@ -113,6 +158,7 @@ class _NavItem extends StatelessWidget {
     required this.showBadge,
     required this.badgeCount,
     required this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -121,6 +167,7 @@ class _NavItem extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

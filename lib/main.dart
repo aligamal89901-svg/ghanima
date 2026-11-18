@@ -3,14 +3,12 @@ import 'package:flutter/material.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/push_service.dart';
 import 'core/services/ai_bridge.dart';
-import 'core/widgets/cart_dock.dart';
 import 'core/app_constants.dart';
 import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/cart/cart_controller.dart';
 import 'features/favorites/favorite_controller.dart';
 import 'features/drivers/drivers_controller.dart';
-import 'features/ai/agent_overlay.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 
 void main() async {
@@ -34,8 +32,6 @@ void main() async {
               child: MyApp(),
             ),
           ),
-          OverlayEntry(builder: (_) => const AgentOverlay()),
-          OverlayEntry(builder: (_) => const CartDock()),
         ],
       ),
     ),

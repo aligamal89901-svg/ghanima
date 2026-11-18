@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/services/ai_bridge.dart';
 import '../../core/services/cart_adapter.dart';
 import '../../core/services/feature_service.dart';
+import '../../core/theme/app_theme.dart';
+import 'tools_theme.dart';
 
 class PasteListScreen extends StatefulWidget {
   const PasteListScreen({super.key});
@@ -37,28 +39,55 @@ class _PasteListScreenState extends State<PasteListScreen> {
         CartAdapter.add(cart, FeatureService.productFromRow(m), (m['qty'] as num).toInt());
       }
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('✅ أُضيف ${_matched.length} صنف للسلة')));
+    ToolsUi.toast(context, 'أُضيف ${_matched.length} صنف للسلة');
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('📝 لصق قائمة ذكي')),
-      body: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TextField(controller: _ctrl, maxLines: 6, decoration: const InputDecoration(hintText: 'الصق هنا من الواتساب...\nرز 5 كيلو\nحليب المراعي 2\nشيبس', border: OutlineInputBorder())),
+    return ToolsUi.scaffold(
+      title: '📝 لصق قائمة ذكي',
+      body: Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        TextField(
+          controller: _ctrl,
+          maxLines: 6,
+          style: ToolsUi.body,
+          decoration: InputDecoration(
+            hintText: 'الصق هنا من الواتساب...\nرز 5 كيلو\nحليب المراعي 2\nشيبس',
+            hintStyle: ToolsUi.sub,
+            filled: true,
+            fillColor: AppColors.surface,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.divider)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: AppColors.primary)),
+          ),
+        ),
         const SizedBox(height: 12),
-        FilledButton.icon(onPressed: _parse, icon: const Icon(Icons.auto_awesome), label: const Text('حلّل القائمة')),
+        ToolsUi.primaryButton(label: 'حلّل القائمة', icon: Icons.auto_awesome, onTap: _parse),
         const SizedBox(height: 16),
         if (_done) Expanded(child: ListView(children: [
           for (final m in _matched)
-            Card(color: Colors.green.withOpacity(0.08), child: ListTile(dense: true, leading: const Icon(Icons.check_circle_rounded, color: Colors.green), title: Text(m['name'] as String), subtitle: Text('طابق: "${m['line']}" × ${m['qty']}'), trailing: Text('${m['price']} ر.ي'))),
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: ToolsUi.card(tint: AppColors.primary.withValues(alpha: 0.05), child: Row(children: [
+              Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 20),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(m['name'] as String, style: ToolsUi.body),
+                Text('طابق: "${m['line']}" × ${m['qty']}', style: ToolsUi.sub),
+              ])),
+              Text('${m['price']} ر.ي', style: ToolsUi.price),
+            ]))),
           for (final m in _missing)
-            Card(color: Colors.red.withOpacity(0.06), child: ListTile(dense: true, leading: const Icon(Icons.error_outline_rounded, color: Colors.redAccent), title: Text(m), subtitle: const Text('لم أجد هذا المنتج في المتجر'))),
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: ToolsUi.card(tint: AppColors.secondary.withValues(alpha: 0.06), child: Row(children: [
+              Icon(Icons.error_outline_rounded, color: AppColors.secondary, size: 20),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(m, style: ToolsUi.body),
+                Text('لم أجد هذا المنتج في المتجر', style: ToolsUi.sub),
+              ])),
+            ]))),
         ])),
-        if (_done && _matched.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: FilledButton.icon(onPressed: _addAll, icon: const Icon(Icons.add_shopping_cart_rounded), label: Text('أضف ${_matched.length} صنف للسلة'))),
-        if (_done && _matched.isEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text('لم أطابق أي صنف — جرّب أسماء أوضح', textAlign: TextAlign.center, style: TextStyle(color: t.hintColor))),
+        if (_done && _matched.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: ToolsUi.primaryButton(label: 'أضف ${_matched.length} صنف للسلة', icon: Icons.add_shopping_cart_rounded, onTap: _addAll)),
+        if (_done && _matched.isEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text('لم أطابق أي صنف — جرّب أسماء أوضح', textAlign: TextAlign.center, style: ToolsUi.sub)),
       ])),
     );
   }
