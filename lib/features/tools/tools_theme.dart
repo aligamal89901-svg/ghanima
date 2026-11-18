@@ -39,7 +39,7 @@ class ToolsUi {
     return onTap == null ? box : GestureDetector(onTap: onTap, child: box);
   }
 
-  static Widget iconTile(IconData icon, {double size = 38, IconData? badge}) {
+  static Widget iconTile(IconData icon, {double size = 38}) {
     return Container(
       width: size,
       height: size,
@@ -92,7 +92,7 @@ class ToolsUi {
     );
   }
 
-  static Widget empty(String emoji, String title, String sub) {
+  static Widget empty(IconData icon, String title, String sub) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
@@ -103,7 +103,7 @@ class ToolsUi {
               width: 88,
               height: 88,
               decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.08), shape: BoxShape.circle),
-              child: Center(child: Text(emoji, style: const TextStyle(fontSize: 36))),
+              child: Icon(icon, size: 38, color: AppColors.primary),
             ),
             const SizedBox(height: 14),
             Text(title, textAlign: TextAlign.center, style: ToolsUi.title),

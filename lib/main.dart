@@ -20,6 +20,7 @@ void main() async {
   await SupabaseService.initialize();
   await SupabaseService.prefetchHomeData();
   await ThemeController.instance.load();
+  await AiBridge.loadFab();
   runApp(
     Directionality(
       textDirection: TextDirection.rtl,

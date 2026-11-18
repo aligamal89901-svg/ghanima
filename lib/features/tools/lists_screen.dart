@@ -39,7 +39,7 @@ class _ListsScreenState extends State<ListsScreen> {
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(controller: name, style: ToolsUi.body, decoration: InputDecoration(hintText: 'مثال: مقاضي الأسبوع', hintStyle: ToolsUi.sub)),
         const SizedBox(height: 10),
-        Wrap(spacing: 8, children: [for (final e in ['🛒', '', '🥦', '', '🧀']) ChoiceChip(label: Text(e, style: const TextStyle(fontSize: 18)), selected: emoji == e, onSelected: (_) => setS(() => emoji = e))]),
+        Wrap(spacing: 8, children: [for (final e in ['🛒', '🎉', '🥦', '🍞', '🧀']) ChoiceChip(label: Text(e, style: const TextStyle(fontSize: 18)), selected: emoji == e, onSelected: (_) => setS(() => emoji = e))]),
       ]),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c, false), child: Text('إلغاء', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
@@ -66,7 +66,7 @@ class _ListsScreenState extends State<ListsScreen> {
   @override
   Widget build(BuildContext context) {
     return ToolsUi.scaffold(
-      title: '📋 قوائمي الجاهزة',
+      title: 'قوائمي الجاهزة',
       floating: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         onPressed: _create,
@@ -76,14 +76,14 @@ class _ListsScreenState extends State<ListsScreen> {
       body: _loading
           ? Center(child: CircularProgressIndicator(color: AppColors.primary))
           : _lists.isEmpty
-              ? ToolsUi.empty('🛒', 'لا قوائم بعد', 'أنشئ "مقاضي الأسبوع" وأضفها للسلة بضغطة واحدة')
+              ? ToolsUi.empty(Icons.shopping_cart_outlined, 'لا قوائم بعد', 'أنشئ "مقاضي الأسبوع" وأضفها للسلة بضغطة واحدة')
               : ListView.builder(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), itemCount: _lists.length, itemBuilder: (c, i) {
                   final l = _lists[i];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: ToolsUi.card(
                       child: Row(children: [
-                        Text(l['emoji'] as String? ?? '🛒', style: const TextStyle(fontSize: 26)),
+                        ToolsUi.iconTile(Icons.list_alt),
                         const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(l['name'] as String, style: ToolsUi.title),
@@ -123,7 +123,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return ToolsUi.scaffold(
-      title: '${widget.list['emoji']} ${widget.list['name']}',
+      title: widget.list['name'] as String? ?? 'القائمة',
       body: Column(children: [
         Padding(padding: const EdgeInsets.all(14), child: ToolsUi.searchField(controller: _search, hint: 'أضف منتجات للقائمة...', onChanged: (v) => setState(() => _results = SupabaseService.cachedProducts.where((p) => p.name.contains(v)).take(15).toList()))),
         SizedBox(height: 140, child: ListView.builder(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 14), itemCount: _results.length, itemBuilder: (c, i) {
@@ -145,7 +145,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
           );
         })),
         const Divider(),
-        Expanded(child: _items.isEmpty ? ToolsUi.empty('📋', 'القائمة فارغة', 'أضف منتجات من الشريط بالأعلى') : ListView.builder(itemCount: _items.length, itemBuilder: (c, i) {
+        Expanded(child: _items.isEmpty ? ToolsUi.empty(Icons.list_alt, 'القائمة فارغة', 'أضف منتجات من الشريط بالأعلى') : ListView.builder(itemCount: _items.length, itemBuilder: (c, i) {
           final it = _items[i];
           return ListTile(
             dense: true,

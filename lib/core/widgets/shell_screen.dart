@@ -1,7 +1,6 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import '../../core/app_constants.dart';
-import '../../core/services/ai_bridge.dart';
 import '../../core/services/feature_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../features/account/presentation/screens/account_screen.dart';
@@ -17,6 +16,7 @@ import '../../features/quotes/presentation/screens/quotes_screen.dart';
 import '../../features/quotes/quotes_controller.dart';
 import '../../features/drivers/drivers_controller.dart';
 import '../theme/app_theme.dart';
+import 'draggable_ai_fab.dart';
 import 'floating_bottom_nav.dart';
 
 class ShellScreen extends StatefulWidget {
@@ -128,7 +128,7 @@ class _ShellScreenState extends State<ShellScreen>
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.all(14), child: Text('⚡ إعادة طلب فوري', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.textPrimary))),
+          Padding(padding: const EdgeInsets.all(14), child: Text('إعادة طلب فوري', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.textPrimary))),
           if (orders.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Text('لا توجد طلبات سابقة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
           for (final o in orders)
             ListTile(
@@ -143,7 +143,7 @@ class _ShellScreenState extends State<ShellScreen>
                   }
                   if (c.mounted) Navigator.pop(c);
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: AppColors.primary, content: Text('✅ أُضيفت عناصر الطلب للسلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white))));
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: AppColors.primary, content: Text('أُضيفت عناصر الطلب للسلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white))));
                     _changeTab(2);
                   }
                 },
@@ -164,59 +164,53 @@ class _ShellScreenState extends State<ShellScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: FadeTransition(
-        opacity: _fade,
-        child: ScaleTransition(
-          scale: _scale,
-          child: IndexedStack(
-            index: _index,
-            children: [
-              HomeScreen(
-                cart: widget.cart,
-                favorites: widget.favorites,
-                orders: _orders,
-                drivers: widget.drivers,
-                externalCategoryFilter: _homeCategoryFilter,
+      body: Stack(
+        children: [
+          FadeTransition(
+            opacity: _fade,
+            child: ScaleTransition(
+              scale: _scale,
+              child: IndexedStack(
+                index: _index,
+                children: [
+                  HomeScreen(
+                    cart: widget.cart,
+                    favorites: widget.favorites,
+                    orders: _orders,
+                    drivers: widget.drivers,
+                    externalCategoryFilter: _homeCategoryFilter,
+                  ),
+                  OffersScreen(cart: widget.cart, onShopOffer: _shopOffer),
+                  CartScreen(
+                    cart: widget.cart,
+                    orders: _orders,
+                    drivers: widget.drivers,
+                    embedded: true,
+                    onBrowseProducts: () => _changeTab(0),
+                    onBackToHome: _backToHomeFromCart,
+                  ),
+                  OrdersScreen(
+                    orders: _orders,
+                    embedded: true,
+                    onBrowseProducts: () => _changeTab(0),
+                  ),
+                  _quotesVisited
+                      ? QuotesScreen(
+                          controller: _quotes,
+                          isActive: _index == 4,
+                        )
+                      : const SizedBox.shrink(),
+                  AccountScreen(
+                    favorites: widget.favorites,
+                    cart: widget.cart,
+                    orders: _orders,
+                  ),
+                ],
               ),
-              OffersScreen(cart: widget.cart, onShopOffer: _shopOffer),
-              CartScreen(
-                cart: widget.cart,
-                orders: _orders,
-                drivers: widget.drivers,
-                embedded: true,
-                onBrowseProducts: () => _changeTab(0),
-                onBackToHome: _backToHomeFromCart,
-              ),
-              OrdersScreen(
-                orders: _orders,
-                embedded: true,
-                onBrowseProducts: () => _changeTab(0),
-              ),
-              _quotesVisited
-                  ? QuotesScreen(
-                      controller: _quotes,
-                      isActive: _index == 4,
-                    )
-                  : const SizedBox.shrink(),
-              AccountScreen(
-                favorites: widget.favorites,
-                cart: widget.cart,
-                orders: _orders,
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
-      floatingActionButton: ListenableBuilder(
-        listenable: AiBridge.mode,
-        builder: (context, _) => AiBridge.mode.value == 'float'
-            ? FloatingActionButton.small(
-                heroTag: 'ai_float',
-                backgroundColor: AppColors.primary,
-                onPressed: _openAi,
-                child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
-              )
-            : const SizedBox.shrink(),
+          const DraggableAiFab(),
+        ],
       ),
       bottomNavigationBar: ListenableBuilder(
         listenable: widget.cart,

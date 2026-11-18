@@ -7,6 +7,9 @@ import '../../../orders/orders_controller.dart';
 import '../../../drivers/drivers_controller.dart';
 import '../../../quotes/quotes_controller.dart';
 import '../../../quotes/presentation/screens/quote_builder_screen.dart';
+import '../../../tools/lists_screen.dart';
+import '../../../tools/paste_list_screen.dart';
+import '../../../tools/voice_order_screen.dart';
 import '../../cart_controller.dart';
 import 'checkout_screen.dart';
 
@@ -18,7 +21,7 @@ class CartScreen extends StatefulWidget {
   final VoidCallback? onBrowseProducts;
   final VoidCallback? onBackToHome;
 
-  CartScreen({
+  const CartScreen({
     super.key,
     required this.cart,
     required this.orders,
@@ -96,6 +99,7 @@ class _CartScreenState extends State<CartScreen> {
                 Expanded(
                   child: isEmpty ? _buildEmptyBody() : _buildItemsList(),
                 ),
+                if (!isEmpty) _buildQuickActions(),
                 if (!isEmpty) _buildSummary(),
                 if (!isEmpty) _buildCheckoutBar(),
               ],
@@ -106,14 +110,53 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
+  Widget _buildQuickActions() {
+    final actions = <(IconData, String, Widget)>[
+      (Icons.list_alt, 'قوائمي', const ListsScreen()),
+      (Icons.content_paste_go, 'لصق قائمة', const PasteListScreen()),
+      (Icons.mic_none, 'طلب صوتي', const VoiceOrderScreen()),
+    ];
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: actions.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (c, i) {
+          final (icon, label, screen) = actions[i];
+          return GestureDetector(
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.divider),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 16, color: AppColors.primary),
+                  const SizedBox(width: 6),
+                  Text(label, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildTopBar({required bool showClear}) {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(8, 8, 8, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 8),
       child: Row(
         children: [
           if (!widget.embedded) ...[
             BackButton(color: AppColors.primary),
-            SizedBox(width: 4),
+            const SizedBox(width: 4),
           ],
           Expanded(
             child: Text(
@@ -142,7 +185,7 @@ class _CartScreenState extends State<CartScreen> {
   Widget _buildEmptyBody() {
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(32),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -159,7 +202,7 @@ class _CartScreenState extends State<CartScreen> {
                 color: AppColors.primary,
               ),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Text(
               'سلتك فارغة',
               style: TextStyle(
@@ -169,7 +212,7 @@ class _CartScreenState extends State<CartScreen> {
                 color: AppColors.textPrimary,
               ),
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 6),
             Text(
               'أضف منتجات من الرئيسية لتظهر هنا.',
               style: TextStyle(
@@ -178,11 +221,11 @@ class _CartScreenState extends State<CartScreen> {
                 color: AppColors.textSecondary,
               ),
             ),
-            SizedBox(height: 24),
+            const SizedBox(height: 24),
             GestureDetector(
               onTap: _browseProducts,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [AppColors.primary, AppColors.primaryDark],
@@ -191,7 +234,7 @@ class _CartScreenState extends State<CartScreen> {
                   ),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Text(
+                child: const Text(
                   'تصفح المنتجات',
                   style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
@@ -210,9 +253,9 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildItemsList() {
     return ListView.separated(
-      padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       itemCount: widget.cart.items.length,
-      separatorBuilder: (context, index) => SizedBox(height: 12),
+      separatorBuilder: (context, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) => _buildItemRow(widget.cart.items[index]),
     );
   }
@@ -220,7 +263,7 @@ class _CartScreenState extends State<CartScreen> {
   Widget _buildItemRow(CartItem item) {
     final category = _categoryById[item.product.categoryId];
     return Container(
-      padding: EdgeInsets.all(12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -235,7 +278,7 @@ class _CartScreenState extends State<CartScreen> {
               color: category?.color ?? AppColors.background,
               borderRadius: BorderRadius.circular(14),
             ),
-            padding: EdgeInsets.all(5),
+            padding: const EdgeInsets.all(5),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: _hasImage(item.product.imageUrl)
@@ -255,7 +298,7 @@ class _CartScreenState extends State<CartScreen> {
                     ),
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,7 +314,7 @@ class _CartScreenState extends State<CartScreen> {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
                   '${item.product.price.toStringAsFixed(2)} ${AppConstants.currency} • ${item.product.unit}',
                   style: TextStyle(
@@ -280,12 +323,12 @@ class _CartScreenState extends State<CartScreen> {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 _buildRowStepper(item),
               ],
             ),
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Text(
             (item.product.price * item.quantity).toStringAsFixed(2),
             style: TextStyle(
@@ -339,8 +382,8 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildSummary() {
     return Container(
-      margin: EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -371,11 +414,11 @@ class _CartScreenState extends State<CartScreen> {
               ),
             ],
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           Row(
             children: [
               Icon(Icons.store_outlined, size: 16, color: AppColors.textSecondary),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   'يمكنك اختيار طريقة الاستلام في الخطوة التالية',
@@ -395,7 +438,7 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildCheckoutBar() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Row(
         children: [
           Expanded(
@@ -413,7 +456,7 @@ class _CartScreenState extends State<CartScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.request_quote_outlined, size: 18, color: AppColors.primary),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
                       'عرض سعر',
                       style: TextStyle(
@@ -428,7 +471,7 @@ class _CartScreenState extends State<CartScreen> {
               ),
             ),
           ),
-          SizedBox(width: 10),
+          const SizedBox(width: 10),
           Expanded(
             flex: 2,
             child: GestureDetector(

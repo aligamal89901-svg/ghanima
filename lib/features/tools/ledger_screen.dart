@@ -25,13 +25,13 @@ class _LedgerScreenState extends State<LedgerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return ToolsUi.scaffold(title: '📒 دفتر الحساب', body: Center(child: CircularProgressIndicator(color: AppColors.primary)));
+    if (_loading) return ToolsUi.scaffold(title: 'دفتر الحساب', body: Center(child: CircularProgressIndicator(color: AppColors.primary)));
     if (_acc == null || _acc!['enabled'] != true) {
-      return ToolsUi.scaffold(title: '📒 دفتر الحساب', body: ToolsUi.empty('📒', 'دفتر الحساب غير مفعّل لحسابك', 'ميزة للعملاء المميزين يفعّلها المتجر يدوياً بثقة متبادلة'));
+      return ToolsUi.scaffold(title: 'دفتر الحساب', body: ToolsUi.empty(Icons.account_balance_wallet_outlined, 'دفتر الحساب غير مفعّل لحسابك', 'ميزة للعملاء المميزين يفعّلها المتجر يدوياً بثقة متبادلة'));
     }
     final balance = _entries.fold<double>(0, (s, e) => s + ((e['amount'] as num).toDouble() * (e['kind'] == 'settlement' ? -1 : 1)));
     return ToolsUi.scaffold(
-      title: '📒 دفتر الحساب',
+      title: 'دفتر الحساب',
       body: Column(children: [
         Container(
           width: double.infinity,

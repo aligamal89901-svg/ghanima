@@ -27,11 +27,11 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   @override
   Widget build(BuildContext context) {
     return ToolsUi.scaffold(
-      title: '🧾 فواتيري',
+      title: 'فواتيري',
       body: _loading
           ? Center(child: CircularProgressIndicator(color: AppColors.primary))
           : _inv.isEmpty
-              ? ToolsUi.empty('🧾', 'لا فواتير بعد', 'تكتمل فواتيرك هنا تلقائياً عند تجهيز طلبك')
+              ? ToolsUi.empty(Icons.receipt_long_outlined, 'لا فواتير بعد', 'تكتمل فواتيرك هنا تلقائياً عند تجهيز طلبك')
               : ListView.builder(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), itemCount: _inv.length, itemBuilder: (c, i) {
                   final v = _inv[i];
                   final p = Map<String, dynamic>.from(v['payload'] as Map);
@@ -99,7 +99,7 @@ class _InvoiceViewState extends State<InvoiceView> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 2)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [const Text('🛒', style: TextStyle(fontSize: 30)), const SizedBox(width: 10), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p['store_name'] as String? ?? 'غنيمة للتموينات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary, fontFamily: AppTextStyles.fontFamily)), const Text('فاتورة ضريبية مبسطة', style: TextStyle(fontSize: 10, color: Colors.black54))])]),
+          Row(children: [Icon(Icons.shopping_bag_rounded, size: 30, color: AppColors.primary), const SizedBox(width: 10), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p['store_name'] as String? ?? 'غنيمة للتموينات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary, fontFamily: AppTextStyles.fontFamily)), const Text('فاتورة ضريبية مبسطة', style: TextStyle(fontSize: 10, color: Colors.black54))])]),
           const Divider(height: 24),
           Text('رقم الطلب: ${widget.inv['order_id']}', style: const TextStyle(fontSize: 12, color: Colors.black87)),
           Text('التاريخ: ${p['date'] ?? ''}', style: const TextStyle(fontSize: 12, color: Colors.black87)),
@@ -115,9 +115,9 @@ class _InvoiceViewState extends State<InvoiceView> {
           const Divider(height: 24),
           Row(children: [const Expanded(child: Text('الإجمالي', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Colors.black))), Text('${p['total']} ر.ي', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.primary, fontFamily: AppTextStyles.fontFamily))]),
           const SizedBox(height: 8),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Text(widget.inv['payment_method'] == 'credit' ? '💳 على الحساب (آجل موثق)' : widget.inv['payment_method'] == 'deposit' ? '🏦 إيداع بنكي' : '💵 نقداً عند الاستلام', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.black87, fontFamily: AppTextStyles.fontFamily))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Text(widget.inv['payment_method'] == 'credit' ? 'على الحساب (آجل موثق)' : widget.inv['payment_method'] == 'deposit' ? 'إيداع بنكي' : 'نقداً عند الاستلام', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.black87, fontFamily: AppTextStyles.fontFamily))),
           const SizedBox(height: 12),
-          const Text('شكراً لتسوقك من غنيمة ❤️', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.black54)),
+          const Text('شكراً لتسوقك من غنيمة', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.black54)),
         ]),
       ))),
     );

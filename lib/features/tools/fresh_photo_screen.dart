@@ -48,7 +48,7 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
   Widget build(BuildContext context) {
     final produce = SupabaseService.cachedProducts.where((p) => p.name.contains('خضار') || p.name.contains('فواكه') || p.name.contains('طماط') || p.name.contains('موز') || p.name.contains('تفاح')).toList();
     return ToolsUi.scaffold(
-      title: '🍅 صورة الطازج',
+      title: 'صورة الطازج',
       body: _loading
           ? Center(child: CircularProgressIndicator(color: AppColors.primary))
           : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
@@ -70,7 +70,7 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(r['product_name'] as String, style: ToolsUi.body),
-                    Text(r['status'] == 'done' ? 'وصلت الصورة ✅' : 'بانتظار المجهز...', style: ToolsUi.sub),
+                    Text(r['status'] == 'done' ? 'وصلت الصورة' : 'بانتظار المجهز...', style: ToolsUi.sub),
                   ])),
                   r['image_url'] != null ? IconButton(icon: Icon(Icons.image_rounded, color: AppColors.primary), onPressed: () => _preview(context, r['image_url'] as String)) : SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
                 ]))),

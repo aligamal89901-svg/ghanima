@@ -19,7 +19,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   @override
   void initState() {
     super.initState();
-    AiBridge.loadMode();
+    AiBridge.loadFab();
     _load();
   }
 
@@ -122,13 +122,13 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 ),
                 const SizedBox(height: 16),
                 ListenableBuilder(
-                  listenable: AiBridge.mode,
+                  listenable: AiBridge.fabEnabled,
                   builder: (context, _) => Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: AiBridge.mode.value == 'float' ? AppColors.primary : AppColors.divider),
+                      border: Border.all(color: AiBridge.fabEnabled.value ? AppColors.primary : AppColors.divider),
                     ),
                     child: Row(
                       children: [
@@ -143,16 +143,16 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('زر مساعد عائم إضافي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                              Text('الزر العائم للمساعد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                               const SizedBox(height: 2),
-                              Text('الأساسي يبقى في منتصف الشريط السفلي. هذا خيار إضافي لمن يحب الوصول السريع.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, color: AppColors.textSecondary, height: 1.5)),
+                              Text('زر تقدر تسحبه لأي مكان على الشاشة. ضغطة مطولة عليه تخفيه، ومن هنا ترجعه.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, color: AppColors.textSecondary, height: 1.5)),
                             ],
                           ),
                         ),
                         Switch(
-                          value: AiBridge.mode.value == 'float',
+                          value: AiBridge.fabEnabled.value,
                           activeThumbColor: AppColors.primary,
-                          onChanged: (v) => AiBridge.setMode(v ? 'float' : 'nav'),
+                          onChanged: (v) => AiBridge.setFab(v),
                         ),
                       ],
                     ),

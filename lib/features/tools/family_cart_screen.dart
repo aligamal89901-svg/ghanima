@@ -73,7 +73,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
   Widget build(BuildContext context) {
     if (_cart == null) {
       return ToolsUi.scaffold(
-        title: '👨‍👩‍👧 سلة البيت المشتركة',
+        title: 'سلة البيت المشتركة',
         body: Padding(padding: const EdgeInsets.fromLTRB(20, 24, 20, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ToolsUi.card(child: Text('افتح سلة عائلية وشارك الكود مع أهل البيت — يضيفون الأغراض من جوالاتهم وتظهر لك لحظياً لتراجع وتعتمد.', style: ToolsUi.body)),
           const SizedBox(height: 16),
@@ -100,7 +100,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
     }
     final total = _items.fold<double>(0, (s, i) => s + ((i['price'] as num?)?.toDouble() ?? 0) * ((i['qty'] as num?)?.toInt() ?? 1));
     return ToolsUi.scaffold(
-      title: '👨‍👩‍👧 ${_cart!['name']}',
+      title: _cart!['name'] as String? ?? 'سلة البيت',
       actions: [IconButton(tooltip: 'نسخ الكود', icon: Icon(Icons.copy_rounded, color: AppColors.primary), onPressed: () {
         Clipboard.setData(ClipboardData(text: _cart!['code'] as String));
         ToolsUi.toast(context, 'الكود: ${_cart!['code']} — انسخه وشاركه');

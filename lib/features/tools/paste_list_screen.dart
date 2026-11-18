@@ -46,7 +46,7 @@ class _PasteListScreenState extends State<PasteListScreen> {
   @override
   Widget build(BuildContext context) {
     return ToolsUi.scaffold(
-      title: '📝 لصق قائمة ذكي',
+      title: 'لصق قائمة ذكي',
       body: Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         TextField(
           controller: _ctrl,

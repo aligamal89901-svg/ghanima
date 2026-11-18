@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/app_constants.dart';
+import '../../../../core/services/child_lock.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../cart/cart_controller.dart';
@@ -18,6 +19,13 @@ import '../../../orders/presentation/screens/orders_screen.dart';
 import '../../../quotes/quotes_controller.dart';
 import '../../../quotes/presentation/screens/quotes_screen.dart';
 import '../../../store_info/presentation/screens/store_info_screen.dart';
+import '../../../tools/lists_screen.dart';
+import '../../../tools/paste_list_screen.dart';
+import '../../../tools/family_cart_screen.dart';
+import '../../../tools/voice_order_screen.dart';
+import '../../../tools/ledger_screen.dart';
+import '../../../tools/invoices_screen.dart';
+import '../../../tools/fresh_photo_screen.dart';
 import 'about_app_screen.dart';
 import 'help_support_screen.dart';
 import 'preferences_screen.dart';
@@ -128,6 +136,31 @@ class _AccountScreenState extends State<AccountScreen> {
     await Clipboard.setData(ClipboardData(text: id));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم نسخ معرّف الدعم: $id', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+  }
+
+  Future<void> _childLock() async {
+    final ctrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('قفل حماية الأطفال', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        content: TextField(controller: ctrl, keyboardType: TextInputType.number, maxLength: 6, obscureText: true, style: TextStyle(fontFamily: AppTextStyles.fontFamily), decoration: InputDecoration(hintText: 'رمز جديد — اتركه فارغاً للتعطيل', hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary))),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text('إلغاء', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text('حفظ', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w700, color: AppColors.primary))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (ctrl.text.isEmpty) {
+      await ChildLock.clear();
+    } else {
+      await ChildLock.setPin(ctrl.text);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم حفظ إعداد القفل.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
   }
 
   Future<void> _clearData() async {
@@ -275,11 +308,21 @@ class _AccountScreenState extends State<AccountScreen> {
                 ],
               ),
               const SizedBox(height: 20),
+              _SectionTitle('ميزات غنيمة'),
+              _MenuTile(icon: Icons.list_alt, label: 'قوائمي الجاهزة', note: 'مقاضي الأسبوع بضغطة', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const ListsScreen()))),
+              _MenuTile(icon: Icons.content_paste_go, label: 'لصق قائمة ذكي', note: 'من الواتساب للسلة', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const PasteListScreen()))),
+              _MenuTile(icon: Icons.family_restroom, label: 'سلة البيت المشتركة', note: 'العائلة تضيف وأنت تعتمد', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const FamilyCartScreen()))),
+              _MenuTile(icon: Icons.mic_none, label: 'الطلب الصوتي', note: 'تكلم ونحن نجهز', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const VoiceOrderScreen()))),
+              _MenuTile(icon: Icons.account_balance_wallet_outlined, label: 'دفتر الحساب', note: 'الآجل الموثق', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const LedgerScreen()))),
+              _MenuTile(icon: Icons.receipt_long_outlined, label: 'فواتيري', note: 'احفظ وشارك', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const InvoicesScreen()))),
+              _MenuTile(icon: Icons.photo_camera_outlined, label: 'صورة الطازج', note: 'جودة اليوم قبل الاعتماد', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const FreshPhotoScreen()))),
+              _MenuTile(icon: Icons.lock_outline, label: 'قفل حماية الأطفال', note: 'رمز عند تأكيد الطلب', onTap: _childLock),
+              const SizedBox(height: 12),
               _SectionTitle('تخصيص التسوق'),
               _MenuTile(
                 icon: Icons.tune,
                 label: 'تخصيص التسوق',
-                note: 'عنوان محفوظ وتفضيلات',
+                note: 'عنوان محفوظ والمساعد',
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => PreferencesScreen())),
               ),
               const SizedBox(height: 12),

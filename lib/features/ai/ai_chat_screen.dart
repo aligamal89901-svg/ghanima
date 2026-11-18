@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/ai_service.dart';
-import '../tools/tools_hub_screen.dart';
 
 class AiChatScreen extends StatefulWidget {
   const AiChatScreen({super.key});
@@ -21,7 +20,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
-    _msgs.add(_Msg('ai', 'هلا والله 👋 أنا مساعد غنيمة. أقول لك وش العروض، أدور لك منتجات، وأتابع طلباتك. جرّب تسألني:'));
+    _msgs.add(_Msg('ai', 'هلا والله! قل لي وش تبغى وأنا عليك: أدور لك منتج، أقول لك العروض، أو أتابع لك طلبك.', DateTime.now()));
   }
 
   @override
@@ -44,29 +43,31 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
     final text = (preset ?? _ctrl.text).trim();
     if (text.isEmpty || _busy) return;
     _ctrl.clear();
-    setState(() { _msgs.add(_Msg('user', text)); _busy = true; });
+    setState(() { _msgs.add(_Msg('user', text, DateTime.now())); _busy = true; });
     _jump();
     try {
       final r = await AiService.ask(text, _history);
       _history.add({'role': 'user', 'content': text});
       _history.add({'role': 'assistant', 'content': r.reply});
       if (_history.length > 12) _history.removeRange(0, _history.length - 12);
-      if (mounted) setState(() { _msgs.add(_Msg('ai', r.reply)); _busy = false; });
+      if (mounted) setState(() { _msgs.add(_Msg('ai', r.reply, DateTime.now())); _busy = false; });
     } catch (e) {
-      if (mounted) setState(() { _msgs.add(_Msg('ai', 'تعذر الاتصال الآن. تأكد من الإنترنت وجرب مرة ثانية.')); _busy = false; });
+      if (mounted) setState(() { _msgs.add(_Msg('ai', 'معذرة، الاتصال انقطع للحظة. جرب مرة ثانية وأنا معك.', DateTime.now())); _busy = false; });
     }
     _jump();
   }
 
+  String _time(DateTime t) => '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
+
   @override
   Widget build(BuildContext context) {
-    const chips = ['وش العروض اليوم؟', 'دور لي رز', 'وين طلبي الآن؟', 'كم صرفت هذا الشهر؟'];
+    const chips = ['وش العروض اليوم؟', 'دور لي رز', 'وين طلبي الآن؟', 'كم صرفت هذا الشهر؟', 'عندي طلب ناقص غرض'];
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(children: [
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
@@ -81,17 +82,8 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
               const SizedBox(width: 12),
               const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('مساعد غنيمة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                Text('يبحث • يقترح • يتابع طلباتك', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 11)),
+                Text('يرد عليك مثل بقّال الحي — سريع وودود', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 11)),
               ])),
-              IconButton(
-                tooltip: 'ميزاتي الذكية',
-                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ToolsHubScreen())),
-                icon: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)),
-                  child: const Icon(Icons.grid_view_rounded, color: Colors.white, size: 20),
-                ),
-              ),
             ]),
           ),
           Expanded(
@@ -102,55 +94,93 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
               itemBuilder: (c, i) {
                 if (i == _msgs.length) {
                   return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Row(children: [
-                      FadeTransition(opacity: _pulse, child: Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle))),
-                      const SizedBox(width: 5),
-                      FadeTransition(opacity: _pulse, child: Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.6), shape: BoxShape.circle))),
-                      const SizedBox(width: 5),
-                      FadeTransition(opacity: _pulse, child: Container(width: 8, height: 8, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.3), shape: BoxShape.circle))),
+                      Container(
+                        width: 30, height: 30,
+                        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), shape: BoxShape.circle),
+                        child: Icon(Icons.auto_awesome_rounded, size: 15, color: AppColors.primary),
+                      ),
+                      const SizedBox(width: 8),
+                      FadeTransition(opacity: _pulse, child: Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle))),
+                      const SizedBox(width: 4),
+                      FadeTransition(opacity: _pulse, child: Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.6), shape: BoxShape.circle))),
+                      const SizedBox(width: 4),
+                      FadeTransition(opacity: _pulse, child: Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.3), shape: BoxShape.circle))),
                     ]),
                   );
                 }
                 final m = _msgs[i];
                 final isUser = m.role == 'user';
-                return Align(
-                  alignment: isUser ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
-                  child: Container(
-                    margin: const EdgeInsets.symmetric(vertical: 5),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                    constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
-                    decoration: BoxDecoration(
-                      gradient: isUser ? LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]) : null,
-                      color: isUser ? null : AppColors.surface,
-                      borderRadius: BorderRadius.only(
-                        topLeft: const Radius.circular(18),
-                        topRight: const Radius.circular(18),
-                        bottomLeft: Radius.circular(isUser ? 18 : 4),
-                        bottomRight: Radius.circular(isUser ? 4 : 18),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Row(
+                    mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (!isUser)
+                        Container(
+                          width: 30, height: 30,
+                          decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), shape: BoxShape.circle),
+                          child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 15),
+                        ),
+                      if (!isUser) const SizedBox(width: 8),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                          decoration: BoxDecoration(
+                            gradient: isUser ? LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]) : null,
+                            color: isUser ? null : AppColors.surface,
+                            borderRadius: BorderRadius.only(
+                              topLeft: const Radius.circular(18),
+                              topRight: const Radius.circular(18),
+                              bottomLeft: Radius.circular(isUser ? 18 : 4),
+                              bottomRight: Radius.circular(isUser ? 4 : 18),
+                            ),
+                            border: isUser ? null : Border.all(color: AppColors.divider),
+                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 3))],
+                          ),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                            Text(m.text, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, height: 1.65, color: isUser ? Colors.white : AppColors.textPrimary)),
+                            const SizedBox(height: 4),
+                            Text(_time(m.at), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 9.5, color: isUser ? Colors.white70 : AppColors.textSecondary)),
+                          ]),
+                        ),
                       ),
-                      border: isUser ? null : Border.all(color: AppColors.divider),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 3))],
-                    ),
-                    child: Text(m.text, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, height: 1.65, color: isUser ? Colors.white : AppColors.textPrimary)),
+                      if (isUser) const SizedBox(width: 8),
+                      if (isUser)
+                        Container(
+                          width: 30, height: 30,
+                          decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), shape: BoxShape.circle),
+                          child: Icon(Icons.person_rounded, size: 16, color: AppColors.primary),
+                        ),
+                    ],
                   ),
                 );
               },
             ),
           ),
           if (_msgs.length <= 1)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final ch in chips)
-                  ActionChip(
-                    label: Text(ch, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.primary)),
-                    backgroundColor: AppColors.surface,
-                    side: BorderSide(color: AppColors.divider),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    onPressed: () => _send(ch),
+            SizedBox(
+              height: 44,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: chips.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (c, i) => GestureDetector(
+                  onTap: () => _send(chips[i]),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.divider),
+                    ),
+                    child: Text(chips[i], style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
                   ),
-              ]),
+                ),
+              ),
             ),
           Container(
             margin: const EdgeInsets.fromLTRB(16, 10, 16, 14),
@@ -199,5 +229,6 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
 class _Msg {
   final String role;
   final String text;
-  _Msg(this.role, this.text);
+  final DateTime at;
+  _Msg(this.role, this.text, this.at);
 }
