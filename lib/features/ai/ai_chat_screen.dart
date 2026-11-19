@@ -50,7 +50,14 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
       _history.add({'role': 'user', 'content': text});
       _history.add({'role': 'assistant', 'content': r.reply});
       if (_history.length > 12) _history.removeRange(0, _history.length - 12);
-      if (mounted) setState(() { _msgs.add(_Msg('ai', r.reply, DateTime.now())); _busy = false; });
+      final added = AiService.executeDirectives(r.directives);
+      if (mounted) {
+        setState(() {
+          _msgs.add(_Msg('ai', r.reply, DateTime.now()));
+          if (added.isNotEmpty) _msgs.add(_Msg('ai', 'وزدت لك في السلة: ${added.join('، ')} ✅', DateTime.now()));
+          _busy = false;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() { _msgs.add(_Msg('ai', 'معذرة، الاتصال انقطع للحظة. جرب مرة ثانية وأنا معك.', DateTime.now())); _busy = false; });
     }
@@ -141,7 +148,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 3))],
                           ),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            Text(m.text, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, height: 1.65, color: isUser ? Colors.white : AppColors.textPrimary)),
+                            Text(m.text, textAlign: TextAlign.start, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, height: 1.65, color: isUser ? Colors.white : AppColors.textPrimary)),
                             const SizedBox(height: 4),
                             Text(_time(m.at), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 9.5, color: isUser ? Colors.white70 : AppColors.textSecondary)),
                           ]),

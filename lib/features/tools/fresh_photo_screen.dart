@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/services/ai_bridge.dart';
 import '../../core/services/feature_service.dart';
 import '../../core/services/supabase_service.dart';
 import 'tools_theme.dart';
@@ -13,11 +14,21 @@ class FreshPhotoScreen extends StatefulWidget {
 class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
   List<Map<String, dynamic>> _reqs = [];
   bool _loading = true;
+
   @override
-  void initState() { super.initState(); _load(); }
+  void initState() {
+    super.initState();
+    _load();
+  }
+
   Future<void> _load() async {
     final r = await FeatureService.myFresh();
-    if (mounted) setState(() { _reqs = r; _loading = false; });
+    if (mounted) {
+      setState(() {
+        _reqs = r;
+        _loading = false;
+      });
+    }
   }
 
   Future<void> _request(BuildContext ctx, String id, String name) async {
@@ -44,23 +55,35 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
     showDialog(context: context, builder: (_) => Dialog(child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.network(url))));
   }
 
+  Widget _row(BuildContext context, String id, String name) {
+    return Padding(padding: const EdgeInsets.only(bottom: 8), child: ToolsUi.card(child: Row(children: [
+      ToolsUi.iconTile(Icons.eco_rounded),
+      const SizedBox(width: 12),
+      Expanded(child: Text(name, style: ToolsUi.body)),
+      GestureDetector(onTap: () => _request(context, id, name), child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Text('اطلب صورة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)))),
+    ])));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final cartItems = AiBridge.cart?.items ?? [];
     final produce = SupabaseService.cachedProducts.where((p) => p.name.contains('خضار') || p.name.contains('فواكه') || p.name.contains('طماط') || p.name.contains('موز') || p.name.contains('تفاح')).toList();
     return ToolsUi.scaffold(
       title: 'صورة الطازج',
       body: _loading
           ? Center(child: CircularProgressIndicator(color: AppColors.primary))
           : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
-              ToolsUi.card(child: Text('اطلب صورة سريعة من كاميرا المجهز لترى جودة الصنف اليوم قبل اعتماده.', style: ToolsUi.body)),
+              ToolsUi.card(child: Text('شوف جودة الصنف اليوم قبل ما تعتمد طلبك: اطلب صورة حقيقية من كاميرا المجهز لأي منتج — خصوصاً منتجات سلتك الحالية.', style: ToolsUi.body)),
               const SizedBox(height: 12),
-              for (final p in (produce.isEmpty ? SupabaseService.cachedProducts.take(8).toList() : produce))
-                Padding(padding: const EdgeInsets.only(bottom: 8), child: ToolsUi.card(child: Row(children: [
-                  ToolsUi.iconTile(Icons.eco_rounded),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(p.name, style: ToolsUi.body)),
-                  GestureDetector(onTap: () => _request(context, p.id, p.name), child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Text('اطلب صورة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)))),
-                ]))),
+              if (cartItems.isNotEmpty) ...[
+                Text('منتجات سلتي الحالية', style: ToolsUi.title),
+                const SizedBox(height: 8),
+                for (final ci in cartItems) _row(context, ci.product.id, ci.product.name),
+                const SizedBox(height: 8),
+              ],
+              Text('الفواكه والخضار المتوفرة', style: ToolsUi.title),
+              const SizedBox(height: 8),
+              for (final p in (produce.isEmpty ? SupabaseService.cachedProducts.take(8).toList() : produce)) _row(context, p.id, p.name),
               const SizedBox(height: 8),
               Text('طلباتي السابقة', style: ToolsUi.title),
               const SizedBox(height: 8),

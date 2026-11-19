@@ -54,6 +54,8 @@ class MyApp extends StatelessWidget {
       listenable: ThemeController.instance,
       builder: (context, child) => MaterialApp(
         navigatorKey: AiBridge.navKey,
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
         title: AppConstants.storeName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,

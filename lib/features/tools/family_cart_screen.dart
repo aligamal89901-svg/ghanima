@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/services/ai_bridge.dart';
 import '../../core/services/cart_adapter.dart';
 import '../../core/services/feature_service.dart';
@@ -55,6 +56,10 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
     await FeatureService.familyAdd(_cart!['id'] as String, {'product_id': p.id, 'name': p.name, 'price': p.price, 'unit': p.unit, 'qty': 1}, me);
   }
 
+  Future<void> _shareCode() async {
+    await Share.share('انضم لسلة مشتريات البيت في ${'غنيمة'} — أدخل الكود: ${_cart!['code']}');
+  }
+
   Future<void> _approve() async {
     final cart = AiBridge.cart;
     if (cart != null) {
@@ -75,7 +80,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
       return ToolsUi.scaffold(
         title: 'سلة البيت المشتركة',
         body: Padding(padding: const EdgeInsets.fromLTRB(20, 24, 20, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ToolsUi.card(child: Text('افتح سلة عائلية وشارك الكود مع أهل البيت — يضيفون الأغراض من جوالاتهم وتظهر لك لحظياً لتراجع وتعتمد.', style: ToolsUi.body)),
+          ToolsUi.card(child: Text('افتح سلة عائلية واحصل على كود مميز شاركه مع أهل البيت. هم يضيفون الأغراض من جوالاتهم، وأنت وحدك تراجع وتحذف وتعتمد الطلب.', style: ToolsUi.body)),
           const SizedBox(height: 16),
           ToolsUi.primaryButton(label: 'افتح سلة عائلية جديدة', icon: Icons.add_home_rounded, onTap: _create),
           const SizedBox(height: 20),
@@ -84,7 +89,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
             keyboardType: TextInputType.number,
             style: ToolsUi.body,
             decoration: InputDecoration(
-              hintText: 'أو أدخل كود سلة موجودة',
+              hintText: 'أو أدخل كود سلة انضممت إليها',
               hintStyle: ToolsUi.sub,
               filled: true,
               fillColor: AppColors.surface,
@@ -101,18 +106,40 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
     final total = _items.fold<double>(0, (s, i) => s + ((i['price'] as num?)?.toDouble() ?? 0) * ((i['qty'] as num?)?.toInt() ?? 1));
     return ToolsUi.scaffold(
       title: _cart!['name'] as String? ?? 'سلة البيت',
-      actions: [IconButton(tooltip: 'نسخ الكود', icon: Icon(Icons.copy_rounded, color: AppColors.primary), onPressed: () {
-        Clipboard.setData(ClipboardData(text: _cart!['code'] as String));
-        ToolsUi.toast(context, 'الكود: ${_cart!['code']} — انسخه وشاركه');
-      })],
       body: Column(children: [
         Container(
           width: double.infinity,
           margin: const EdgeInsets.all(14),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), borderRadius: BorderRadius.circular(16)),
-          child: Text('كود المشاركة: ${_cart!['code']}  •  ${_items.length} صنف  •  ${total.toStringAsFixed(0)} ر.ي', textAlign: TextAlign.center, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w800, color: Colors.white)),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), borderRadius: BorderRadius.circular(20)),
+          child: Column(children: [
+            Text(_owner ? 'شارك هذا الكود مع أهل البيت' : 'أنت مشارك في هذه السلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 11.5)),
+            const SizedBox(height: 8),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(_cart!['code'] as String, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 4)),
+            ]),
+            const SizedBox(height: 12),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              GestureDetector(onTap: () { Clipboard.setData(ClipboardData(text: _cart!['code'] as String)); ToolsUi.toast(context, 'تم نسخ الكود'); }, child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.copy_rounded, size: 15, color: Colors.white), const SizedBox(width: 6), Text('نسخ', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white))]))),
+              const SizedBox(width: 10),
+              GestureDetector(onTap: _shareCode, child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.share_rounded, size: 15, color: Colors.white), const SizedBox(width: 6), Text('مشاركة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white))]))),
+            ]),
+            const SizedBox(height: 10),
+            Text('${_items.length} صنف • ${total.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 12)),
+          ]),
         ),
+        if (!_owner)
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: AppColors.secondary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+            child: Row(children: [
+              Icon(Icons.info_outline_rounded, size: 16, color: AppColors.secondary),
+              const SizedBox(width: 8),
+              Expanded(child: Text('وضعك: إضافة فقط — المالك وحده يراجع ويعتمد الطلب', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textPrimary))),
+            ]),
+          ),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: ToolsUi.searchField(controller: _search, hint: 'أضف غرضاً للسلة العائلية...', onChanged: (v) => setState(() => _results = SupabaseService.cachedProducts.where((p) => p.name.contains(v)).take(12).toList()))),
         SizedBox(height: 120, child: ListView.builder(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 14), itemCount: _results.length, itemBuilder: (c, i) {
           final p = _results[i];

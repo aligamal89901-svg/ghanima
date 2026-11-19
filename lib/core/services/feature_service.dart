@@ -104,6 +104,11 @@ class FeatureService {
 
   static Future<void> familyClose(String cartId) => c.from('family_carts').update({'status': 'closed'}).eq('id', cartId);
 
+  static Future<List<Map<String, dynamic>>> voiceDrivers() async {
+    final r = await c.from('drivers').select('id,name').eq('voice_enabled', true).order('created_at');
+    return List<Map<String, dynamic>>.from(r);
+  }
+
   static Future<String> startVoice() async {
     final rec = AudioRecorder();
     if (!await rec.hasPermission()) throw Exception('إذن الميكروفون مرفوض');
@@ -113,13 +118,13 @@ class FeatureService {
     return path;
   }
 
-  static Future<void> stopAndUploadVoice(String path, int seconds) async {
+  static Future<void> stopAndUploadVoice(String path, int seconds, {String? driverId}) async {
     await AudioRecorder().stop();
     final id = 'V-${DateTime.now().millisecondsSinceEpoch}';
     final bytes = await File(path).readAsBytes();
     await c.storage.from('store-images').uploadBinary('voice/$id.m4a', bytes, fileOptions: const FileOptions(contentType: 'audio/mp4', upsert: true));
     final url = c.storage.from('store-images').getPublicUrl('voice/$id.m4a');
-    await c.from('voice_orders').insert({'id': id, 'device_id': await me(), 'audio_url': url, 'duration_sec': seconds});
+    await c.from('voice_orders').insert({'id': id, 'device_id': await me(), 'audio_url': url, 'duration_sec': seconds, 'driver_id': driverId});
   }
 
   static Future<void> cancelVoice(String path) async {

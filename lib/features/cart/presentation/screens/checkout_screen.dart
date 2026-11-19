@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/app_constants.dart';
+import '../../../../core/services/child_lock.dart';
 import '../../../../core/services/session_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/store_hours.dart';
@@ -128,7 +129,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
-  void _review() {
+  Future<void> _review() async {
+    // قفل الأطفال لحظة الضغط — قبل أي تحقق
+    if (!await ChildLock.guard()) {
+      return;
+    }
+
     final name = _nameController.text.trim();
     final digits = _phoneController.text.replaceAll(RegExp(r'\D'), '');
 
