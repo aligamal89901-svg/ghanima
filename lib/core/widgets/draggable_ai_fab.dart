@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/ai_bridge.dart';
-import '../services/ai_service.dart';
 import '../theme/app_theme.dart';
 import '../../features/ai/ai_chat_screen.dart';
 
@@ -15,11 +14,6 @@ class _DraggableAiFabState extends State<DraggableAiFab> with SingleTickerProvid
   Offset _pos = const Offset(16, 420);
   bool _loaded = false;
   bool _open = false;
-  bool _busy = false;
-  final List<_Mini> _msgs = [];
-  final List<Map<String, String>> _history = [];
-  final TextEditingController _ctrl = TextEditingController();
-  final ScrollController _scroll = ScrollController();
   late final AnimationController _pulse;
 
   @override
@@ -49,8 +43,6 @@ class _DraggableAiFabState extends State<DraggableAiFab> with SingleTickerProvid
   @override
   void dispose() {
     _pulse.dispose();
-    _ctrl.dispose();
-    _scroll.dispose();
     super.dispose();
   }
 
@@ -72,32 +64,6 @@ class _DraggableAiFabState extends State<DraggableAiFab> with SingleTickerProvid
     ));
   }
 
-  Future<void> _send() async {
-    final text = _ctrl.text.trim();
-    if (text.isEmpty || _busy) return;
-    _ctrl.clear();
-    setState(() { _msgs.add(_Mini('user', text)); _busy = true; });
-    try {
-      final r = await AiService.ask(text, _history);
-      _history.add({'role': 'user', 'content': text});
-      _history.add({'role': 'assistant', 'content': r.reply});
-      if (_history.length > 10) _history.removeRange(0, _history.length - 10);
-      final added = AiService.executeDirectives(r.directives);
-      if (mounted) {
-        setState(() {
-          _msgs.add(_Mini('ai', r.reply));
-          if (added.isNotEmpty) _msgs.add(_Mini('ai', 'وزت في السلة: ${added.join('، ')}'));
-          _busy = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) setState(() { _msgs.add(_Mini('ai', 'الاتصال انقطع، جرب ثانية.')); _busy = false; });
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -110,96 +76,34 @@ class _DraggableAiFabState extends State<DraggableAiFab> with SingleTickerProvid
           children: [
             if (_open)
               Positioned(
-                left: 12,
-                right: 12,
-                bottom: 110,
+                left: 10,
+                right: 10,
+                top: size.height * 0.10,
+                bottom: 100,
                 child: Material(
-                  elevation: 16,
-                  borderRadius: BorderRadius.circular(22),
-                  color: AppColors.surface,
-                  child: Container(
-                    height: size.height * 0.46,
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: AppColors.divider),
-                    ),
-                    child: Column(children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]),
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-                        ),
-                        child: Row(children: [
-                          const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 18),
-                          const SizedBox(width: 8),
-                          const Expanded(child: Text('مساعد غنيمة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14))),
-                          IconButton(tooltip: 'الشاشة الكاملة', icon: const Icon(Icons.open_in_full_rounded, color: Colors.white, size: 16), onPressed: () {
-                            setState(() => _open = false);
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
-                          }),
-                          IconButton(icon: const Icon(Icons.close, color: Colors.white, size: 18), onPressed: () => setState(() => _open = false)),
-                        ]),
-                      ),
-                      Expanded(
-                        child: ListView.builder(
-                          controller: _scroll,
-                          padding: const EdgeInsets.all(12),
-                          itemCount: _msgs.length + (_busy ? 1 : 0),
-                          itemBuilder: (c, i) {
-                            if (i == _msgs.length) return const Padding(padding: EdgeInsets.all(8), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))));
-                            final m = _msgs[i];
-                            final isUser = m.role == 'user';
-                            return Align(
-                              alignment: isUser ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(vertical: 4),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                                constraints: BoxConstraints(maxWidth: size.width * 0.72),
-                                decoration: BoxDecoration(
-                                  gradient: isUser ? LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]) : null,
-                                  color: isUser ? null : AppColors.background,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: isUser ? null : Border.all(color: AppColors.divider),
-                                ),
-                                child: Text(m.text, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12.5, height: 1.6, color: isUser ? Colors.white : AppColors.textPrimary)),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-                        child: Row(children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _ctrl,
-                              textInputAction: TextInputAction.send,
-                              onSubmitted: (_) => _send(),
-                              style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textPrimary),
-                              decoration: InputDecoration(
-                                hintText: 'اكتب طلبك...',
-                                hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary),
-                                filled: true,
-                                fillColor: AppColors.background,
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: _busy ? null : _send,
+                  elevation: 24,
+                  borderRadius: BorderRadius.circular(26),
+                  color: AppColors.background,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(26),
+                    child: Stack(
+                      children: [
+                        const AiChatScreen(),
+                        Positioned(
+                          top: 10,
+                          left: 10,
+                          child: GestureDetector(
+                            onTap: () => setState(() => _open = false),
                             child: Container(
-                              width: 38, height: 38,
-                              decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), shape: BoxShape.circle),
-                              child: const Icon(Icons.send_rounded, color: Colors.white, size: 17),
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), shape: BoxShape.circle),
+                              child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
                             ),
                           ),
-                        ]),
-                      ),
-                    ]),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -214,8 +118,8 @@ class _DraggableAiFabState extends State<DraggableAiFab> with SingleTickerProvid
                 child: AnimatedBuilder(
                   animation: _pulse,
                   builder: (context, child) => Container(
-                    width: 56,
-                    height: 56,
+                    width: 54,
+                    height: 54,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                       shape: BoxShape.circle,
@@ -224,7 +128,7 @@ class _DraggableAiFabState extends State<DraggableAiFab> with SingleTickerProvid
                       ],
                       border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
                     ),
-                    child: Icon(_open ? Icons.close_rounded : Icons.auto_awesome_rounded, color: Colors.white, size: 24),
+                    child: Icon(_open ? Icons.close_rounded : Icons.auto_awesome_rounded, color: Colors.white, size: 23),
                   ),
                 ),
               ),
@@ -234,10 +138,4 @@ class _DraggableAiFabState extends State<DraggableAiFab> with SingleTickerProvid
       },
     );
   }
-}
-
-class _Mini {
-  final String role;
-  final String text;
-  _Mini(this.role, this.text);
 }

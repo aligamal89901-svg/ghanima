@@ -3,20 +3,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../features/cart/cart_controller.dart';
 import '../../features/orders/orders_controller.dart';
 import '../../features/drivers/drivers_controller.dart';
+import '../../features/favorites/favorite_controller.dart';
 
 class AiBridge {
   static final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
   static CartController? cart;
   static DriversController? drivers;
+  static FavoriteController? favorites;
   static OrdersController? _orders;
   static OrdersController get orders => _orders ??= OrdersController();
 
-  /// إظهار الزر العائم القابل للسحب (افتراضياً مفعّل)
-  static final ValueNotifier<bool> fabEnabled = ValueNotifier<bool>(true);
+  static final ValueNotifier<bool> fabEnabled = ValueNotifier<bool>(false);
 
   static Future<void> loadFab() async {
     final p = await SharedPreferences.getInstance();
-    fabEnabled.value = p.getBool('ai_fab_enabled') ?? true;
+    fabEnabled.value = p.getBool('ai_fab_enabled') ?? false;
   }
 
   static Future<void> setFab(bool v) async {

@@ -87,6 +87,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     AiBridge.cart = cart;
     AiBridge.drivers = drivers;
+    AiBridge.favorites = favorites;
     return ListenableBuilder(
       listenable: ThemeController.instance,
       builder: (context, child) => MaterialApp(
@@ -96,10 +97,6 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeController.instance.isDark ? ThemeMode.dark : ThemeMode.light,
-        builder: (context, child) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
-        ),
         home: SplashScreen(cart: cart, favorites: favorites, drivers: drivers),
       ),
     );

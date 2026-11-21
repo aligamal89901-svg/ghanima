@@ -98,24 +98,24 @@ class FloatingBottomNav extends StatelessWidget {
                         width: slotWidth,
                         child: Center(
                           child: Transform.translate(
-                            offset: Offset(0, -22),
+                            offset: Offset(0, -10),
                             child: GestureDetector(
                               onTap: () {
                                 HapticFeedback.mediumImpact();
                                 onAiTap();
                               },
                               child: Container(
-                                width: 52,
-                                height: 52,
+                                width: 46,
+                                height: 46,
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: AppColors.surface, width: 4),
+                                  border: Border.all(color: AppColors.surface, width: 3),
                                   boxShadow: [
-                                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 14, offset: Offset(0, 6)),
+                                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 12, offset: Offset(0, 4)),
                                   ],
                                 ),
-                                child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 24),
+                                child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 21),
                               ),
                             ),
                           ),

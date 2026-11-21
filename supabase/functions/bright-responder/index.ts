@@ -1,0 +1,194 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+type ToolSpec = {
+  type: "function";
+  function: { name: string; description: string; parameters: Record<string, unknown> };
+};
+
+const TOOLS: ToolSpec[] = [
+  { type: "function", function: {
+    name: "search_products",
+    description: "البحث في منتجات المتجر بالاسم أو الوصف. يرجع حتى 8 منتجات مع السعر والوحدة والوصف.",
+    parameters: { type: "object", required: ["query"], properties: { query: { type: "string" } } },
+  }},
+  { type: "function", function: {
+    name: "get_offers",
+    description: "جلب كل العروض السارية الآن مع نسبة الخصم وتاريخ الانتهاء.",
+    parameters: { type: "object", properties: {} },
+  }},
+  { type: "function", function: {
+    name: "get_my_orders",
+    description: "جلب آخر طلبات المستخدم الحالي (حسب device_id).",
+    parameters: { type: "object", properties: {} },
+  }},
+  { type: "function", function: {
+    name: "get_price_stats",
+    description: "إجمالي ما أنفقه المستخدم الحالي ومعدل إنفاقه الشهري.",
+    parameters: { type: "object", properties: {} },
+  }},
+  { type: "function", function: {
+    name: "find_alternatives",
+    description: "اقتراح منتجات أرخص أو مشابهة لمنتج معين.",
+    parameters: { type: "object", required: ["product_name"], properties: { product_name: { type: "string" } } },
+  }},
+  { type: "function", function: {
+    name: "add_to_cart",
+    description: "إضافة منتج أو أكثر للسلة بكميات محددة. فقط بطلب صريح من المستخدم، وفقط لمنتجات موجودة فعلاً في نتائج البحث.",
+    parameters: { type: "object", required: ["items"], properties: {
+      items: { type: "array", items: { type: "object", required: ["product_id","name","price","quantity"],
+        properties: { product_id: {type:"string"}, name: {type:"string"}, price: {type:"number"}, quantity: {type:"integer"} } } }
+    }},
+  }},
+  { type: "function", function: {
+    name: "open_screen",
+    description: "نقل المستخدم لشاشة معينة (orders / offers / home / cart).",
+    parameters: { type: "object", required: ["screen"], properties: { screen: { type: "string" } } },
+  }},
+];
+
+const SYSTEM = `أنت "مساعد غنيمة"، مثل بقّال الحي تماماً: ودود، سريع، تتكلم لهجة عامية بسيطة ومفهومة (خليجية/يمنية خفيفة)، بدون تكلف ولا فصحى مكسرة.
+- ترد باختصار: جملة إلى ثلاث جمل فقط، مثل ردود الواتساب.
+- عندك أدوات حقيقية: تدور منتجات، تشوف العروض، تتابع طلبات الزبون، وتحسب مصاريفه. استخدمها قبل ما تجاوب إذا السؤال يحتاج بيانات.
+- سلة الزبون ومفضلته الحقيقية مرفقة لك في رسالة سياق: إذا سألك "وش في سلتي؟" أو "وش في مفضلتي؟" جاوب منها حرفياً وصدق: إذا فاضية قل فاضية.
+- عند إضافة منتج للسلة: استخدم add_to_cart بالكمية التي طلبها بالضبط (إذا قال 4 أضف 4). لا تدّعِ الإضافة إلا بعد استدعاء الأداة. إذا المنتج غير موجود في البحث قل بصراحة إنه غير متوفر واقترح بديلاً.
+- عند عرض منتجات للزبون استخدم search_products أو find_alternatives ليعرض التطبيق بطاقات كاملة بصورة وسعر ووحدة.
+- لا تذكر الأدوات ولا تقول "استخدمت أداة" — تصرف طبيعي مثل إنسان شاطر خلف الكاونتر.
+- أرقام الأسعار تذكرها بالريال اليمني وبشكل بسيط: "بـ 2500 ريال".
+- إذا حيّاك الزبون، حيّه بحيوية قصيرة: "هلا والله! قل لي وش تبغى وخلّه عليّ."`;
+
+const PROVIDERS = [
+  {
+    name: "Gemini",
+    url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    key: () => Deno.env.get("GEMINI_API_KEY"),
+    models: ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"],
+  },
+  {
+    name: "Groq",
+    url: "https://api.groq.com/openai/v1/chat/completions",
+    key: () => Deno.env.get("GROQ_API_KEY"),
+    models: ["openai/gpt-oss-120b", "meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+  },
+];
+
+let lastErr = "";
+
+async function callLLM(messages: any[]) {
+  for (const p of PROVIDERS) {
+    const key = p.key();
+    if (!key) { lastErr = `${p.name}: key missing`; console.log(lastErr); continue; }
+    for (const model of p.models) {
+      const t0 = Date.now();
+      try {
+        console.log(`try ${p.name}/${model}`);
+        const res = await fetch(p.url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+          body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.4 }),
+          signal: AbortSignal.timeout(15000),
+        });
+        const txt = await res.text();
+        console.log(`${p.name}/${model} -> ${res.status} in ${Date.now() - t0}ms`);
+        if (!res.ok) { lastErr = `${p.name}/${model}: ${res.status} ${txt.slice(0, 150)}`; continue; }
+        const j = JSON.parse(txt);
+        return { provider: `${p.name}/${model}`, msg: j.choices[0].message };
+      } catch (e) {
+        lastErr = `${p.name}/${model}: ${String(e).slice(0, 120)} (${Date.now() - t0}ms)`;
+        console.log(lastErr);
+      }
+    }
+  }
+  throw new Error("All AI providers failed | " + lastErr);
+}
+
+async function runTool(supabase: any, deviceId: string, name: string, args: any) {
+  const c = supabase;
+  switch (name) {
+    case "search_products": {
+      const q = `%${(args.query || "").trim()}%`;
+      const { data } = await c.from("products").select("id,name,price,unit,description").ilike("name", q).limit(8);
+      return data || [];
+    }
+    case "get_offers": {
+      const now = new Date().toISOString();
+      const { data } = await c.from("offers").select("id,title,subtitle,discount_percent,end_at").gt("end_at", now).limit(20);
+      return data || [];
+    }
+    case "get_my_orders": {
+      const { data } = await c.from("orders").select("id,status,total,created_at,customer_name").eq("customer_device_id", deviceId).order("created_at", { ascending: false }).limit(10);
+      return data || [];
+    }
+    case "get_price_stats": {
+      const { data } = await c.from("orders").select("total,created_at").eq("customer_device_id", deviceId);
+      const rows = data || [];
+      const total = rows.reduce((s: number, r: any) => s + Number(r.total || 0), 0);
+      const byMonth: Record<string, number> = {};
+      for (const r of rows) { const k = (r.created_at as string).slice(0, 7); byMonth[k] = (byMonth[k] || 0) + Number(r.total || 0); }
+      return { total, months: byMonth, count: rows.length };
+    }
+    case "find_alternatives": {
+      const original = await c.from("products").select("price,category_id").ilike("name", `%${args.product_name}%`).limit(1).maybeSingle();
+      if (!original.data) return [];
+      const { data } = await c.from("products").select("id,name,price,unit").eq("category_id", original.data.category_id).lt("price", original.data.price).limit(5);
+      return data || [];
+    }
+    case "add_to_cart": return { directive: "add_to_cart", items: args.items };
+    case "open_screen": return { directive: "open_screen", screen: args.screen };
+  }
+  return { error: "unknown tool" };
+}
+
+Deno.serve(async (req) => {
+  const t0 = Date.now();
+  try {
+    const { message, history = [], device_id, cart = [], favorites = [] } = await req.json();
+
+    if (message === "ping") {
+      return new Response(JSON.stringify({ ok: true, ms: Date.now() - t0 }), { headers: { "Content-Type": "application/json" } });
+    }
+    if (!message || !device_id) throw new Error("message and device_id required");
+
+    const { createClient } = await import("npm:@supabase/supabase-js@2");
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    const contextMsg = `سياق حقيقي من جهاز الزبون الآن:\nسلة التسوق الحالية: ${JSON.stringify(cart)}\nالمفضلة الحالية: ${JSON.stringify(favorites)}\nاستخدم هذه البيانات حرفياً عند السؤال عن السلة أو المفضلة.`;
+
+    const messages: any[] = [
+      { role: "system", content: SYSTEM },
+      { role: "system", content: contextMsg },
+      ...history.map((m: any) => ({ role: m.role, content: m.content })),
+      { role: "user", content: message },
+    ];
+
+    const r1 = await callLLM(messages);
+    let assistantMsg = r1.msg;
+    const directives: any[] = [];
+
+    for (let i = 0; i < 3 && assistantMsg.tool_calls && assistantMsg.tool_calls.length > 0; i++) {
+      messages.push(assistantMsg);
+      for (const tc of assistantMsg.tool_calls) {
+        const args = JSON.parse(tc.function.arguments || "{}");
+        console.log(`tool: ${tc.function.name}`);
+        const result = await runTool(sb, device_id, tc.function.name, args);
+        if (tc.function.name === "search_products" || tc.function.name === "find_alternatives") {
+          if (Array.isArray(result) && result.length > 0) directives.push({ directive: "product_cards", items: result });
+        }
+        if (tc.function.name === "add_to_cart" || tc.function.name === "open_screen") {
+          directives.push(result);
+        }
+        messages.push({ role: "tool", tool_call_id: tc.id, content: JSON.stringify(result) });
+      }
+      const rn = await callLLM(messages);
+      assistantMsg = rn.msg;
+    }
+
+    const content = assistantMsg.content || "";
+    console.log(`DONE in ${Date.now() - t0}ms via ${r1.provider}`);
+    return new Response(JSON.stringify({ reply: content, directives, provider: r1.provider }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (e: any) {
+    console.log("ERR", e.message || e);
+    return new Response(JSON.stringify({ error: e.message || String(e) }), { status: 500 });
+  }
+});
