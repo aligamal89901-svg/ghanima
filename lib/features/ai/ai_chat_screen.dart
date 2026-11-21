@@ -15,7 +15,7 @@ class AiChatScreen extends StatefulWidget {
 class _Msg {
   final String role;
   final String text;
-  final String kind; // text | cards | cart
+  final String kind;
   final List<Map<String, dynamic>> items;
   final DateTime at;
   _Msg(this.role, this.text, this.at, {this.kind = 'text', this.items = const []});
@@ -53,11 +53,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
   }
 
   void _openCart() {
-    final cart = AiBridge.cart;
-    final orders = AiBridge.orders;
-    final drivers = AiBridge.drivers;
-    if (cart == null || drivers == null) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartScreen(cart: cart, orders: orders, drivers: drivers)));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartScreen(cart: AiBridge.cart, orders: AiBridge.orders, drivers: AiBridge.drivers)));
   }
 
   Future<void> _send([String? preset]) async {
@@ -135,9 +131,8 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
         const SizedBox(height: 8),
         GestureDetector(
           onTap: () {
-            final cart = AiBridge.cart;
-            if (cart != null && p != null) {
-              cart.addQuantity(p, 1);
+            if (p != null) {
+              AiBridge.cart.addQuantity(p, 1);
               setState(() => _msgs.add(_Msg('ai', 'أضفت لك $name للسلة ✅', DateTime.now())));
               _jump();
             }
@@ -155,7 +150,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
 
   Widget _cartCard() {
     final cart = AiBridge.cart;
-    final items = cart?.items ?? [];
+    final items = cart.items;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primary, width: 1.5)),
@@ -165,7 +160,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
           const SizedBox(width: 8),
           Text('سلتك الآن', textAlign: TextAlign.right, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
           const Spacer(),
-          Text('${cart?.totalPrice.toStringAsFixed(0) ?? 0} ر.ي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w900, color: AppColors.primary)),
+          Text('${cart.totalPrice.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w900, color: AppColors.primary)),
         ]),
         const SizedBox(height: 8),
         if (items.isEmpty)

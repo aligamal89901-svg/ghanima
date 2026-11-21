@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/services/supabase_service.dart';
@@ -7,6 +8,13 @@ import '../../../cart/presentation/screens/cart_screen.dart';
 import '../../../favorites/favorite_controller.dart';
 import '../../../orders/orders_controller.dart';
 import '../../../drivers/drivers_controller.dart';
+import '../../../tools/lists_screen.dart';
+import '../../../tools/paste_list_screen.dart';
+import '../../../tools/family_cart_screen.dart';
+import '../../../tools/voice_order_screen.dart';
+import '../../../tools/ledger_screen.dart';
+import '../../../tools/invoices_screen.dart';
+import '../../../tools/fresh_photo_screen.dart';
 import '../../data/home_repository.dart';
 import '../../data/models/category.dart';
 import '../../data/models/offer.dart';
@@ -41,9 +49,10 @@ class _HomeScreenState extends State<HomeScreen>
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _offersController = ScrollController();
 
-  late final List<Category> _categories;
+  late List<Category> _categories;
   List<Product> _products = [];
   List<Offer> _offers = [];
+  Timer? _seasonalTimer;
 
   String? _selectedCategoryId;
   String _searchQuery = '';
@@ -63,10 +72,38 @@ class _HomeScreenState extends State<HomeScreen>
     _entranceController.forward();
     widget.externalCategoryFilter?.addListener(_onExternalFilter);
     _repository.startAutoRefresh(_onCloudDataChanged);
+    _applySeasonalOrder();
+    _seasonalTimer = Timer.periodic(const Duration(seconds: 20), (_) => _applySeasonalOrder());
+  }
+
+  Future<void> _applySeasonalOrder() async {
+    try {
+      final row = await SupabaseService.client.from('store_settings').select('category_order,category_names').maybeSingle();
+      final order = List<String>.from((row?['category_order'] as List?) ?? []);
+      final names = Map<String, dynamic>.from((row?['category_names'] as Map?) ?? {});
+      if (!mounted) return;
+      final base = _repository.getCategories();
+      final byId = {for (final c in base) c.id: c};
+      final next = <Category>[];
+      for (final id in order) {
+        final orig = byId[id];
+        next.add(Category(
+          id: id,
+          name: (names[id] as String?) ?? orig?.name ?? id,
+          icon: orig?.icon ?? Icons.category_outlined,
+          color: orig?.color ?? AppColors.primary.withValues(alpha: 0.08),
+        ));
+      }
+      for (final c in base) {
+        if (!order.contains(c.id)) next.add(c);
+      }
+      setState(() => _categories = next);
+    } catch (_) {}
   }
 
   @override
   void dispose() {
+    _seasonalTimer?.cancel();
     _repository.stopAutoRefresh();
     widget.externalCategoryFilter?.removeListener(_onExternalFilter);
     _searchController.dispose();
@@ -91,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen>
       SupabaseService.cachedOffers = offers;
       SupabaseService.homeLoaded = true;
       _onCloudDataChanged();
+      _applySeasonalOrder();
     } catch (e) {
       debugPrint('Refresh error: $e');
     }
@@ -185,6 +223,58 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  Widget _buildServicesStrip() {
+    final services = <(IconData, String, Widget)>[
+      (Icons.list_alt, 'قوائمي', const ListsScreen()),
+      (Icons.content_paste_go, 'لصق قائمة', const PasteListScreen()),
+      (Icons.family_restroom, 'سلة مشتركة', const FamilyCartScreen()),
+      (Icons.mic_none, 'طلب صوتي', const VoiceOrderScreen()),
+      (Icons.account_balance_wallet_outlined, 'دفتر الحساب', const LedgerScreen()),
+      (Icons.receipt_long_outlined, 'فواتيري', const InvoicesScreen()),
+      (Icons.photo_camera_outlined, 'صورة الطازج', const FreshPhotoScreen()),
+    ];
+    return SizedBox(
+      height: 96,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsetsDirectional.fromSTEB(16, 6, 16, 6),
+        itemCount: services.length,
+        separatorBuilder: (_, _) => SizedBox(width: 10),
+        itemBuilder: (c, i) {
+          final (icon, label, screen) = services[i];
+          return GestureDetector(
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)),
+            child: Container(
+              width: 92,
+              padding: EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.divider),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [AppColors.primary.withValues(alpha: 0.16), AppColors.primaryDark.withValues(alpha: 0.08)]),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(icon, size: 17, color: AppColors.primary),
+                  ),
+                  SizedBox(height: 6),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final filtered = _filteredProducts;
@@ -217,6 +307,7 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ),
             ),
+            _fadeSlide(_section(0.25, 0.65), _buildServicesStrip()),
             _fadeSlide(_section(0.3, 0.7), _buildChips()),
             Expanded(
               child: _fadeSlide(

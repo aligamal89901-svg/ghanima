@@ -7,9 +7,6 @@ import 'core/services/ai_bridge.dart';
 import 'core/app_constants.dart';
 import 'core/services/supabase_service.dart';
 import 'core/theme/app_theme.dart';
-import 'features/cart/cart_controller.dart';
-import 'features/favorites/favorite_controller.dart';
-import 'features/drivers/drivers_controller.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 
 void main() async {
@@ -79,15 +76,8 @@ void main() async {
 class MyApp extends StatelessWidget {
   MyApp({super.key});
 
-  final CartController cart = CartController();
-  final FavoriteController favorites = FavoriteController();
-  final DriversController drivers = DriversController();
-
   @override
   Widget build(BuildContext context) {
-    AiBridge.cart = cart;
-    AiBridge.drivers = drivers;
-    AiBridge.favorites = favorites;
     return ListenableBuilder(
       listenable: ThemeController.instance,
       builder: (context, child) => MaterialApp(
@@ -97,7 +87,11 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeController.instance.isDark ? ThemeMode.dark : ThemeMode.light,
-        home: SplashScreen(cart: cart, favorites: favorites, drivers: drivers),
+        home: SplashScreen(
+          cart: AiBridge.cart,
+          favorites: AiBridge.favorites,
+          drivers: AiBridge.drivers,
+        ),
       ),
     );
   }

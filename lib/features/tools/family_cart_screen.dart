@@ -57,15 +57,13 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
   }
 
   Future<void> _shareCode() async {
-    await Share.share('انضم لسلة مشتريات البيت في ${'غنيمة'} — أدخل الكود: ${_cart!['code']}');
+    await Share.share('انضم لسلة مشتريات البيت في غنيمة — أدخل الكود: ${_cart!['code']}');
   }
 
   Future<void> _approve() async {
     final cart = AiBridge.cart;
-    if (cart != null) {
-      for (final it in _items) {
-        CartAdapter.add(cart, FeatureService.productFromRow(it), (it['qty'] as num?)?.toInt() ?? 1);
-      }
+    for (final it in _items) {
+      CartAdapter.add(cart, FeatureService.productFromRow(it), (it['qty'] as num?)?.toInt() ?? 1);
     }
     await FeatureService.familyClose(_cart!['id'] as String);
     if (mounted) {
@@ -78,7 +76,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
   Widget build(BuildContext context) {
     if (_cart == null) {
       return ToolsUi.scaffold(
-        title: 'سلة البيت المشتركة',
+        title: 'سلة مشتركة',
         body: Padding(padding: const EdgeInsets.fromLTRB(20, 24, 20, 24), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ToolsUi.card(child: Text('افتح سلة عائلية واحصل على كود مميز شاركه مع أهل البيت. هم يضيفون الأغراض من جوالاتهم، وأنت وحدك تراجع وتحذف وتعتمد الطلب.', style: ToolsUi.body)),
           const SizedBox(height: 16),
@@ -104,8 +102,9 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
       );
     }
     final total = _items.fold<double>(0, (s, i) => s + ((i['price'] as num?)?.toDouble() ?? 0) * ((i['qty'] as num?)?.toInt() ?? 1));
+    final participants = <String>{for (final it in _items) (it['added_by'] ?? '') as String}.where((x) => x.isNotEmpty).length;
     return ToolsUi.scaffold(
-      title: _cart!['name'] as String? ?? 'سلة البيت',
+      title: _cart!['name'] as String? ?? 'سلة مشتركة',
       body: Column(children: [
         Container(
           width: double.infinity,
@@ -115,9 +114,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
           child: Column(children: [
             Text(_owner ? 'شارك هذا الكود مع أهل البيت' : 'أنت مشارك في هذه السلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 11.5)),
             const SizedBox(height: 8),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(_cart!['code'] as String, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 4)),
-            ]),
+            Text(_cart!['code'] as String, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 30, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 4)),
             const SizedBox(height: 12),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               GestureDetector(onTap: () { Clipboard.setData(ClipboardData(text: _cart!['code'] as String)); ToolsUi.toast(context, 'تم نسخ الكود'); }, child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.copy_rounded, size: 15, color: Colors.white), const SizedBox(width: 6), Text('نسخ', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white))]))),
@@ -125,7 +122,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
               GestureDetector(onTap: _shareCode, child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.share_rounded, size: 15, color: Colors.white), const SizedBox(width: 6), Text('مشاركة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white))]))),
             ]),
             const SizedBox(height: 10),
-            Text('${_items.length} صنف • ${total.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 12)),
+            Text('${_items.length} صنف • $participants مشارك • ${total.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 12)),
           ]),
         ),
         if (!_owner)
@@ -140,7 +137,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
               Expanded(child: Text('وضعك: إضافة فقط — المالك وحده يراجع ويعتمد الطلب', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textPrimary))),
             ]),
           ),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: ToolsUi.searchField(controller: _search, hint: 'أضف غرضاً للسلة العائلية...', onChanged: (v) => setState(() => _results = SupabaseService.cachedProducts.where((p) => p.name.contains(v)).take(12).toList()))),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: ToolsUi.searchField(controller: _search, hint: 'أضف غرضاً للسلة المشتركة...', onChanged: (v) => setState(() => _results = SupabaseService.cachedProducts.where((p) => p.name.contains(v)).take(12).toList()))),
         SizedBox(height: 120, child: ListView.builder(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 14), itemCount: _results.length, itemBuilder: (c, i) {
           final p = _results[i];
           return Container(width: 120, margin: const EdgeInsets.only(left: 8), child: ToolsUi.card(onTap: () => _add(p), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

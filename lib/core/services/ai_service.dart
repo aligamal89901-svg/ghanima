@@ -28,7 +28,6 @@ class AiService {
 
   static List<Map<String, dynamic>> _cartSnapshot() {
     final cart = AiBridge.cart;
-    if (cart == null) return [];
     return [
       for (final it in cart.items)
         {'id': it.product.id, 'name': it.product.name, 'price': it.product.price, 'qty': it.quantity, 'unit': it.product.unit},
@@ -37,7 +36,6 @@ class AiService {
 
   static List<Map<String, dynamic>> _favSnapshot() {
     final fav = AiBridge.favorites;
-    if (fav == null) return [];
     return [
       for (final p in fav.items) {'id': p.id, 'name': p.name, 'price': p.price, 'unit': p.unit},
     ];
@@ -46,9 +44,9 @@ class AiService {
   static AiExecution executeDirectives(List<Map<String, dynamic>> directives) {
     final added = <String>[];
     final missing = <String>[];
+    final cart = AiBridge.cart;
     for (final d in directives) {
       if (d['directive'] == 'add_to_cart') {
-        final cart = AiBridge.cart;
         final items = List<Map<String, dynamic>>.from(d['items'] as List? ?? []);
         for (final it in items) {
           final id = (it['product_id'] ?? '') as String;
@@ -58,10 +56,8 @@ class AiService {
             missing.add((it['name'] ?? id) as String);
             continue;
           }
-          if (cart != null) {
-            cart.addQuantity(hit.first, qty);
-            added.add('${hit.first.name} ×$qty');
-          }
+          cart.addQuantity(hit.first, qty);
+          added.add('${hit.first.name} ×$qty');
         }
       }
     }

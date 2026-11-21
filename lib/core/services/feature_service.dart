@@ -158,9 +158,9 @@ class FeatureService {
     await c.from('orders').update({'total': (o['total'] as num) + (prod['price'] as num) * qty, 'updated_at': DateTime.now().toIso8601String()}).eq('id', orderId);
   }
 
-  static Future<void> requestFresh(String productId, String name) async {
+  static Future<void> requestFresh(String productId, String name, {String? driverId}) async {
     final id = await me();
-    await c.from('fresh_requests').insert({'device_id': id, 'product_id': productId, 'product_name': name});
+    await c.from('fresh_requests').insert({'device_id': id, 'product_id': productId, 'product_name': name, 'driver_id': driverId});
   }
 
   static Future<List<Map<String, dynamic>>> myFresh() async {

@@ -13,27 +13,30 @@ class FreshPhotoScreen extends StatefulWidget {
 
 class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
   List<Map<String, dynamic>> _reqs = [];
+  List<Map<String, dynamic>> _drivers = [];
+  String? _driverId;
   bool _loading = true;
 
   @override
-  void initState() {
-    super.initState();
-    _load();
+  void initState() { super.initState(); _load(); _loadDrivers(); }
+
+  Future<void> _loadDrivers() async {
+    try {
+      final d = await FeatureService.voiceDrivers();
+      if (mounted) setState(() => _drivers = d);
+    } catch (_) {}
   }
 
   Future<void> _load() async {
     final r = await FeatureService.myFresh();
     if (mounted) {
-      setState(() {
-        _reqs = r;
-        _loading = false;
-      });
+      setState(() { _reqs = r; _loading = false; });
     }
   }
 
   Future<void> _request(BuildContext ctx, String id, String name) async {
     final messenger = ScaffoldMessenger.of(ctx);
-    await FeatureService.requestFresh(id, name);
+    await FeatureService.requestFresh(id, name, driverId: _driverId);
     await _load();
     messenger.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
@@ -45,7 +48,7 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
         children: [
           const Icon(Icons.check_circle, color: Colors.white, size: 20),
           const SizedBox(width: 10),
-          Expanded(child: Text('طلب الصورة أُرسل للمجهز', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white))),
+          Expanded(child: Text(_driverId == null ? 'طلب الصورة أُرسل للمتجر' : 'طلب الصورة أُرسل للمندوب المختار', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white))),
         ],
       ),
     ));
@@ -66,7 +69,7 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cartItems = AiBridge.cart?.items ?? [];
+    final cartItems = AiBridge.cart.items;
     final produce = SupabaseService.cachedProducts.where((p) => p.name.contains('خضار') || p.name.contains('فواكه') || p.name.contains('طماط') || p.name.contains('موز') || p.name.contains('تفاح')).toList();
     return ToolsUi.scaffold(
       title: 'صورة الطازج',
@@ -74,6 +77,26 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
           ? Center(child: CircularProgressIndicator(color: AppColors.primary))
           : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
               ToolsUi.card(child: Text('شوف جودة الصنف اليوم قبل ما تعتمد طلبك: اطلب صورة حقيقية من كاميرا المجهز لأي منتج — خصوصاً منتجات سلتك الحالية.', style: ToolsUi.body)),
+              const SizedBox(height: 12),
+              ToolsUi.card(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('مين يصوّر لك؟', style: ToolsUi.title),
+                const SizedBox(height: 10),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  ChoiceChip(
+                    label: Text('المتجر', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: _driverId == null ? Colors.white : AppColors.textPrimary)),
+                    selected: _driverId == null,
+                    selectedColor: AppColors.primary,
+                    onSelected: (_) => setState(() => _driverId = null),
+                  ),
+                  for (final d in _drivers)
+                    ChoiceChip(
+                      label: Text(d['name'] as String, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: _driverId == d['id'] ? Colors.white : AppColors.textPrimary)),
+                      selected: _driverId == d['id'],
+                      selectedColor: AppColors.primary,
+                      onSelected: (_) => setState(() => _driverId = d['id'] as String),
+                    ),
+                ]),
+              ])),
               const SizedBox(height: 12),
               if (cartItems.isNotEmpty) ...[
                 Text('منتجات سلتي الحالية', style: ToolsUi.title),

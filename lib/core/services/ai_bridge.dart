@@ -7,11 +7,11 @@ import '../../features/favorites/favorite_controller.dart';
 
 class AiBridge {
   static final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
-  static CartController? cart;
-  static DriversController? drivers;
-  static FavoriteController? favorites;
-  static OrdersController? _orders;
-  static OrdersController get orders => _orders ??= OrdersController();
+
+  static final CartController cart = CartController();
+  static final FavoriteController favorites = FavoriteController();
+  static final DriversController drivers = DriversController();
+  static final OrdersController orders = OrdersController();
 
   static final ValueNotifier<bool> fabEnabled = ValueNotifier<bool>(false);
 

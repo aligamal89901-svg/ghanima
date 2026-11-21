@@ -31,34 +31,48 @@ class _ListsScreenState extends State<ListsScreen> {
 
   Future<void> _create() async {
     final name = TextEditingController();
-    String emoji = '🛒';
+    IconData picked = Icons.shopping_cart;
+    const options = <IconData>[Icons.shopping_cart, Icons.celebration, Icons.eco, Icons.bakery_dining, Icons.local_pizza];
     final ok = await showDialog<bool>(context: context, builder: (c) => StatefulBuilder(builder: (c, setS) => AlertDialog(
       backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       title: Text('قائمة جديدة', style: ToolsUi.title),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: name, style: ToolsUi.body, decoration: InputDecoration(hintText: 'مثال: مقاضي الأسبوع', hintStyle: ToolsUi.sub)),
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, children: [for (final e in ['🛒', '🎉', '🥦', '🍞', '🧀']) ChoiceChip(label: Text(e, style: const TextStyle(fontSize: 18)), selected: emoji == e, onSelected: (_) => setS(() => emoji = e))]),
+        TextField(controller: name, style: ToolsUi.body, decoration: InputDecoration(hintText: 'مثال: مقاضي الأسبوع (اختياري)', hintStyle: ToolsUi.sub, filled: true, fillColor: AppColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.divider)), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: AppColors.primary)))),
+        const SizedBox(height: 12),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final ic in options)
+            GestureDetector(
+              onTap: () => setS(() => picked = ic),
+              child: Container(
+                width: 44, height: 44,
+                decoration: BoxDecoration(
+                  gradient: picked == ic ? LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]) : null,
+                  color: picked == ic ? null : AppColors.background,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: picked == ic ? Colors.transparent : AppColors.divider),
+                ),
+                child: Icon(ic, size: 20, color: picked == ic ? Colors.white : AppColors.textSecondary),
+              ),
+            ),
+        ]),
       ]),
       actions: [
         TextButton(onPressed: () => Navigator.pop(c, false), child: Text('إلغاء', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
         TextButton(onPressed: () => Navigator.pop(c, true), child: Text('إنشاء', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w700, color: AppColors.primary))),
       ],
     )));
-    if (ok == true && name.text.trim().isNotEmpty) {
-      await FeatureService.createList(name.text.trim(), emoji);
-      _load();
-    }
+    if (ok != true) return;
+    final finalName = name.text.trim().isEmpty ? 'قائمة جديدة' : name.text.trim();
+    await FeatureService.createList(finalName, 'cart');
+    if (mounted) ToolsUi.toast(context, 'أُنشئت "$finalName" — افتحها وأضف منتجاتها');
+    _load();
   }
 
   Future<void> _addAll(Map<String, dynamic> list) async {
     final items = await FeatureService.listItems(list['id'] as String);
-    final cart = AiBridge.cart;
-    if (cart != null) {
-      for (final it in items) {
-        CartAdapter.add(cart, FeatureService.productFromRow(it), (it['qty'] as num?)?.toInt() ?? 1);
-      }
+    for (final it in items) {
+      CartAdapter.add(AiBridge.cart, FeatureService.productFromRow(it), (it['qty'] as num?)?.toInt() ?? 1);
     }
     if (mounted) ToolsUi.toast(context, 'أُضيفت قائمة "${list['name']}" كاملة للسلة');
   }
@@ -82,6 +96,7 @@ class _ListsScreenState extends State<ListsScreen> {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: ToolsUi.card(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ListDetailScreen(list: l))),
                       child: Row(children: [
                         ToolsUi.iconTile(Icons.list_alt),
                         const SizedBox(width: 12),
@@ -153,6 +168,12 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
             subtitle: Text('${it['price']} ر.ي × ${it['qty']}', style: ToolsUi.sub),
             trailing: IconButton(icon: Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary), onPressed: () async { await FeatureService.deleteListItem(it['id'] as String); _load(); }),
           );
+        })),
+        Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 20), child: ToolsUi.primaryButton(label: 'أضف كل القائمة للسلة', icon: Icons.add_shopping_cart_rounded, onTap: _items.isEmpty ? null : () async {
+          for (final it in _items) {
+            CartAdapter.add(AiBridge.cart, FeatureService.productFromRow(it), (it['qty'] as num?)?.toInt() ?? 1);
+          }
+          if (mounted) ToolsUi.toast(context, 'أُضيفت القائمة كاملة للسلة');
         })),
       ]),
     );

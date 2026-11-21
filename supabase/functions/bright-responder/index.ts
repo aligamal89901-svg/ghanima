@@ -8,7 +8,7 @@ type ToolSpec = {
 const TOOLS: ToolSpec[] = [
   { type: "function", function: {
     name: "search_products",
-    description: "البحث في منتجات المتجر بالاسم أو الوصف. يرجع حتى 8 منتجات مع السعر والوحدة والوصف.",
+    description: "البحث في منتجات المتجر بالاسم أو الوصف أو جزء منه (بحث ضبابي يتحمل العامية والأخطاء الإملائية). يرجع حتى 8 منتجات مع السعر والوحدة والوصف.",
     parameters: { type: "object", required: ["query"], properties: { query: { type: "string" } } },
   }},
   { type: "function", function: {
@@ -33,7 +33,7 @@ const TOOLS: ToolSpec[] = [
   }},
   { type: "function", function: {
     name: "add_to_cart",
-    description: "إضافة منتج أو أكثر للسلة بكميات محددة. فقط بطلب صريح من المستخدم، وفقط لمنتجات موجودة فعلاً في نتائج البحث.",
+    description: "إضافة منتج أو أكثر للسلة بكميات محددة. فقط بطلب صريح من المستخدم. استخدم product_id من نتائج بحث سابقة أو من البطاقات المعروضة، ولا تعد بحثاً حرفياً إذا كانت البطاقات معروضة بالفعل.",
     parameters: { type: "object", required: ["items"], properties: {
       items: { type: "array", items: { type: "object", required: ["product_id","name","price","quantity"],
         properties: { product_id: {type:"string"}, name: {type:"string"}, price: {type:"number"}, quantity: {type:"integer"} } } }
@@ -50,7 +50,7 @@ const SYSTEM = `أنت "مساعد غنيمة"، مثل بقّال الحي تم
 - ترد باختصار: جملة إلى ثلاث جمل فقط، مثل ردود الواتساب.
 - عندك أدوات حقيقية: تدور منتجات، تشوف العروض، تتابع طلبات الزبون، وتحسب مصاريفه. استخدمها قبل ما تجاوب إذا السؤال يحتاج بيانات.
 - سلة الزبون ومفضلته الحقيقية مرفقة لك في رسالة سياق: إذا سألك "وش في سلتي؟" أو "وش في مفضلتي؟" جاوب منها حرفياً وصدق: إذا فاضية قل فاضية.
-- عند إضافة منتج للسلة: استخدم add_to_cart بالكمية التي طلبها بالضبط (إذا قال 4 أضف 4). لا تدّعِ الإضافة إلا بعد استدعاء الأداة. إذا المنتج غير موجود في البحث قل بصراحة إنه غير متوفر واقترح بديلاً.
+- عند إضافة منتج للسلة: استخدم add_to_cart بالكمية التي طلبها بالضبط (إذا قال 4 أضف 4). إذا كانت بطاقات المنتجات معروزة بالفعل في المحادثة فخذ product_id منها مباشرة. لا تدّعِ الإضافة إلا بعد استدعاء الأداة. إذا البحث الضبابي ما رجع شيء قل بصراحة إنه غير متوفر واقترح بديلاً.
 - عند عرض منتجات للزبون استخدم search_products أو find_alternatives ليعرض التطبيق بطاقات كاملة بصورة وسعر ووحدة.
 - لا تذكر الأدوات ولا تقول "استخدمت أداة" — تصرف طبيعي مثل إنسان شاطر خلف الكاونتر.
 - أرقام الأسعار تذكرها بالريال اليمني وبشكل بسيط: "بـ 2500 ريال".
@@ -72,6 +72,43 @@ const PROVIDERS = [
 ];
 
 let lastErr = "";
+
+function norm(s: string): string {
+  return (s || "")
+    .toLowerCase()
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/[\u064B-\u0652]/g, "")
+    .replace(/[''`"()]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function fuzzySearch(rows: any[], query: string, limit = 8): any[] {
+  const q = norm(query);
+  if (!q) return [];
+  const tokens = q.split(" ").filter((t) => t.length > 1);
+  const scored = rows
+    .map((p) => {
+      const n = norm(p.name || "");
+      const d = norm(p.description || "");
+      let score = 0;
+      if (n.includes(q)) score += 100;
+      for (const t of tokens) {
+        if (n.includes(t)) score += 30;
+        else if (d.includes(t)) score += 10;
+      }
+      return { p, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((x) => x.p);
+  return scored;
+}
 
 async function callLLM(messages: any[]) {
   for (const p of PROVIDERS) {
@@ -105,9 +142,8 @@ async function runTool(supabase: any, deviceId: string, name: string, args: any)
   const c = supabase;
   switch (name) {
     case "search_products": {
-      const q = `%${(args.query || "").trim()}%`;
-      const { data } = await c.from("products").select("id,name,price,unit,description").ilike("name", q).limit(8);
-      return data || [];
+      const { data } = await c.from("products").select("id,name,price,unit,description").limit(300);
+      return fuzzySearch(data || [], args.query || "");
     }
     case "get_offers": {
       const now = new Date().toISOString();
@@ -127,10 +163,13 @@ async function runTool(supabase: any, deviceId: string, name: string, args: any)
       return { total, months: byMonth, count: rows.length };
     }
     case "find_alternatives": {
-      const original = await c.from("products").select("price,category_id").ilike("name", `%${args.product_name}%`).limit(1).maybeSingle();
-      if (!original.data) return [];
-      const { data } = await c.from("products").select("id,name,price,unit").eq("category_id", original.data.category_id).lt("price", original.data.price).limit(5);
-      return data || [];
+      const { data } = await c.from("products").select("id,name,price,unit,category_id").limit(300);
+      const hits = fuzzySearch(data || [], args.product_name || "", 1);
+      if (hits.length === 0) return [];
+      const orig = hits[0];
+      return (data || [])
+        .filter((p: any) => p.category_id === orig.category_id && p.id !== orig.id && Number(p.price) <= Number(orig.price))
+        .slice(0, 5);
     }
     case "add_to_cart": return { directive: "add_to_cart", items: args.items };
     case "open_screen": return { directive: "open_screen", screen: args.screen };
@@ -164,7 +203,7 @@ Deno.serve(async (req) => {
     let assistantMsg = r1.msg;
     const directives: any[] = [];
 
-    for (let i = 0; i < 3 && assistantMsg.tool_calls && assistantMsg.tool_calls.length > 0; i++) {
+    for (let i = 0; i < 4 && assistantMsg.tool_calls && assistantMsg.tool_calls.length > 0; i++) {
       messages.push(assistantMsg);
       for (const tc of assistantMsg.tool_calls) {
         const args = JSON.parse(tc.function.arguments || "{}");

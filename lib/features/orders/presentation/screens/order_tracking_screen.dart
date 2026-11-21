@@ -80,7 +80,41 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     final c = SupabaseService.client;
     try {
       final row = await c.from('invoices').select().eq('order_id', widget.order.id).maybeSingle();
-      if (mounted) setState(() => _invoice = row == null ? null : Map<String, dynamic>.from(row));
+      if (row == null) {
+        final ord = await c.from('orders').select('status,customer_name,customer_device_id,total').eq('id', widget.order.id).maybeSingle();
+        if (ord != null && ord['status'] == 'completed') {
+          final items = await c.from('order_items').select().eq('order_id', widget.order.id);
+          double total = 0;
+          final invItems = <Map<String, dynamic>>[];
+          for (final x in (items as List)) {
+            final m = Map<String, dynamic>.from(x as Map);
+            final q = ((m['available_qty'] ?? m['quantity']) as num).toInt();
+            final price = (m['product_price'] as num).toDouble();
+            total += price * q;
+            if (q > 0) invItems.add({'name': m['product_name'], 'qty': q, 'line_total': price * q});
+          }
+          final now = DateTime.now();
+          await c.from('invoices').upsert({
+            'id': 'INV-${widget.order.id}',
+            'order_id': widget.order.id,
+            'device_id': ord['customer_device_id'],
+            'payment_method': 'cash',
+            'payload': {
+              'store_name': AppConstants.storeName,
+              'date': '${now.year}/${now.month}/${now.day} ${now.hour}:${now.minute.toString().padLeft(2, '0')}',
+              'customer': ord['customer_name'] ?? '',
+              'items': invItems,
+              'total': total,
+            },
+          });
+          final created = await c.from('invoices').select().eq('order_id', widget.order.id).maybeSingle();
+          if (mounted) setState(() => _invoice = created == null ? null : Map<String, dynamic>.from(created));
+        } else {
+          if (mounted) setState(() => _invoice = null);
+        }
+      } else {
+        if (mounted) setState(() => _invoice = Map<String, dynamic>.from(row));
+      }
       _invoiceSub = c.from('invoices').stream(primaryKey: ['id']).eq('order_id', widget.order.id).listen((rows) {
         if (!mounted) return;
         if (rows.isNotEmpty) setState(() => _invoice = Map<String, dynamic>.from(rows.first));

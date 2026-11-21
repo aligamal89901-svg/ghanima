@@ -34,10 +34,8 @@ class _PasteListScreenState extends State<PasteListScreen> {
 
   void _addAll() {
     final cart = AiBridge.cart;
-    if (cart != null) {
-      for (final m in _matched) {
-        CartAdapter.add(cart, FeatureService.productFromRow(m), (m['qty'] as num).toInt());
-      }
+    for (final m in _matched) {
+      CartAdapter.add(cart, FeatureService.productFromRow(m), (m['qty'] as num).toInt());
     }
     ToolsUi.toast(context, 'أُضيف ${_matched.length} صنف للسلة');
     Navigator.pop(context);
