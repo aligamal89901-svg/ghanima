@@ -92,7 +92,10 @@ class ProductImage extends StatelessWidget {
                   Container(color: AppColors.surface.withValues(alpha: 0.62)),
                   Padding(
                     padding: EdgeInsets.all(paddingFactor * 100),
-                    child: _raw(fit: BoxFit.contain),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(radius * 0.8),
+                      child: _raw(fit: BoxFit.contain),
+                    ),
                   ),
                 ],
               )
