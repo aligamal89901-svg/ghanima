@@ -46,6 +46,7 @@ class _HomeScreenState extends State<HomeScreen>
   List<Product> _products = [];
   List<Offer> _offers = [];
   Timer? _seasonalTimer;
+  String _lastSettingsSignature = '';
 
   String? _selectedCategoryId;
   String _searchQuery = '';
@@ -65,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen>
     widget.externalCategoryFilter?.addListener(_onExternalFilter);
     _repository.startAutoRefresh(_onCloudDataChanged);
     _applySeasonalOrder();
-    _seasonalTimer = Timer.periodic(const Duration(seconds: 20), (_) => _applySeasonalOrder());
+    _seasonalTimer = Timer.periodic(const Duration(seconds: 5), (_) => _applySeasonalOrder());
   }
 
   Future<void> _applySeasonalOrder() async {
@@ -73,7 +74,9 @@ class _HomeScreenState extends State<HomeScreen>
       final row = await SupabaseService.client.from('store_settings').select('category_order,category_names').maybeSingle();
       final order = List<String>.from((row?['category_order'] as List?) ?? []);
       final names = Map<String, dynamic>.from((row?['category_names'] as Map?) ?? {});
-      if (!mounted) return;
+      final signature = '${order.join('|')}::${names.entries.map((e) => '${e.key}=${e.value}').join('|')}';
+      if (!mounted || signature == _lastSettingsSignature) return;
+      _lastSettingsSignature = signature;
       final base = _repository.getCategories();
       final byId = {for (final c in base) c.id: c};
       final next = <Category>[];
@@ -122,6 +125,7 @@ class _HomeScreenState extends State<HomeScreen>
       SupabaseService.cachedOffers = offers;
       SupabaseService.homeLoaded = true;
       _onCloudDataChanged();
+      _lastSettingsSignature = '';
       _applySeasonalOrder();
     } catch (e) {
       debugPrint('Refresh error: $e');
