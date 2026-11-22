@@ -6,7 +6,7 @@ import 'package:ghanima/features/splash/presentation/screens/placeholder_screen.
 import 'package:ghanima/main.dart';
 
 void _usePhoneScreen(WidgetTester tester) {
-  tester.view.physicalSize = Size(1080, 2340);
+  tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
 }
@@ -16,21 +16,20 @@ void main() {
       (tester) async {
     _usePhoneScreen(tester);
     await tester.pumpWidget(MyApp());
-    await tester.pump(Duration(seconds: 3));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.byType(AuthScreen), findsOneWidget);
 
     await tester.tap(find.text('تسجيل الدخول باستخدام Google'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
 
     expect(
       find.text('تسجيل الدخول عبر Google غير متوفر حاليًا. يمكنك المتابعة كضيف.'),
       findsOneWidget,
     );
-
-    await tester.pump(Duration(seconds: 5));
-    await tester.pumpAndSettle();
   });
 
   testWidgets('Placeholder screen shows success message', (tester) async {

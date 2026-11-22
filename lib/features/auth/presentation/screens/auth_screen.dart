@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/app_constants.dart';
@@ -33,6 +34,9 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
   bool _cover = false;
   bool _busy = false;
   double _watch = 0;
+  Timer? _coverResetTimer;
+  Timer? _guestTimer1;
+  Timer? _guestTimer2;
 
   static const List<String> _features = [
     'منتجات طازجة يوميًا',
@@ -53,6 +57,9 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    _coverResetTimer?.cancel();
+    _guestTimer1?.cancel();
+    _guestTimer2?.cancel();
     _controller.dispose();
     _name.dispose();
     super.dispose();
@@ -63,9 +70,11 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
   }
 
   void _onGooglePressed() {
+    _coverResetTimer?.cancel();
     setState(() { _cover = true; _mood = MascotMood.sad; });
-    Future.delayed(const Duration(milliseconds: 900), () {
-      if (mounted) setState(() => _cover = false);
+    _coverResetTimer = Timer(const Duration(milliseconds: 900), () {
+      if (!mounted) return;
+      setState(() => _cover = false);
     });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -82,26 +91,30 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
       );
   }
 
-  Future<void> _onGuestPressed() async {
+  void _onGuestPressed() {
     if (_busy) return;
+    _guestTimer1?.cancel();
+    _guestTimer2?.cancel();
     setState(() { _busy = true; _mood = MascotMood.checking; });
     final name = _name.text.trim();
     if (name.isNotEmpty) SessionService.savedCustomerName = name;
-    await Future.delayed(const Duration(milliseconds: 450));
-    if (!mounted) return;
-    setState(() => _mood = MascotMood.happy);
-    BurstOverlay.show(context);
-    await Future.delayed(const Duration(milliseconds: 650));
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (context) => ShellScreen(
-          cart: widget.cart,
-          favorites: widget.favorites,
-          drivers: widget.drivers,
-        ),
-      ),
-    );
+    _guestTimer1 = Timer(const Duration(milliseconds: 450), () {
+      if (!mounted) return;
+      setState(() => _mood = MascotMood.happy);
+      BurstOverlay.show(context);
+      _guestTimer2 = Timer(const Duration(milliseconds: 650), () {
+        if (!mounted) return;
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => ShellScreen(
+              cart: widget.cart,
+              favorites: widget.favorites,
+              drivers: widget.drivers,
+            ),
+          ),
+        );
+      });
+    });
   }
 
   @override
