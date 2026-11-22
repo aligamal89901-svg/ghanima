@@ -19,6 +19,7 @@ class CartController extends ChangeNotifier {
   String? _familyCode;
   bool _familyOwner = false;
   StreamSubscription? _famSub;
+  Timer? _famPoll;
   final Map<String, Map<String, dynamic>> _famByProduct = {};
 
   List<CartItem> get items => List.unmodifiable(_items);
@@ -50,6 +51,27 @@ class CartController extends ChangeNotifier {
     );
   }
 
+  void _rebuildFromRows(List<Map<String, dynamic>> rows) {
+    _famByProduct.clear();
+    _items.clear();
+    for (final m in rows) {
+      final pid = (m['product_id'] ?? '') as String;
+      _famByProduct[pid] = m;
+      _items.add(CartItem(product: _productFromRow(m), quantity: ((m['qty'] ?? 1) as num).toInt()));
+    }
+    notifyListeners();
+  }
+
+  Future<void> _fetchFamily() async {
+    final id = _familyId;
+    if (id == null) return;
+    try {
+      final rows = await SupabaseService.client.from('family_cart_items').select().eq('cart_id', id);
+      if (_familyId != id) return;
+      _rebuildFromRows(List<Map<String, dynamic>>.from(rows));
+    } catch (_) {}
+  }
+
   Future<void> startFamily({required String id, required String code, required bool owner}) async {
     await leaveFamily(silent: true);
     _familyId = id;
@@ -64,19 +86,16 @@ class CartController extends ChangeNotifier {
         .stream(primaryKey: ['id'])
         .eq('cart_id', id)
         .listen((rows) {
-      _famByProduct.clear();
-      _items.clear();
-      for (final r in rows) {
-        final m = Map<String, dynamic>.from(r);
-        _famByProduct[(m['product_id'] ?? '') as String] = m;
-        _items.add(CartItem(product: _productFromRow(m), quantity: ((m['qty'] ?? 1) as num).toInt()));
-      }
-      notifyListeners();
+      if (_familyId != id) return;
+      _rebuildFromRows(List<Map<String, dynamic>>.from(rows));
     });
+    _famPoll = Timer.periodic(const Duration(seconds: 5), (_) => _fetchFamily());
+    await _fetchFamily();
     notifyListeners();
   }
 
   Future<void> restoreFamily() async {
+    if (_familyId != null) return;
     final prefs = await SharedPreferences.getInstance();
     final id = prefs.getString('family_id');
     final code = prefs.getString('family_code');
@@ -89,6 +108,8 @@ class CartController extends ChangeNotifier {
   Future<void> leaveFamily({bool silent = false}) async {
     _famSub?.cancel();
     _famSub = null;
+    _famPoll?.cancel();
+    _famPoll = null;
     _familyId = null;
     _familyCode = null;
     _familyOwner = false;
@@ -122,19 +143,44 @@ class CartController extends ChangeNotifier {
     final c = SupabaseService.client;
     final me = await PushService.deviceId();
     final existing = _famByProduct[product.id];
-    if (existing != null) {
-      final newQty = ((existing['qty'] ?? 0) as num).toInt() + quantity;
-      await c.from('family_cart_items').update({'qty': newQty}).eq('id', existing['id'] as String);
+    final newQty = ((existing?['qty'] ?? 0) as num).toInt() + quantity;
+
+    _famByProduct[product.id] = {
+      ...(existing ?? {}),
+      'product_id': product.id,
+      'name': product.name,
+      'price': product.price,
+      'unit': product.unit,
+      'qty': newQty,
+      'added_by': (existing?['added_by'] as String?) ?? me,
+    };
+    final idx = _items.indexWhere((i) => i.product.id == product.id);
+    if (idx == -1) {
+      _items.add(CartItem(product: product, quantity: newQty));
     } else {
-      await c.from('family_cart_items').insert({
-        'cart_id': _familyId,
-        'product_id': product.id,
-        'name': product.name,
-        'price': product.price,
-        'unit': product.unit,
-        'qty': quantity,
-        'added_by': me,
-      });
+      _items[idx].quantity = newQty;
+    }
+    notifyListeners();
+
+    try {
+      if (existing != null) {
+        await c.from('family_cart_items').update({'qty': newQty}).eq('id', existing['id'] as String);
+      } else {
+        await c.from('family_cart_items').upsert(
+          {
+            'cart_id': _familyId,
+            'product_id': product.id,
+            'name': product.name,
+            'price': product.price,
+            'unit': product.unit,
+            'qty': newQty,
+            'added_by': me,
+          },
+          onConflict: 'cart_id,product_id',
+        );
+      }
+    } catch (_) {
+      await _fetchFamily();
     }
   }
 
@@ -157,17 +203,36 @@ class CartController extends ChangeNotifier {
     final existing = _famByProduct[product.id];
     if (existing == null) return;
     final q = ((existing['qty'] ?? 0) as num).toInt();
+    final newQty = q - 1;
     final c = SupabaseService.client;
-    if (q <= 1) {
-      await c.from('family_cart_items').delete().eq('id', existing['id'] as String);
+
+    if (newQty <= 0) {
+      _famByProduct.remove(product.id);
+      _items.removeWhere((i) => i.product.id == product.id);
     } else {
-      await c.from('family_cart_items').update({'qty': q - 1}).eq('id', existing['id'] as String);
+      _famByProduct[product.id] = {...existing, 'qty': newQty};
+      final idx = _items.indexWhere((i) => i.product.id == product.id);
+      if (idx != -1) _items[idx].quantity = newQty;
+    }
+    notifyListeners();
+
+    try {
+      if (newQty <= 0) {
+        await c.from('family_cart_items').delete().eq('id', existing['id'] as String);
+      } else {
+        await c.from('family_cart_items').update({'qty': newQty}).eq('id', existing['id'] as String);
+      }
+    } catch (_) {
+      await _fetchFamily();
     }
   }
 
   void clear() {
     if (isFamily) {
       if (_familyOwner) {
+        _items.clear();
+        _famByProduct.clear();
+        notifyListeners();
         SupabaseService.client.from('family_cart_items').delete().eq('cart_id', _familyId!);
       }
       return;
@@ -180,6 +245,7 @@ class CartController extends ChangeNotifier {
   @override
   void dispose() {
     _famSub?.cancel();
+    _famPoll?.cancel();
     super.dispose();
   }
 }
