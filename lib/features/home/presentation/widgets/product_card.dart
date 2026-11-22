@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../favorites/favorite_controller.dart';
 import '../../data/models/category.dart';
@@ -22,9 +23,6 @@ class ProductCard extends StatelessWidget {
     required this.favorites,
     this.onAdded,
   });
-
-  bool get _hasImage =>
-      product.imageUrl != null && product.imageUrl!.startsWith('http');
 
   @override
   Widget build(BuildContext context) {
@@ -57,29 +55,11 @@ class ProductCard extends StatelessWidget {
             Expanded(
               child: Stack(
                 children: [
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: category.color,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: _hasImage
-                          ? Image.network(
-                              product.imageUrl!,
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.cover,
-                              loadingBuilder: (context, child, progress) =>
-                                  progress == null
-                                      ? child
-                                      : Center(child: Icon(category.icon, color: AppColors.primary, size: 34)),
-                              errorBuilder: (context, error, stack) =>
-                                  Center(child: Icon(category.icon, color: AppColors.primary, size: 34)),
-                            )
-                          : Center(child: Icon(category.icon, color: AppColors.primary, size: 34)),
-                    ),
+                  ProductImage(
+                    url: product.imageUrl,
+                    tint: category.color,
+                    fallbackIcon: category.icon,
+                    radius: 14,
                   ),
                   ListenableBuilder(
                     listenable: favorites,

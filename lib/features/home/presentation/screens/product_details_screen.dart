@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../favorites/favorite_controller.dart';
 import '../../data/models/category.dart';
@@ -32,10 +33,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   int _quantity = 1;
   bool _justAdded = false;
   Timer? _resetTimer;
-
-  bool get _hasImage =>
-      widget.product.imageUrl != null &&
-      widget.product.imageUrl!.startsWith('http');
 
   @override
   void initState() {
@@ -162,52 +159,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       opacity: animation,
       child: ScaleTransition(
         scale: Tween<double>(begin: 0.96, end: 1.0).animate(animation),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Container(
-            width: double.infinity,
-            constraints: BoxConstraints(minHeight: 220, maxHeight: 460),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  widget.category.color,
-                  widget.category.color.withValues(alpha: 0.45),
-                ],
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-              ),
-            ),
-            padding: EdgeInsets.all(14),
-            child: _hasImage
-                ? Image.network(
-                    widget.product.imageUrl!,
-                    width: double.infinity,
-                    fit: BoxFit.contain,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return SizedBox(
-                        height: 220,
-                        child: Center(
-                          child: Icon(widget.category.icon, size: 72, color: AppColors.primary),
-                        ),
-                      );
-                    },
-                    errorBuilder: (context, error, stack) {
-                      return SizedBox(
-                        height: 220,
-                        child: Center(
-                          child: Icon(widget.category.icon, size: 72, color: AppColors.primary),
-                        ),
-                      );
-                    },
-                  )
-                : SizedBox(
-                    height: 220,
-                    child: Center(
-                      child: Icon(widget.category.icon, size: 72, color: AppColors.primary),
-                    ),
-                  ),
-          ),
+        child: ProductImage(
+          url: widget.product.imageUrl,
+          tint: widget.category.color,
+          fallbackIcon: widget.category.icon,
+          aspect: 1.0,
+          radius: 24,
+          paddingFactor: 0.10,
         ),
       ),
     );
