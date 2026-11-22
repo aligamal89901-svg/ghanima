@@ -8,13 +8,6 @@ import '../../../cart/presentation/screens/cart_screen.dart';
 import '../../../favorites/favorite_controller.dart';
 import '../../../orders/orders_controller.dart';
 import '../../../drivers/drivers_controller.dart';
-import '../../../tools/lists_screen.dart';
-import '../../../tools/paste_list_screen.dart';
-import '../../../tools/family_cart_screen.dart';
-import '../../../tools/voice_order_screen.dart';
-import '../../../tools/ledger_screen.dart';
-import '../../../tools/invoices_screen.dart';
-import '../../../tools/fresh_photo_screen.dart';
 import '../../data/home_repository.dart';
 import '../../data/models/category.dart';
 import '../../data/models/offer.dart';
@@ -49,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen>
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _offersController = ScrollController();
 
-  late List<Category> _categories;
+  List<Category> _categories = [];
   List<Product> _products = [];
   List<Offer> _offers = [];
   Timer? _seasonalTimer;
@@ -62,12 +55,11 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-    _categories = _repository.getCategories();
     _products = _repository.getProducts();
     _offers = _repository.getOffers();
     _entranceController = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 700),
     );
     _entranceController.forward();
     widget.externalCategoryFilter?.addListener(_onExternalFilter);
@@ -94,10 +86,12 @@ class _HomeScreenState extends State<HomeScreen>
           color: orig?.color ?? AppColors.primary.withValues(alpha: 0.08),
         ));
       }
-      for (final c in base) {
-        if (!order.contains(c.id)) next.add(c);
-      }
-      setState(() => _categories = next);
+      setState(() {
+        _categories = next;
+        if (_selectedCategoryId != null && !next.any((c) => c.id == _selectedCategoryId)) {
+          _selectedCategoryId = null;
+        }
+      });
     } catch (_) {}
   }
 
@@ -161,13 +155,13 @@ class _HomeScreenState extends State<HomeScreen>
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: AppColors.primary,
-          margin: EdgeInsets.fromLTRB(20, 0, 20, 90),
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, 90),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          duration: Duration(milliseconds: 1500),
+          duration: const Duration(milliseconds: 1500),
           content: Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.white, size: 20),
-              SizedBox(width: 10),
+              const Icon(Icons.check_circle, color: Colors.white, size: 20),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'تم إضافة ${product.name} للسلة',
@@ -186,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen>
         .clamp(0.0, _offersController.position.maxScrollExtent);
     _offersController.animateTo(
       target,
-      duration: Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 350),
       curve: Curves.easeOutCubic,
     );
   }
@@ -202,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Category _categoryFor(Map<String, Category> byId, String id) {
-    return byId[id] ?? _categories.first;
+    return byId[id] ?? Category(id: id, name: id, icon: Icons.category_outlined, color: AppColors.primary.withValues(alpha: 0.08));
   }
 
   Animation<double> _section(double start, double end) {
@@ -216,61 +210,9 @@ class _HomeScreenState extends State<HomeScreen>
     return FadeTransition(
       opacity: animation,
       child: SlideTransition(
-        position: Tween<Offset>(begin: Offset(0, 0.08), end: Offset.zero)
+        position: Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero)
             .animate(animation),
         child: child,
-      ),
-    );
-  }
-
-  Widget _buildServicesStrip() {
-    final services = <(IconData, String, Widget)>[
-      (Icons.list_alt, 'قوائمي', const ListsScreen()),
-      (Icons.content_paste_go, 'لصق قائمة', const PasteListScreen()),
-      (Icons.family_restroom, 'سلة مشتركة', const FamilyCartScreen()),
-      (Icons.mic_none, 'طلب صوتي', const VoiceOrderScreen()),
-      (Icons.account_balance_wallet_outlined, 'دفتر الحساب', const LedgerScreen()),
-      (Icons.receipt_long_outlined, 'فواتيري', const InvoicesScreen()),
-      (Icons.photo_camera_outlined, 'صورة الطازج', const FreshPhotoScreen()),
-    ];
-    return SizedBox(
-      height: 96,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsetsDirectional.fromSTEB(16, 6, 16, 6),
-        itemCount: services.length,
-        separatorBuilder: (_, _) => SizedBox(width: 10),
-        itemBuilder: (c, i) {
-          final (icon, label, screen) = services[i];
-          return GestureDetector(
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)),
-            child: Container(
-              width: 92,
-              padding: EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.divider),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [AppColors.primary.withValues(alpha: 0.16), AppColors.primaryDark.withValues(alpha: 0.08)]),
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: Icon(icon, size: 17, color: AppColors.primary),
-                  ),
-                  SizedBox(height: 6),
-                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                ],
-              ),
-            ),
-          );
-        },
       ),
     );
   }
@@ -292,11 +234,11 @@ class _HomeScreenState extends State<HomeScreen>
             _fadeSlide(_section(0.0, 0.4), _buildHeader()),
             _fadeSlide(_section(0.1, 0.5), _buildSearch()),
             AnimatedSize(
-              duration: Duration(milliseconds: 320),
+              duration: const Duration(milliseconds: 320),
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child: _offers.isEmpty
-                  ? SizedBox(width: double.infinity)
+                  ? const SizedBox(width: double.infinity)
                   : _fadeSlide(
                       _section(0.2, 0.6),
                       Column(
@@ -307,7 +249,6 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ),
             ),
-            _fadeSlide(_section(0.25, 0.65), _buildServicesStrip()),
             _fadeSlide(_section(0.3, 0.7), _buildChips()),
             Expanded(
               child: _fadeSlide(
@@ -327,7 +268,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildHeader() {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
       child: Row(
         children: [
           Container(
@@ -341,9 +282,9 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20),
+            child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20),
           ),
-          SizedBox(width: 10),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -384,15 +325,15 @@ class _HomeScreenState extends State<HomeScreen>
                         top: -4,
                         end: -4,
                         child: AnimatedSwitcher(
-                          duration: Duration(milliseconds: 200),
+                          duration: const Duration(milliseconds: 200),
                           transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
                           child: Container(
                             key: ValueKey(count),
-                            padding: EdgeInsets.all(6),
+                            padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
                             child: Text(
                               '$count',
-                              style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white),
+                              style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white),
                             ),
                           ),
                         ),
@@ -409,7 +350,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildSearch() {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
       child: TextField(
         controller: _searchController,
         onChanged: (value) => setState(() => _searchQuery = value.trim()),
@@ -419,10 +360,10 @@ class _HomeScreenState extends State<HomeScreen>
           prefixIcon: Icon(Icons.search, color: AppColors.textSecondary, size: 22),
           filled: true,
           fillColor: AppColors.surface,
-          contentPadding: EdgeInsets.symmetric(vertical: 14),
-          border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppColors.divider)),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppColors.primary)),
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(borderRadius: const BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppColors.divider)),
+          focusedBorder: OutlineInputBorder(borderRadius: const BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppColors.primary)),
         ),
       ),
     );
@@ -430,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildOffersHeader() {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
       child: Row(
         children: [
           Expanded(
@@ -438,7 +379,7 @@ class _HomeScreenState extends State<HomeScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('العروض', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
                   '${toArabicDigits('${_offers.length}')} عروض سارية',
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary),
@@ -470,11 +411,11 @@ class _HomeScreenState extends State<HomeScreen>
       child: ListView(
         controller: _offersController,
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
         children: _offers
             .map(
               (offer) => Padding(
-                padding: EdgeInsetsDirectional.only(end: 12),
+                padding: const EdgeInsetsDirectional.only(end: 12),
                 child: SizedBox(
                   width: offerWidth,
                   child: OfferCard(
@@ -492,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildChips() {
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
       child: CategoryChips(
         categories: _categories,
         selectedCategoryId: _selectedCategoryId,
@@ -505,7 +446,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (filtered.isEmpty) {
       final isCloudEmpty = _products.isEmpty;
       return ListView(
-        physics: AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         children: [
           SizedBox(height: MediaQuery.of(context).size.height * 0.18),
           Center(
@@ -525,12 +466,12 @@ class _HomeScreenState extends State<HomeScreen>
                     color: AppColors.primary,
                   ),
                 ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Text(
                   isCloudEmpty ? 'لا توجد منتجات حاليًا' : 'ما لقينا نتائج مطابقة',
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   isCloudEmpty
                       ? 'نضيف منتجات جديدة باستمرار، تابعنا قريبًا.'
@@ -545,9 +486,9 @@ class _HomeScreenState extends State<HomeScreen>
     }
 
     return GridView.builder(
-      physics: AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 120),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 120),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,

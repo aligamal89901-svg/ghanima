@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme/app_theme.dart';
 import 'ai_bridge.dart';
 
 class ChildLock {
@@ -8,6 +9,11 @@ class ChildLock {
   static Future<void> setPin(String p) async => (await SharedPreferences.getInstance()).setString('child_pin', p);
 
   static Future<void> clear() async => (await SharedPreferences.getInstance()).remove('child_pin');
+
+  static Future<bool> verify(String candidate) async {
+    final p = await pin();
+    return p != null && p.isNotEmpty && p == candidate;
+  }
 
   static Future<bool> guard() async {
     final ctx = AiBridge.navKey.currentContext;
@@ -19,11 +25,28 @@ class ChildLock {
       context: ctx,
       barrierDismissible: false,
       builder: (c) => AlertDialog(
-        title: const Text('🔒 قفل الحماية'),
-        content: TextField(controller: ctrl, obscureText: true, keyboardType: TextInputType.number, maxLength: 6, decoration: const InputDecoration(hintText: 'الرمز السري')),
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(children: [
+          Icon(Icons.lock_outline, color: AppColors.primary, size: 20),
+          const SizedBox(width: 8),
+          Text('قفل الحماية', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+        ]),
+        content: TextField(
+          controller: ctrl,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textPrimary),
+          decoration: InputDecoration(hintText: 'الرمز السري', hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary)),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(c, ctrl.text == p), child: const Text('تأكيد')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('إلغاء', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            onPressed: () => Navigator.pop(c, ctrl.text == p),
+            child: Text('تأكيد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white)),
+          ),
         ],
       ),
     );

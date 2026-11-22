@@ -15,6 +15,7 @@ import '../../features/orders/presentation/screens/orders_screen.dart';
 import '../../features/quotes/presentation/screens/quotes_screen.dart';
 import '../../features/quotes/quotes_controller.dart';
 import '../../features/drivers/drivers_controller.dart';
+import '../../features/tools/features_hub_screen.dart';
 import '../theme/app_theme.dart';
 import 'draggable_ai_fab.dart';
 import 'floating_bottom_nav.dart';
@@ -205,6 +206,7 @@ class _ShellScreenState extends State<ShellScreen>
                     cart: widget.cart,
                     orders: _orders,
                   ),
+                  const FeaturesHubScreen(),
                 ],
               ),
             ),

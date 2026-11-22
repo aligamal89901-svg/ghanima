@@ -19,13 +19,6 @@ import '../../../orders/presentation/screens/orders_screen.dart';
 import '../../../quotes/quotes_controller.dart';
 import '../../../quotes/presentation/screens/quotes_screen.dart';
 import '../../../store_info/presentation/screens/store_info_screen.dart';
-import '../../../tools/lists_screen.dart';
-import '../../../tools/paste_list_screen.dart';
-import '../../../tools/family_cart_screen.dart';
-import '../../../tools/voice_order_screen.dart';
-import '../../../tools/ledger_screen.dart';
-import '../../../tools/invoices_screen.dart';
-import '../../../tools/fresh_photo_screen.dart';
 import 'about_app_screen.dart';
 import 'help_support_screen.dart';
 import 'preferences_screen.dart';
@@ -139,14 +132,22 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Future<void> _childLock() async {
-    final ctrl = TextEditingController();
+    final existing = await ChildLock.pin();
+    if (!mounted) return;
+    final hasPin = existing != null && existing.isNotEmpty;
+    final oldCtrl = TextEditingController();
+    final newCtrl = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('قفل حماية الأطفال', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-        content: TextField(controller: ctrl, keyboardType: TextInputType.number, maxLength: 6, obscureText: true, style: TextStyle(fontFamily: AppTextStyles.fontFamily), decoration: InputDecoration(hintText: 'رمز جديد — اتركه فارغاً للتعطيل', hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary))),
+        title: Text(hasPin ? 'تغيير رمز الحماية' : 'تفعيل قفل الحماية', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (hasPin)
+            TextField(controller: oldCtrl, keyboardType: TextInputType.number, maxLength: 6, obscureText: true, style: TextStyle(fontFamily: AppTextStyles.fontFamily), decoration: InputDecoration(hintText: 'الرمز الحالي (إلزامي)', hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary))),
+          TextField(controller: newCtrl, keyboardType: TextInputType.number, maxLength: 6, obscureText: true, style: TextStyle(fontFamily: AppTextStyles.fontFamily), decoration: InputDecoration(hintText: hasPin ? 'الرمز الجديد — فارغ للتعطيل' : 'رمز جديد (4-6 أرقام)', hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary))),
+        ]),
         actions: [
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text('إلغاء', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
           TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text('حفظ', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w700, color: AppColors.primary))),
@@ -154,10 +155,21 @@ class _AccountScreenState extends State<AccountScreen> {
       ),
     );
     if (ok != true) return;
-    if (ctrl.text.isEmpty) {
+    if (hasPin) {
+      final verified = await ChildLock.verify(oldCtrl.text);
+      if (!verified) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('الرمز الحالي غير صحيح — لم يتم التغيير.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+        return;
+      }
+    }
+    if (newCtrl.text.isEmpty) {
       await ChildLock.clear();
     } else {
-      await ChildLock.setPin(ctrl.text);
+      if (newCtrl.text.length < 4) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('الرمز 4 أرقام على الأقل.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+        return;
+      }
+      await ChildLock.setPin(newCtrl.text);
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم حفظ إعداد القفل.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
@@ -308,14 +320,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-              _SectionTitle('ميزات غنيمة'),
-              _MenuTile(icon: Icons.list_alt, label: 'قوائمي الجاهزة', note: 'مقاضي الأسبوع بضغطة', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const ListsScreen()))),
-              _MenuTile(icon: Icons.content_paste_go, label: 'لصق قائمة ذكي', note: 'من الواتساب للسلة', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const PasteListScreen()))),
-              _MenuTile(icon: Icons.family_restroom, label: 'سلة البيت المشتركة', note: 'العائلة تضيف وأنت تعتمد', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const FamilyCartScreen()))),
-              _MenuTile(icon: Icons.mic_none, label: 'الطلب الصوتي', note: 'تكلم ونحن نجهز', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const VoiceOrderScreen()))),
-              _MenuTile(icon: Icons.account_balance_wallet_outlined, label: 'دفتر الحساب', note: 'الآجل الموثق', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const LedgerScreen()))),
-              _MenuTile(icon: Icons.receipt_long_outlined, label: 'فواتيري', note: 'احفظ وشارك', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const InvoicesScreen()))),
-              _MenuTile(icon: Icons.photo_camera_outlined, label: 'صورة الطازج', note: 'جودة اليوم قبل الاعتماد', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => const FreshPhotoScreen()))),
+              _SectionTitle('الأمان'),
               _MenuTile(icon: Icons.lock_outline, label: 'قفل حماية الأطفال', note: 'رمز عند تأكيد الطلب', onTap: _childLock),
               const SizedBox(height: 12),
               _SectionTitle('تخصيص التسوق'),

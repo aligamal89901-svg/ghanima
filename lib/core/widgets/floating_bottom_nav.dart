@@ -29,6 +29,7 @@ class FloatingBottomNav extends StatelessWidget {
     FloatingTab(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long, label: 'طلباتي'),
     FloatingTab(icon: Icons.request_quote_outlined, activeIcon: Icons.request_quote, label: 'عرض سعر'),
     FloatingTab(icon: Icons.person_outline, activeIcon: Icons.person, label: 'الحساب'),
+    FloatingTab(icon: Icons.auto_awesome_mosaic_outlined, activeIcon: Icons.auto_awesome_mosaic, label: 'غنيمة'),
   ];
 
   FloatingBottomNav({
@@ -47,33 +48,33 @@ class FloatingBottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(14, 8, 14, 12),
+        padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
         child: Container(
           height: 68,
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: Offset(0, 8)),
+              BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8)),
             ],
             border: Border.all(color: AppColors.divider),
           ),
-          padding: EdgeInsets.all(6),
+          padding: const EdgeInsets.all(6),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final slotWidth = constraints.maxWidth / 7;
+              final slotWidth = constraints.maxWidth / 8;
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
                   AnimatedPositioned(
-                    duration: Duration(milliseconds: 320),
+                    duration: const Duration(milliseconds: 320),
                     curve: Curves.easeOutCubic,
                     top: 0,
                     bottom: 0,
                     left: slotWidth * _slotOf(selectedIndex),
                     width: slotWidth,
                     child: Container(
-                      margin: EdgeInsets.symmetric(horizontal: 2),
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
                       decoration: BoxDecoration(
                         color: AppColors.primary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(18),
@@ -98,7 +99,7 @@ class FloatingBottomNav extends StatelessWidget {
                         width: slotWidth,
                         child: Center(
                           child: Transform.translate(
-                            offset: Offset(0, -10),
+                            offset: const Offset(0, -10),
                             child: GestureDetector(
                               onTap: () {
                                 HapticFeedback.mediumImpact();
@@ -112,16 +113,16 @@ class FloatingBottomNav extends StatelessWidget {
                                   shape: BoxShape.circle,
                                   border: Border.all(color: AppColors.surface, width: 3),
                                   boxShadow: [
-                                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 12, offset: Offset(0, 4)),
+                                    BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 4)),
                                   ],
                                 ),
-                                child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 21),
+                                child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 21),
                               ),
                             ),
                           ),
                         ),
                       ),
-                      for (int i = 3; i < 6; i++)
+                      for (int i = 3; i < 7; i++)
                         _NavItem(
                           tab: tabs[i],
                           isSelected: selectedIndex == i,
@@ -175,12 +176,12 @@ class _NavItem extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 AnimatedSwitcher(
-                  duration: Duration(milliseconds: 220),
+                  duration: const Duration(milliseconds: 220),
                   transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
                   child: Icon(
                     isSelected ? tab.activeIcon : tab.icon,
                     key: ValueKey(isSelected),
-                    size: 21,
+                    size: 20,
                     color: isSelected ? AppColors.primary : AppColors.textSecondary,
                   ),
                 ),
@@ -190,28 +191,28 @@ class _NavItem extends StatelessWidget {
                     top: -6,
                     end: -10,
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                       decoration: BoxDecoration(
                         color: AppColors.secondary,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.surface, width: 2),
                       ),
-                      constraints: BoxConstraints(minWidth: 16, minHeight: 16),
+                      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                       child: Text(
                         '$badgeCount',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontFamily: 'IBM Plex Sans Arabic', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white),
+                        style: const TextStyle(fontFamily: 'IBM Plex Sans Arabic', fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
                     ),
                   ),
               ],
             ),
-            SizedBox(height: 3),
+            const SizedBox(height: 3),
             AnimatedDefaultTextStyle(
-              duration: Duration(milliseconds: 220),
+              duration: const Duration(milliseconds: 220),
               style: TextStyle(
                 fontFamily: 'IBM Plex Sans Arabic',
-                fontSize: 9.5,
+                fontSize: 8.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected ? AppColors.primary : AppColors.textSecondary,
               ),
