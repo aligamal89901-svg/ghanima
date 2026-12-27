@@ -11,10 +11,14 @@ import 'features/splash/presentation/screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  await NotificationService.instance.init();
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {}
+  try {
+    await NotificationService.instance.init();
   await NotificationService.instance.requestPermission();
   await PushService.register(app: 'client', role: 'customer');
+  } catch (_) {}
   await SupabaseService.initialize();
   await SupabaseService.prefetchHomeData();
   await ThemeController.instance.load();
