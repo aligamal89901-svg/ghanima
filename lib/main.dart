@@ -19,7 +19,8 @@ void main() async {
   await NotificationService.instance.requestPermission();
   await PushService.register(app: 'client', role: 'customer');
   } catch (_) {}
-  await SupabaseService.initialize();
+  try {
+    await SupabaseService.initialize();
   await SupabaseService.prefetchHomeData();
   await ThemeController.instance.load();
   await AiBridge.loadFab();
@@ -58,6 +59,9 @@ void main() async {
         },
       )
       .subscribe();
+  } catch (e) {
+    debugPrint(e.toString());
+  }
 
   runApp(
     Directionality(
