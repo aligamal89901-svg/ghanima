@@ -95,10 +95,16 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeController.instance.isDark ? ThemeMode.dark : ThemeMode.light,
-        home: SplashScreen(
-          cart: AiBridge.cart,
-          favorites: AiBridge.favorites,
-          drivers: AiBridge.drivers,
+        home: BranchPickerScreen(
+          onSelected: (id) async {
+            AiBridge.cart.switchBranch(id);
+            SupabaseService.prefetchHomeData();
+          },
+          next: SplashScreen(
+            cart: AiBridge.cart,
+            favorites: AiBridge.favorites,
+            drivers: AiBridge.drivers,
+          ),
         ),
       ),
     );

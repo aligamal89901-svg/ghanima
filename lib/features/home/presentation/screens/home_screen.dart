@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../../core/branch_service.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -221,6 +222,17 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  Future<void> _switchBranch() async {
+    await BranchService.load();
+    if (!mounted) return;
+    final chosen = await showDialog<int>(context: context, builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: SimpleDialog(title: const Text('تبديل الفرع'), children: BranchService.branches.map((b) => SimpleDialogOption(onPressed: () => Navigator.pop(ctx, b.id), child: Text(b.name))).toList())));
+    if (chosen == null || chosen == BranchService.selectedId) return;
+    await BranchService.select(chosen);
+    widget.cart.switchBranch(chosen);
+    SupabaseService.prefetchHomeData();
+    if (mounted) setState(() {});
+    await _refreshData(silent: true);
+  }
   @override
   Widget build(BuildContext context) {
     final filtered = _filteredProducts;
@@ -294,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppConstants.storeName,
+                  BranchService.selected.name,
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                 ),
                 Text(
@@ -304,6 +316,7 @@ class _HomeScreenState extends State<HomeScreen>
               ],
             ),
           ),
+            IconButton(tooltip: 'تبديل الفرع', icon: const Icon(Icons.storefront), onPressed: _switchBranch),
           ListenableBuilder(
             listenable: widget.cart,
             builder: (context, child) {

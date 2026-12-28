@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../branch_service.dart';
 import '../../features/home/data/models/offer.dart';
 import '../../features/home/data/models/product.dart';
 import '../../features/orders/data/models/order_model.dart';
@@ -32,7 +33,7 @@ class SupabaseService {
   }
 
   static Future<List<Product>> fetchProducts() async {
-    final response = await client.from('products').select().order('created_at', ascending: false);
+    final response = await client.from('products').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
     return [
       for (final r in rows)
@@ -49,7 +50,7 @@ class SupabaseService {
   }
 
   static Future<List<Offer>> fetchOffers() async {
-    final response = await client.from('offers').select().order('created_at', ascending: false);
+    final response = await client.from('offers').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
     final now = DateTime.now();
     return [
@@ -71,7 +72,7 @@ class SupabaseService {
   }
 
   static Future<List<Map<String, dynamic>>> fetchDrivers() async {
-    final response = await client.from('drivers').select().order('created_at', ascending: false);
+    final response = await client.from('drivers').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').order('created_at', ascending: false);
     return List<Map<String, dynamic>>.from(response);
   }
 
@@ -139,7 +140,8 @@ class SupabaseService {
     final deviceId = await PushService.deviceId();
     final orderRow = <String, dynamic>{
       'id': orderId,
-      'customer_name': customerName,
+      'branch_id': BranchService.selectedId,
+        'customer_name': customerName,
       'customer_phone': customerPhone,
       'pickup_label': pickupLabel,
       'note': note,
@@ -224,7 +226,7 @@ class SupabaseService {
 
   static Future<StoreInfo?> fetchStoreInfo() async {
     try {
-      final response = await client.from('store_settings').select().maybeSingle();
+      final response = await client.from('store_settings').select().eq('branch_id', BranchService.selectedId).maybeSingle();
       if (response != null) return StoreInfo.fromRow(response);
     } catch (e) {
       debugPrint('Fetch store info error: $e');

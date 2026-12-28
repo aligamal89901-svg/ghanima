@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+class BranchInfo {
+  final int id;
+  final String name;
+  final String logoUrl;
+  final String address;
+  final String phone;
+  const BranchInfo(this.id, this.name, {this.logoUrl = '', this.address = '', this.phone = ''});
+  factory BranchInfo.fromMap(Map<String, dynamic> m) => BranchInfo(
+    (m['id'] as num?)?.toInt() ?? 1,
+    (m['name'] ?? '').toString(),
+    logoUrl: (m['logo_url'] ?? '').toString(),
+    address: (m['address'] ?? '').toString(),
+    phone: (m['phone'] ?? '').toString(),
+  );
+}
+class BranchService {
+  static int selectedId = 1;
+  static List<BranchInfo> branches = const [
+    BranchInfo(1, 'غنيمة'),
+    BranchInfo(2, 'الفرع الثاني (اسم مؤقت)'),
+  ];
+  static BranchInfo get selected => branches.firstWhere((b) => b.id == selectedId, orElse: () => branches.first);
+  static String nameFor(int id) {
+    if (id == 0) return 'الفرعان معاً';
+    return branches.firstWhere((b) => b.id == id, orElse: () => BranchInfo(id, 'فرع $id')).name;
+  }
+  static Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      selectedId = prefs.getInt('selected_branch_id') ?? 1;
+    } catch (_) {}
+    try {
+      final rows = await Supabase.instance.client.from('branches').select().eq('is_active', true).order('id');
+      final list = (rows as List).map((e) => BranchInfo.fromMap(Map<String, dynamic>.from(e as Map))).where((b) => b.name.isNotEmpty).toList();
+      if (list.isNotEmpty) branches = list;
+      if (!branches.any((b) => b.id == selectedId)) selectedId = branches.first.id;
+    } catch (_) {}
+  }
+  static Future<void> select(int id) async {
+    selectedId = id;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('selected_branch_id', id);
+    } catch (_) {}
+  }
+}
+class BranchPickerScreen extends StatefulWidget {
+  final Widget next;
+  final Future<void> Function(int branchId) onSelected;
+  const BranchPickerScreen({super.key, required this.next, required this.onSelected});
+  @override
+  State<BranchPickerScreen> createState() => _BranchPickerScreenState();
+}
+class _BranchPickerScreenState extends State<BranchPickerScreen> {
+  bool _loading = true;
+  @override
+  void initState() {
+    super.initState();
+    BranchService.load().then((_) { if (mounted) setState(() => _loading = false); });
+  }
+  Future<void> _choose(BranchInfo b) async {
+    await BranchService.select(b.id);
+    await widget.onSelected(b.id);
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => widget.next));
+  }
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.storefront, size: 64),
+                const SizedBox(height: 16),
+                const Text('اختر الفرع', textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                const Text('لكل فرع منتجاته وعروضه وسلته الخاصة', textAlign: TextAlign.center),
+                const SizedBox(height: 24),
+                if (_loading) const Center(child: CircularProgressIndicator())
+                else ...BranchService.branches.map((b) => Card(
+                  child: ListTile(
+                    leading: b.logoUrl.isEmpty ? const Icon(Icons.store, size: 36) : Image.network(b.logoUrl, width: 44, height: 44, errorBuilder: (_, __, ___) => const Icon(Icons.store, size: 36)),
+                    title: Text(b.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    subtitle: Text([if (b.address.isNotEmpty) b.address, if (b.phone.isNotEmpty) b.phone].join(' • ')),
+                    trailing: b.id == BranchService.selectedId ? const Icon(Icons.check_circle) : const Icon(Icons.arrow_forward_ios),
+                    onTap: () => _choose(b),
+                  ),
+                )),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -51,6 +51,15 @@ class CartController extends ChangeNotifier {
     );
   }
 
+  int _cartBranchId = 1;
+  final Map<int, List<CartItem>> _savedCarts = {};
+  void switchBranch(int branchId) {
+    if (branchId == _cartBranchId) return;
+    _savedCarts[_cartBranchId] = _items.map((e) => CartItem(e.product, e.quantity)).toList();
+    _cartBranchId = branchId;
+    _items..clear()..addAll((_savedCarts[branchId] ?? []).map((e) => CartItem(e.product, e.quantity)));
+    notifyListeners();
+  }
   void _rebuildFromRows(List<Map<String, dynamic>> rows) {
     _famByProduct.clear();
     _items.clear();
