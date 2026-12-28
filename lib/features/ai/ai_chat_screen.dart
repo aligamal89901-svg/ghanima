@@ -121,7 +121,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
     return s;
   }
 
-  Widget _avatar(double size, {double icon = 18}) {
+  Widget _avatar(double size, {double icon = 18}) { return AnimatedBuilder(animation: _pulse, builder: (context, child) { final t = _pulse.value; return Transform.translate(offset: Offset(0, -1.6 * t), child: Transform.rotate(angle: -0.035 + 0.07 * t, child: Transform.scale(scale: 1 + 0.045 * t, child: _avatarLogo(size)))); }); } Widget _avatarLogo(double size) {
     return Container(
       width: size,
       height: size,
@@ -130,7 +130,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
         borderRadius: BorderRadius.circular(size * 0.36),
         boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
       ),
-      child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: icon),
+      child: Padding(padding: EdgeInsets.all(size * 0.045), child: ClipRRect(borderRadius: BorderRadius.circular(size * 0.32), child: Image.asset('assets/images/store_logo.png', width: size, height: size, fit: BoxFit.cover, semanticLabel: 'شعار غنيمة'))),
     );
   }
 
@@ -165,13 +165,13 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('مساعد غنيمة', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, height: 1.1)),
+                      Text('غنّوم • رفيق غنيمة', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, height: 1.1)),
                       const SizedBox(height: 4),
                       Row(
                         children: [
                           Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF69F0AE), shape: BoxShape.circle)),
                           const SizedBox(width: 6),
-                          Expanded(child: Text('متصل الآن • يبحث • يضيف للسلة حقيقةً • يتابع طلباتك', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, color: Colors.white.withValues(alpha: 0.9), fontSize: 12, fontWeight: FontWeight.w600))),
+                          Expanded(child: Text('يتمايل مرحّباً بك • متصل الآن • يبحث ويتابع طلباتك', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, color: Colors.white.withValues(alpha: 0.9), fontSize: 12, fontWeight: FontWeight.w600))),
                         ],
                       ),
                     ],
@@ -185,7 +185,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                       setState(() {
                         _msgs.clear();
                         _history.clear();
-                        _msgs.add(_Msg('ai', 'بدأنا من جديد! وش تبغى اليوم؟', DateTime.now()));
+                        _msgs.add(_Msg('ai', 'غنّوم رجع لك! بدأنا من جديد، وش تبغى اليوم؟', DateTime.now()));
                       });
                     },
                     borderRadius: BorderRadius.circular(14),
@@ -218,7 +218,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
             children: [
               const Icon(Icons.waving_hand_rounded, color: _pink, size: 20),
               const SizedBox(width: 8),
-              Text('كيف أقدر أخدمك؟', style: TextStyle(fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+              Text('أنا غنّوم، كيف أخدمك؟', style: TextStyle(fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
             ],
           ),
           const SizedBox(height: 6),
