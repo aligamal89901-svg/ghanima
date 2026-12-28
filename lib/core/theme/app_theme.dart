@@ -48,7 +48,7 @@ class AppPalette {
     divider: Color(0xFF332D38),
   );
 
-  static const bahrainLight = AppPalette(
+  static final bahrainLight = AppPalette(
     primary: Color(0xFF0B6B3A),
     primaryDark: Color(0xFF064A28),
     secondary: Color(0xFFC9A227),
@@ -58,7 +58,7 @@ class AppPalette {
     textSecondary: Color(0xFF5F6F5A),
     divider: Color(0xFFE2D3A8),
   );
-  static const bahrainDark = AppPalette(
+  static final bahrainDark = AppPalette(
     primary: Color(0xFF35A866),
     primaryDark: Color(0xFF0B3D27),
     secondary: Color(0xFFD4AF37),
