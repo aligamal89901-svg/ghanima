@@ -88,7 +88,7 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
                 if (_loading) const Center(child: CircularProgressIndicator())
                 else ...BranchService.branches.map((b) => Card(
                   child: ListTile(
-                    leading: b.logoUrl.isEmpty ? const Icon(Icons.store, size: 36) : Image.network(b.logoUrl, width: 44, height: 44, errorBuilder: (_, __, ___) => const Icon(Icons.store, size: 36)),
+                    leading: b.logoUrl.isEmpty ? const Icon(Icons.store, size: 36) : Image.network(b.logoUrl, width: 44, height: 44, errorBuilder: (_, _, _) => const Icon(Icons.store, size: 36)),
                     title: Text(b.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                     subtitle: Text([if (b.address.isNotEmpty) b.address, if (b.phone.isNotEmpty) b.phone].join(' • ')),
                     trailing: b.id == BranchService.selectedId ? const Icon(Icons.check_circle) : const Icon(Icons.arrow_forward_ios),
