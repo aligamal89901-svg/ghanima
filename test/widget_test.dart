@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ghanima/features/auth/presentation/screens/auth_screen.dart';
 import 'package:ghanima/features/orders/data/models/order_model.dart';
 import 'package:ghanima/features/splash/presentation/screens/placeholder_screen.dart';
-import 'package:ghanima/main.dart';
+import 'package:ghanima/main.dart'; import 'package:shared_preferences/shared_preferences.dart'; import 'package:supabase_flutter/supabase_flutter.dart';
 
 void _usePhoneScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(1080, 2340);
@@ -12,6 +12,11 @@ void _usePhoneScreen(WidgetTester tester) {
 }
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    await Supabase.initialize(url: 'https://example.supabase.co', anonKey: 'test-anon-key');
+  });
   testWidgets('Splash navigates to Auth and Google shows unavailable message',
       (tester) async {
     _usePhoneScreen(tester);
