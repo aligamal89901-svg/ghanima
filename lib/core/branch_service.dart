@@ -20,7 +20,7 @@ class BranchService {
   static int selectedId = 1;
   static List<BranchInfo> branches = const [
     BranchInfo(1, 'غنيمة'),
-    BranchInfo(2, 'الفرع الثاني (اسم مؤقت)'),
+    BranchInfo(2, 'تموينات بحران', address: 'العقاد بجانب مسجد البر بالعقاد', logoUrl: 'https://vulfjjlptgzbqiuxwpij.supabase.co/storage/v1/object/public/store-images/50e69afccd86c16658007462ea790b185e045e5c8030e54bc537ed94368ccbde.jpg'),
   ];
   static BranchInfo get selected => branches.firstWhere((b) => b.id == selectedId, orElse: () => branches.first);
   static String nameFor(int id) {
