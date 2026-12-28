@@ -1,0 +1,450 @@
+From 0778f184661c32899037dbe835dfde401906f0e3 Mon Sep 17 00:00:00 2001
+From: aligamal89901-svg <aligamal89901@gmail.com>
+Date: Mon, 28 Dec 2026 15:00:08 +0000
+Subject: [PATCH] Add branch filter and branch choice to admin
+
+---
+ lib/core/branch_filter.dart                   | 87 +++++++++++++++++++
+ lib/core/controllers/settings_controller.dart |  7 +-
+ lib/core/services/supabase_service.dart       | 29 ++++---
+ .../admin_tools/admin_seasonal_screen.dart    |  7 +-
+ .../admin_voice_settings_screen.dart          |  3 +-
+ .../screens/admin_drivers_screen.dart         |  4 +
+ .../screens/admin_offers_screen.dart          |  8 +-
+ .../screens/admin_orders_screen.dart          |  9 ++
+ .../screens/admin_products_screen.dart        |  8 +-
+ .../screens/admin_settings_screen.dart        |  2 +
+ 10 files changed, 142 insertions(+), 22 deletions(-)
+ create mode 100644 lib/core/branch_filter.dart
+
+diff --git a/lib/core/branch_filter.dart b/lib/core/branch_filter.dart
+new file mode 100644
+index 0000000..36adef8
+--- /dev/null
++++ b/lib/core/branch_filter.dart
+@@ -0,0 +1,87 @@
++import 'package:flutter/material.dart';
++import 'package:shared_preferences/shared_preferences.dart';
++import 'package:supabase_flutter/supabase_flutter.dart';
++class BranchInfo {
++  final int id;
++  final String name;
++  final String logoUrl;
++  final String address;
++  final String phone;
++  const BranchInfo(this.id, this.name, {this.logoUrl = '', this.address = '', this.phone = ''});
++  factory BranchInfo.fromMap(Map<String, dynamic> m) => BranchInfo(
++    (m['id'] as num?)?.toInt() ?? 1,
++    (m['name'] ?? '').toString(),
++    logoUrl: (m['logo_url'] ?? '').toString(),
++    address: (m['address'] ?? '').toString(),
++    phone: (m['phone'] ?? '').toString(),
++  );
++}
++class BranchFilter {
++  static int? filterId;
++  static int formBranchId = 1;
++  static bool formTouched = false;
++  static int settingsId = 1;
++  static int get selectedId => settingsId;
++  static List<BranchInfo> branches = const [
++    BranchInfo(1, 'غنيمة'),
++    BranchInfo(2, 'الفرع الثاني (اسم مؤقت)'),
++  ];
++  static BranchInfo get selected => branches.firstWhere((b) => b.id == selectedId, orElse: () => branches.first);
++  static String nameFor(int id) {
++    if (id == 0) return 'الفرعان معاً';
++    return branches.firstWhere((b) => b.id == id, orElse: () => BranchInfo(id, 'فرع $id')).name;
++  }
++  static Future<void> load() async {
++    try {
++      final prefs = await SharedPreferences.getInstance();
++      settingsId = prefs.getInt('admin_branch_id') ?? 1;
++    } catch (_) {}
++    try {
++      final rows = await Supabase.instance.client.from('branches').select().eq('is_active', true).order('id');
++      final list = (rows as List).map((e) => BranchInfo.fromMap(Map<String, dynamic>.from(e as Map))).where((b) => b.name.isNotEmpty).toList();
++      if (list.isNotEmpty) branches = list;
++      if (!branches.any((b) => b.id == settingsId)) settingsId = branches.first.id;
++    } catch (_) {}
++  }
++  static Future<void> select(int id) async {
++    settingsId = id;
++    try {
++      final prefs = await SharedPreferences.getInstance();
++      await prefs.setInt('admin_branch_id', id);
++    } catch (_) {}
++  }
++  static void resetForm() { formBranchId = filterId ?? settingsId; formTouched = false; }
++  static bool matches(dynamic branchId) => filterId == null || branchId == filterId || branchId == 0;
++}
++class BranchFilterBar extends StatefulWidget {
++  final VoidCallback onChanged;
++  const BranchFilterBar({super.key, required this.onChanged});
++  @override
++  State<BranchFilterBar> createState() => _BranchFilterBarState();
++}
++class _BranchFilterBarState extends State<BranchFilterBar> {
++  @override
++  void initState() { super.initState(); BranchFilter.load().then((_) { if (mounted) setState(() {}); }); }
++  @override
++  Widget build(BuildContext context) {
++    return Directionality(textDirection: TextDirection.rtl, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), child: Row(children: [
++      const Icon(Icons.storefront), const SizedBox(width: 8), const Text('الفرع: '),
++      DropdownButton<int?>(value: BranchFilter.filterId, items: [
++        const DropdownMenuItem<int?>(value: null, child: Text('الكل (مجمعة)')),
++        ...BranchFilter.branches.map((b) => DropdownMenuItem<int?>(value: b.id, child: Text(b.name))),
++      ], onChanged: (v) { setState(() => BranchFilter.filterId = v); if (v != null) BranchFilter.select(v); widget.onChanged(); }),
++    ])));
++  }
++}
++class BranchChoiceField extends StatelessWidget {
++  final int value;
++  final ValueChanged<int> onChanged;
++  const BranchChoiceField({super.key, required this.value, required this.onChanged});
++  @override
++  Widget build(BuildContext context) {
++    return Directionality(textDirection: TextDirection.rtl, child: DropdownButtonFormField<int>(value: value, decoration: const InputDecoration(labelText: 'الفرع'), items: [
++      ...BranchFilter.branches.map((b) => DropdownMenuItem<int>(value: b.id, child: Text(b.name))),
++      const DropdownMenuItem<int>(value: 0, child: Text('الفرعان معاً')),
++    ], onChanged: (v) { if (v != null) onChanged(v); }));
++  }
++}
+diff --git a/lib/core/controllers/settings_controller.dart b/lib/core/controllers/settings_controller.dart
+index 2c8de43..fa887b7 100644
+--- a/lib/core/controllers/settings_controller.dart
++++ b/lib/core/controllers/settings_controller.dart
+@@ -1,4 +1,5 @@
+ import 'dart:convert';
++import '../branch_filter.dart';
+ 
+ import 'package:flutter/foundation.dart';
+ import '../models/store_settings_model.dart';
+@@ -8,7 +9,7 @@ import '../services/supabase_service.dart';
+ class SettingsController extends ChangeNotifier {
+   StoreSettings? _settings;
+   bool _loaded = false;
+-  String _rowId = 'store';
++  String get _rowId => BranchFilter.settingsId == 1 ? 'store' : 'store_branch_${BranchFilter.settingsId}';
+ 
+   StoreSettings? get settings => _settings;
+   bool get isLoaded => _loaded;
+@@ -41,7 +42,7 @@ class SettingsController extends ChangeNotifier {
+   Future<void> load() async {
+     if (_loaded) return;
+     try {
+-      final row = await SupabaseService.client.from('store_settings').select().maybeSingle();
++      final row = await SupabaseService.client.from('store_settings').select().eq('branch_id', BranchFilter.settingsId).maybeSingle();
+       if (row != null) {
+         _rowId = (row['id'] as String?) ?? 'store';
+         _settings = StoreSettings(
+@@ -71,7 +72,7 @@ class SettingsController extends ChangeNotifier {
+     await StorageService.saveSettings(newSettings);
+     try {
+       await SupabaseService.client.from('store_settings').upsert({
+-        'id': _rowId,
++        'id': _rowId, 'branch_id': BranchFilter.settingsId,
+         'address': newSettings.address,
+         'map_url': newSettings.mapUrl,
+         'shop_phone': newSettings.shopPhone,
+diff --git a/lib/core/services/supabase_service.dart b/lib/core/services/supabase_service.dart
+index 2b5f161..cde5364 100644
+--- a/lib/core/services/supabase_service.dart
++++ b/lib/core/services/supabase_service.dart
+@@ -1,4 +1,5 @@
+ import 'dart:typed_data';
++import '../branch_filter.dart';
+ import 'package:flutter/foundation.dart';
+ import 'package:image/image.dart' as img;
+ import 'package:supabase_flutter/supabase_flutter.dart';
+@@ -17,24 +18,28 @@ class SupabaseService {
+   // ===== Offers =====
+   static Future<List<Map<String, dynamic>>> fetchOffers() async {
+     final response = await client.from('offers').select().order('created_at', ascending: false);
+-    return List<Map<String, dynamic>>.from(response);
++    return List<Map<String, dynamic>>.from(response).where((r) => BranchFilter.matches((r['branch_id'] as num?)?.toInt() ?? 1)).toList();
+   }
+-  static Future<void> insertOffer(Map<String, dynamic> offer) async { await client.from('offers').insert(offer); }
+-  static Future<void> updateOffer(String id, Map<String, dynamic> offer) async { await client.from('offers').update(offer).eq('id', id); }
++  static Future<void> insertOffer(Map<String, dynamic> offer) async {
++    if (BranchFilter.formTouched) data['branch_id'] = BranchFilter.formBranchId; await client.from('offers').insert(offer); }
++  static Future<void> updateOffer(String id, Map<String, dynamic> offer) async {
++    if (BranchFilter.formTouched) data['branch_id'] = BranchFilter.formBranchId; await client.from('offers').update(offer).eq('id', id); }
+   static Future<void> deleteOffer(String id) async { await client.from('offers').delete().eq('id', id); }
+ 
+   // ===== Products =====
+   static Future<List<Map<String, dynamic>>> fetchProducts() async {
+     final response = await client.from('products').select().order('created_at', ascending: false);
+-    return List<Map<String, dynamic>>.from(response);
++    return List<Map<String, dynamic>>.from(response).where((r) => BranchFilter.matches((r['branch_id'] as num?)?.toInt() ?? 1)).toList();
+   }
+-  static Future<void> insertProduct(Map<String, dynamic> product) async { await client.from('products').insert(product); }
+-  static Future<void> updateProduct(String id, Map<String, dynamic> product) async { await client.from('products').update(product).eq('id', id); }
++  static Future<void> insertProduct(Map<String, dynamic> product) async {
++    if (BranchFilter.formTouched) data['branch_id'] = BranchFilter.formBranchId; await client.from('products').insert(product); }
++  static Future<void> updateProduct(String id, Map<String, dynamic> product) async {
++    if (BranchFilter.formTouched) data['branch_id'] = BranchFilter.formBranchId; await client.from('products').update(product).eq('id', id); }
+   static Future<void> deleteProduct(String id) async { await client.from('products').delete().eq('id', id); }
+ 
+   // ===== Store Settings =====
+   static Future<Map<String, dynamic>?> fetchSettings(String id) async {
+-    final response = await client.from('store_settings').select().eq('id', id).maybeSingle();
++    final response = await client.from('store_settings').select().eq('branch_id', BranchFilter.settingsId).maybeSingle();
+     return response == null ? null : Map<String, dynamic>.from(response);
+   }
+   static Future<void> upsertSettings(Map<String, dynamic> row) async { await client.from('store_settings').upsert(row); }
+@@ -42,7 +47,7 @@ class SupabaseService {
+   // ===== Orders =====
+   static Future<List<Map<String, dynamic>>> fetchOrders() async {
+     final response = await client.from('orders').select().order('created_at', ascending: false);
+-    return List<Map<String, dynamic>>.from(response);
++    return List<Map<String, dynamic>>.from(response).where((r) => BranchFilter.matches((r['branch_id'] as num?)?.toInt() ?? 1)).toList();
+   }
+   static Future<List<Map<String, dynamic>>> fetchOrderItems() async {
+     final response = await client.from('order_items').select();
+@@ -68,7 +73,7 @@ class SupabaseService {
+   // ===== Drivers =====
+   static Future<List<Map<String, dynamic>>> fetchDrivers() async {
+     final response = await client.from('drivers').select().order('created_at', ascending: false);
+-    return List<Map<String, dynamic>>.from(response);
++    return List<Map<String, dynamic>>.from(response).where((r) => BranchFilter.matches((r['branch_id'] as num?)?.toInt() ?? 1)).toList();
+   }
+   static Future<Map<String, dynamic>?> fetchDriverById(String id) async {
+     final response = await client.from('drivers').select().eq('id', id).maybeSingle();
+@@ -78,8 +83,10 @@ class SupabaseService {
+     final response = await client.from('drivers').select().eq('phone', phone).eq('is_active', true).maybeSingle();
+     return response == null ? null : Map<String, dynamic>.from(response);
+   }
+-  static Future<void> insertDriver(Map<String, dynamic> driver) async { await client.from('drivers').insert(driver); }
+-  static Future<void> updateDriver(String id, Map<String, dynamic> driver) async { await client.from('drivers').update(driver).eq('id', id); }
++  static Future<void> insertDriver(Map<String, dynamic> driver) async {
++    if (BranchFilter.formTouched) data['branch_id'] = BranchFilter.formBranchId; await client.from('drivers').insert(driver); }
++  static Future<void> updateDriver(String id, Map<String, dynamic> driver) async {
++    if (BranchFilter.formTouched) data['branch_id'] = BranchFilter.formBranchId; await client.from('drivers').update(driver).eq('id', id); }
+   static Future<void> deleteDriver(String id) async { await client.from('drivers').delete().eq('id', id); }
+   static Future<void> setDriverPassword(String id, String password) async {
+     await client.from('drivers').update({'password': password}).eq('id', id);
+diff --git a/lib/features/admin_tools/admin_seasonal_screen.dart b/lib/features/admin_tools/admin_seasonal_screen.dart
+index 6e6327c..b230709 100644
+--- a/lib/features/admin_tools/admin_seasonal_screen.dart
++++ b/lib/features/admin_tools/admin_seasonal_screen.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter/material.dart';
++import '../../core/branch_filter.dart';
+ import 'package:supabase_flutter/supabase_flutter.dart';
+ import '../../core/theme/app_theme.dart';
+ import 'admin_ui.dart';
+@@ -22,7 +23,7 @@ class _AdminSeasonalScreenState extends State<AdminSeasonalScreen> {
+   }
+ 
+   Future<void> _load() async {
+-    final s = await _c.from('store_settings').select('id,category_order,category_names').maybeSingle();
++    final s = await _c.from('store_settings').select('id,category_order,category_names').eq('branch_id', BranchFilter.settingsId).maybeSingle();
+     final order = List<String>.from((s?['category_order'] as List?) ?? []);
+     final names = Map<String, dynamic>.from((s?['category_names'] as Map?) ?? {});
+     final p = await _c.from('products').select('category_id');
+@@ -43,13 +44,13 @@ class _AdminSeasonalScreenState extends State<AdminSeasonalScreen> {
+     if (_saving) return;
+     setState(() => _saving = true);
+     try {
+-      final row = await _c.from('store_settings').select('id').maybeSingle();
++      final row = await _c.from('store_settings').select('id').eq('branch_id', BranchFilter.settingsId).maybeSingle();
+       final payload = <String, dynamic>{
+         'category_order': [for (final c in _cats) c['id']],
+         'category_names': {for (final c in _cats) c['id']: c['name']},
+       };
+       if (row == null) {
+-        /* First save creates the singleton row, so include every NOT NULL column without a DB default (address, shop_phone, shifts) with empty defaults; existing rows take the update branch and keep their settings. */ await _c.from('store_settings').upsert({'id': 'store', 'address': '', 'map_url': '', 'shop_phone': '', 'polite_note': '', 'shifts': <dynamic>[], ...payload});
++        /* First save creates the singleton row, so include every NOT NULL column without a DB default (address, shop_phone, shifts) with empty defaults; existing rows take the update branch and keep their settings. */ await _c.from('store_settings').upsert({'id': BranchFilter.settingsId == 1 ? 'store' : 'store_branch_${BranchFilter.settingsId}', 'branch_id': BranchFilter.settingsId, 'address': '', 'map_url': '', 'shop_phone': '', 'polite_note': '', 'shifts': <dynamic>[], ...payload});
+       } else {
+         await _c.from('store_settings').update(payload).eq('id', row['id'] as String);
+       }
+diff --git a/lib/features/admin_tools/admin_voice_settings_screen.dart b/lib/features/admin_tools/admin_voice_settings_screen.dart
+index c421d32..4064cba 100644
+--- a/lib/features/admin_tools/admin_voice_settings_screen.dart
++++ b/lib/features/admin_tools/admin_voice_settings_screen.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter/material.dart';
++import '../../core/branch_filter.dart';
+ import 'package:supabase_flutter/supabase_flutter.dart';
+ import '../../core/theme/app_theme.dart';
+ import 'admin_ui.dart';
+@@ -19,7 +20,7 @@ class _AdminVoiceSettingsScreenState extends State<AdminVoiceSettingsScreen> {
+   void initState() { super.initState(); _load(); }
+ 
+   Future<void> _load() async {
+-    final s = await _c.from('store_settings').select('voice_enabled').maybeSingle();
++    final s = await _c.from('store_settings').select('voice_enabled').eq('branch_id', BranchFilter.settingsId).maybeSingle();
+     final d = await _c.from('drivers').select('id,name,voice_enabled').order('created_at');
+     if (mounted) setState(() { _global = (s?['voice_enabled'] as bool?) ?? true; _drivers = List<Map<String, dynamic>>.from(d); _loading = false; });
+   }
+diff --git a/lib/features/drivers/presentation/screens/admin_drivers_screen.dart b/lib/features/drivers/presentation/screens/admin_drivers_screen.dart
+index 3dbec4d..f3eb558 100644
+--- a/lib/features/drivers/presentation/screens/admin_drivers_screen.dart
++++ b/lib/features/drivers/presentation/screens/admin_drivers_screen.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter/material.dart';
++import '../../../../core/branch_filter.dart';
+ import 'package:image_picker/image_picker.dart';
+ import '../../../../core/controllers/drivers_controller.dart';
+ import '../../../../core/models/driver_model.dart';
+@@ -10,6 +11,7 @@ class AdminDriversScreen extends StatelessWidget {
+   const AdminDriversScreen({super.key, required this.drivers});
+ 
+   void _confirmDelete(BuildContext context, Driver driver) {
++    
+     showDialog<void>(
+       context: context,
+       builder: (dialogContext) => AlertDialog(
+@@ -86,6 +88,8 @@ class AdminDriversScreen extends StatelessWidget {
+                 ),
+                 child: Row(
+                   children: [
++ StatefulBuilder(builder: (ctx, setLocal) => BranchChoiceField(value: BranchFilter.formBranchId, onChanged: (v) { BranchFilter.formBranchId = v; BranchFilter.formTouched = true; setLocal(() {}); })),
++ BranchFilterBar(onChanged: () { widget.controller.load(); if (mounted) setState(() {}); }),
+                     Container(
+                       width: 56,
+                       height: 56,
+diff --git a/lib/features/offers/presentation/screens/admin_offers_screen.dart b/lib/features/offers/presentation/screens/admin_offers_screen.dart
+index b1dc3c6..f2e220d 100644
+--- a/lib/features/offers/presentation/screens/admin_offers_screen.dart
++++ b/lib/features/offers/presentation/screens/admin_offers_screen.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter/material.dart';
++import '../../../../core/branch_filter.dart';
+ import 'package:supabase_flutter/supabase_flutter.dart';
+ import '../../../../core/controllers/offers_controller.dart';
+ import '../../../../core/controllers/orders_controller.dart';
+@@ -48,7 +49,7 @@ class _AdminOffersScreenState extends State<AdminOffersScreen> {
+ 
+   Future<void> _loadNames() async {
+     try {
+-      final s = await Supabase.instance.client.from('store_settings').select('category_names').maybeSingle();
++      final s = await Supabase.instance.client.from('store_settings').select('category_names').eq('branch_id', BranchFilter.settingsId).maybeSingle();
+       final m = Map<String, dynamic>.from((s?['category_names'] as Map?) ?? {});
+       if (mounted) setState(() => _names = {for (final e in m.entries) e.key: e.value as String});
+     } catch (_) {}
+@@ -63,6 +64,7 @@ class _AdminOffersScreenState extends State<AdminOffersScreen> {
+   }
+ 
+   void _confirmDelete(BuildContext context, OfferModel offer) {
++    
+     showDialog<void>(
+       context: context,
+       builder: (dialogContext) => AlertDialog(
+@@ -120,6 +122,8 @@ class _AdminOffersScreenState extends State<AdminOffersScreen> {
+           final err = widget.offers.loadError;
+           return Column(
+             children: [
++ StatefulBuilder(builder: (ctx, setLocal) => BranchChoiceField(value: BranchFilter.formBranchId, onChanged: (v) { BranchFilter.formBranchId = v; BranchFilter.formTouched = true; setLocal(() {}); })),
++ BranchFilterBar(onChanged: () { widget.controller.load(); if (mounted) setState(() {}); }),
+               if (err != null)
+                 Container(
+                   width: double.infinity,
+@@ -259,7 +263,7 @@ class _OfferFormScreenState extends State<OfferFormScreen> {
+ 
+   Future<void> _loadCats() async {
+     try {
+-      final s = await Supabase.instance.client.from('store_settings').select('category_order,category_names').maybeSingle();
++      final s = await Supabase.instance.client.from('store_settings').select('category_order,category_names').eq('branch_id', BranchFilter.settingsId).maybeSingle();
+       final order = List<String>.from((s?['category_order'] as List?) ?? []);
+       final names = Map<String, dynamic>.from((s?['category_names'] as Map?) ?? {});
+       final list = <Map<String, String>>[
+diff --git a/lib/features/orders/presentation/screens/admin_orders_screen.dart b/lib/features/orders/presentation/screens/admin_orders_screen.dart
+index f35f169..077a594 100644
+--- a/lib/features/orders/presentation/screens/admin_orders_screen.dart
++++ b/lib/features/orders/presentation/screens/admin_orders_screen.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter/material.dart';
++import '../../../../core/branch_filter.dart';
+ import '../../../../core/app_constants.dart';
+ import '../../../../core/controllers/drivers_controller.dart';
+ import '../../../../core/controllers/offers_controller.dart';
+@@ -58,6 +59,13 @@ class AdminOrdersScreen extends StatelessWidget {
+     );
+   }
+ 
++  void _reloadAll() {
++    widget.products.load();
++    widget.offers.load();
++    widget.drivers.load();
++    widget.orders.load();
++    widget.settings.load();
++  }
+   @override
+   Widget build(BuildContext context) {
+     return Scaffold(
+@@ -73,6 +81,7 @@ class AdminOrdersScreen extends StatelessWidget {
+       body: ListView(
+         padding: const EdgeInsets.all(16),
+         children: [
++ BranchFilterBar(onChanged: () { _reloadAll(); if (mounted) setState(() {}); }),
+           Container(
+             padding: const EdgeInsets.all(18),
+             decoration: BoxDecoration(
+diff --git a/lib/features/products/presentation/screens/admin_products_screen.dart b/lib/features/products/presentation/screens/admin_products_screen.dart
+index 38436a7..f162691 100644
+--- a/lib/features/products/presentation/screens/admin_products_screen.dart
++++ b/lib/features/products/presentation/screens/admin_products_screen.dart
+@@ -1,4 +1,5 @@
+ import 'dart:convert';
++import '../../../../core/branch_filter.dart';
+ import 'dart:ui' as ui;
+ 
+ import 'package:flutter/material.dart';
+@@ -98,7 +99,7 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
+ 
+   Future<void> _loadNames() async {
+     try {
+-      final s = await Supabase.instance.client.from('store_settings').select('category_names').maybeSingle();
++      final s = await Supabase.instance.client.from('store_settings').select('category_names').eq('branch_id', BranchFilter.settingsId).maybeSingle();
+       final m = Map<String, dynamic>.from((s?['category_names'] as Map?) ?? {});
+       if (mounted) setState(() => _names = {for (final e in m.entries) e.key: e.value as String});
+     } catch (_) {}
+@@ -107,6 +108,7 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
+   String _catName(String id) => _names[id] ?? AdminDefaults.categories.where((c) => c.id == id).map((c) => c.name).firstOrNull ?? id;
+ 
+   void _confirmDelete(BuildContext context, Product product) {
++    
+     showDialog<void>(
+       context: context,
+       builder: (dialogContext) => AlertDialog(
+@@ -170,6 +172,8 @@ class _AdminProductsScreenState extends State<AdminProductsScreen> {
+                 decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.divider)),
+                 child: Row(
+                   children: [
++ StatefulBuilder(builder: (ctx, setLocal) => BranchChoiceField(value: BranchFilter.formBranchId, onChanged: (v) { BranchFilter.formBranchId = v; BranchFilter.formTouched = true; setLocal(() {}); })),
++ BranchFilterBar(onChanged: () { widget.controller.load(); if (mounted) setState(() {}); }),
+                     _ImageFrame(url: product.imageUrl, size: 56),
+                     const SizedBox(width: 12),
+                     Expanded(
+@@ -241,7 +245,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
+ 
+   Future<void> _loadCats() async {
+     try {
+-      final s = await Supabase.instance.client.from('store_settings').select('category_order,category_names').maybeSingle();
++      final s = await Supabase.instance.client.from('store_settings').select('category_order,category_names').eq('branch_id', BranchFilter.settingsId).maybeSingle();
+       final order = List<String>.from((s?['category_order'] as List?) ?? []);
+       final names = Map<String, dynamic>.from((s?['category_names'] as Map?) ?? {});
+       final list = <Map<String, String>>[
+diff --git a/lib/features/settings/presentation/screens/admin_settings_screen.dart b/lib/features/settings/presentation/screens/admin_settings_screen.dart
+index 2ad9e4a..5b310a4 100644
+--- a/lib/features/settings/presentation/screens/admin_settings_screen.dart
++++ b/lib/features/settings/presentation/screens/admin_settings_screen.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter/material.dart';
++import '../../../../core/branch_filter.dart';
+ import '../../../../core/controllers/orders_controller.dart';
+ import '../../../../core/controllers/products_controller.dart';
+ import '../../../../core/controllers/settings_controller.dart';
+@@ -166,6 +167,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
+       body: ListView(
+         padding: const EdgeInsets.all(16),
+         children: [
++ BranchFilterBar(onChanged: () { widget.controller.load(); if (mounted) setState(() {}); }),
+           _field(_addressController, 'العنوان'),
+           const SizedBox(height: 12),
+           _field(_mapController, 'رابط الخريطة'),
+-- 
+2.56.0
+
