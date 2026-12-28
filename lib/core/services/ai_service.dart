@@ -30,7 +30,7 @@ class AiService {
     final cart = AiBridge.cart;
     return [
       for (final it in cart.items)
-        {'id': it.product.id, 'name': it.product.name, 'price': it.product.price, 'qty': it.quantity, 'unit': it.product.unit},
+        {'id': it.product.id, 'name': it.product.name, 'price': it.product.price, 'qty': it.quantity, 'unit': it.product.unit}
     ];
   }
 
@@ -64,6 +64,37 @@ class AiService {
     return AiExecution(added, missing);
   }
 
+  // بطاقات المنتجات القادمة من الخادم لا تحمل صورة المنتج؛ نكملها هنا
+  // من بيانات المنتج الحقيقية (image_url) حتى تصل الصورة إلى بطاقة
+  // المحادثة حتى لو لم تكن قائمة المنتجات محملة بعد في الذاكرة.
+  static Future<void> _enrichCards(List<Map<String, dynamic>> directives) async {
+    final cards = <Map<String, dynamic>>[];
+    for (final d in directives) {
+      if (d['directive'] == 'product_cards') {
+        cards.addAll(List<Map<String, dynamic>>.from(d['items'] as List? ?? []));
+      }
+    }
+    if (cards.isEmpty) return;
+    String idOf(Map<String, dynamic> it) => (it['id'] ?? it['product_id'] ?? '').toString();
+    final unknown = cards.any((it) => !SupabaseService.cachedProducts.any((p) => p.id == idOf(it)));
+    if (unknown) {
+      try {
+        SupabaseService.cachedProducts = await SupabaseService.fetchProducts();
+      } catch (_) {}
+    }
+    for (final it in cards) {
+      for (final p in SupabaseService.cachedProducts) {
+        if (p.id == idOf(it)) {
+          it['image_url'] = p.imageUrl;
+          it['name'] = p.name;
+          it['price'] = p.price;
+          it['unit'] = p.unit;
+          break;
+        }
+      }
+    }
+  }
+
   static Future<AiReply> ask(String message, List<Map<String, String>> history) async {
     final deviceId = await PushService.deviceId();
     final res = await Supabase.instance.client.functions.invoke(
@@ -79,9 +110,11 @@ class AiService {
     final data = res.data;
     if (data is Map && data['error'] != null) throw Exception(data['error']);
     final m = Map<String, dynamic>.from(data as Map);
+    final directives = List<Map<String, dynamic>>.from((m['directives'] as List?) ?? []);
+    await _enrichCards(directives);
     return AiReply(
       _clean((m['reply'] as String?) ?? ''),
-      List<Map<String, dynamic>>.from((m['directives'] as List?) ?? []),
+      directives,
       (m['provider'] as String?) ?? '',
     );
   }
