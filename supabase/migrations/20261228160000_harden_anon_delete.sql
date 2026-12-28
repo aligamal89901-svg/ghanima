@@ -1,7 +1,7 @@
 -- تأمين عاجل دون كسر التطبيق الحالي (2026-12-28)
 -- الفحص الفعلي: 22 جدولاً في public، منها 12 بلا RLS و10 بسياسات true مفتوحة،
 -- وكان anon/authenticated يملكان SELECT/INSERT/UPDATE/DELETE على كل الجداول.
--- التطبيق الحالي لا يستخدم Supabase Auth ولا يحذف إلا من family_cart_items وuser_coupons،
+-- التطبيق الحالي لا يستخدم Supabase Auth ولا يحذف إلا من family_cart_items وquotes وقوائم التسوق،
 -- ولا يحذف/يعدّل ملفات Storage؛ لذا نسحب الحذف المدمّر فقط ونبقي القراءة/الإدخال/التحديث
 -- مؤقتاً حتى تُنقل الإدارة إلى Auth/Edge Functions ثم تُشدّد سياسات RLS بالكامل.
 
@@ -9,7 +9,7 @@ revoke delete, truncate, references, trigger
   on all tables in schema public
   from anon, authenticated;
 
-grant delete on public.family_cart_items, public.user_coupons
+grant delete on public.family_cart_items, public.quotes, public.shopping_lists, public.shopping_list_items
   to anon, authenticated;
 
 -- منع حذف/استبدال صور المتجر والملاحظات الصوتية من الضيف
