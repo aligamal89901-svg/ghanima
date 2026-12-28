@@ -9,6 +9,8 @@ import '../../features/home/data/models/product.dart';
 
 // هوية مساعد غنيمة: وردي / عنابي (نفس ألوان العلامة)
 const _rose = Color(0xFFE91E63);
+const _pink = Color(0xFFC2185B);
+const _burgundy = Color(0xFF8E1043);
 const _blush = Color(0xFFFCE4EC);
 String get _f => AppTextStyles.fontFamily;
 
@@ -59,7 +61,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
   }
 
   void _openCart() {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartScreen(cart: AiBridge.cart, orders: AiBridge.orders)));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartScreen(cart: AiBridge.cart, orders: AiBridge.orders, drivers: AiBridge.drivers)));
   }
 
   Future<void> _send([String? preset]) async {
@@ -124,9 +126,9 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark], begin: Alignment.topRight, end: Alignment.bottomLeft),
+        gradient: const LinearGradient(colors: [_rose, _burgundy], begin: Alignment.topRight, end: Alignment.bottomLeft),
         borderRadius: BorderRadius.circular(size * 0.36),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: icon),
     );
@@ -141,7 +143,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
   Widget _header() {
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [AppColors.primaryDark, AppColors.primary, _rose], begin: Alignment.topRight, end: Alignment.bottomLeft),
+        gradient: LinearGradient(colors: [_burgundy, _pink, _rose], begin: Alignment.topRight, end: Alignment.bottomLeft),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
       ),
       child: Stack(
@@ -207,14 +209,14 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _blush, width: 1.4),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.09), blurRadius: 18, offset: const Offset(0, 6))],
+        boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.09), blurRadius: 18, offset: const Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.waving_hand_rounded, color: AppColors.primary, size: 20),
+              const Icon(Icons.waving_hand_rounded, color: _pink, size: 20),
               const SizedBox(width: 8),
               Text('كيف أقدر أخدمك؟', style: TextStyle(fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
             ],
@@ -228,8 +230,8 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
             children: [
               for (var i = 0; i < chips.length; i++)
                 ActionChip(
-                  avatar: Icon(icons[i % icons.length], size: 17, color: AppColors.primary),
-                  label: Text(chips[i], style: TextStyle(fontFamily: _f, fontWeight: FontWeight.w700, color: AppColors.primaryDark, fontSize: 13)),
+                  avatar: Icon(icons[i % icons.length], size: 17, color: _pink),
+                  label: Text(chips[i], style: TextStyle(fontFamily: _f, fontWeight: FontWeight.w700, color: _burgundy, fontSize: 13)),
                   backgroundColor: const Color(0xFFFFF1F6),
                   side: const BorderSide(color: _blush),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
@@ -256,7 +258,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _blush, width: 1.3),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.13), blurRadius: 16, offset: const Offset(0, 7))],
+        boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.13), blurRadius: 16, offset: const Offset(0, 7))],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -274,9 +276,9 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark]),
+                    gradient: const LinearGradient(colors: [_rose, _burgundy]),
                     borderRadius: BorderRadius.circular(99),
-                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 8, offset: const Offset(0, 3))],
+                    boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.4), blurRadius: 8, offset: const Offset(0, 3))],
                   ),
                   child: Text('${price.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: _f, color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
                 ),
@@ -303,7 +305,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                     },
                     child: Container(
                       height: 38,
-                      decoration: BoxDecoration(gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark]), borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(gradient: const LinearGradient(colors: [_rose, _burgundy]), borderRadius: BorderRadius.circular(14)),
                       alignment: Alignment.center,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -333,7 +335,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
         gradient: const LinearGradient(colors: [Color(0xFFFFF1F6), Colors.white], begin: Alignment.topRight, end: Alignment.bottomLeft),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _blush, width: 1.3),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.1), blurRadius: 14, offset: const Offset(0, 5))],
+        boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.1), blurRadius: 14, offset: const Offset(0, 5))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -343,7 +345,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark]), borderRadius: BorderRadius.circular(15)),
+                decoration: BoxDecoration(gradient: const LinearGradient(colors: [_rose, _burgundy]), borderRadius: BorderRadius.circular(15)),
                 child: const Icon(Icons.shopping_basket_rounded, color: Colors.white, size: 23),
               ),
               const SizedBox(width: 12),
@@ -351,7 +353,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(color: _blush, borderRadius: BorderRadius.circular(99)),
-                child: Text('${cart.totalPrice.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: _f, color: AppColors.primaryDark, fontWeight: FontWeight.w900, fontSize: 13)),
+                child: Text('${cart.totalPrice.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: _f, color: _burgundy, fontWeight: FontWeight.w900, fontSize: 13)),
               ),
             ],
           ),
@@ -364,7 +366,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded, size: 16, color: AppColors.primary),
+                    const Icon(Icons.check_circle_rounded, size: 16, color: _pink),
                     const SizedBox(width: 7),
                     Expanded(child: Text(it.product.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
                     Text('×${it.quantity}', style: TextStyle(fontFamily: _f, fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
@@ -376,7 +378,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
             onTap: _openCart,
             child: Container(
               height: 44,
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark]), borderRadius: BorderRadius.circular(15)),
+              decoration: BoxDecoration(gradient: const LinearGradient(colors: [_rose, _burgundy]), borderRadius: BorderRadius.circular(15)),
               alignment: Alignment.center,
               child: Text('عرض السلة', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
             ),
@@ -400,7 +402,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
               constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.74),
               padding: const EdgeInsets.fromLTRB(15, 11, 15, 8),
               decoration: BoxDecoration(
-                gradient: isUser ? const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: Alignment.topRight, end: Alignment.bottomLeft) : null,
+                gradient: isUser ? const LinearGradient(colors: [_pink, _burgundy], begin: Alignment.topRight, end: Alignment.bottomLeft) : null,
                 color: isUser ? null : AppColors.surface,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(20),
@@ -409,7 +411,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                   bottomRight: Radius.circular(isUser ? 5 : 20),
                 ),
                 border: isUser ? null : Border.all(color: _blush, width: 1.2),
-                boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: isUser ? 0.28 : 0.07), blurRadius: 12, offset: const Offset(0, 4))],
+                boxShadow: [BoxShadow(color: _pink.withValues(alpha: isUser ? 0.28 : 0.07), blurRadius: 12, offset: const Offset(0, 4))],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -446,7 +448,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                     if (i > 0) const SizedBox(width: 5),
                     Opacity(
                       opacity: 0.35 + 0.65 * ((_pulse.value + i / 3) % 1),
-                      child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
+                      child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: _pink, shape: BoxShape.circle)),
                     ),
                   ],
                 ],
@@ -505,7 +507,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(99),
                 border: Border.all(color: _blush, width: 1.4),
-                boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.16), blurRadius: 20, offset: const Offset(0, 7))],
+                boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.16), blurRadius: 20, offset: const Offset(0, 7))],
               ),
               child: Row(
                 children: [
@@ -529,9 +531,9 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                       width: 46,
                       height: 46,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: _busy ? [AppColors.textSecondary, AppColors.textSecondary] : [_rose, AppColors.primaryDark], begin: Alignment.topRight, end: Alignment.bottomLeft),
+                        gradient: LinearGradient(colors: _busy ? [AppColors.textSecondary, AppColors.textSecondary] : [_rose, _burgundy], begin: Alignment.topRight, end: Alignment.bottomLeft),
                         shape: BoxShape.circle,
-                        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, 4))],
+                        boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, 4))],
                       ),
                       child: _busy
                           ? const Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
