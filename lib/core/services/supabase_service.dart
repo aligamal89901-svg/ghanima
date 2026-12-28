@@ -50,7 +50,7 @@ class SupabaseService {
   }
 
   static Future<List<Offer>> fetchOffers() async {
-    final response = await client.from('offers').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').order('created_at', ascending: false);
+    final response = await client.from('offers').select().eq('branch_id', BranchService.selectedId).order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
     final now = DateTime.now();
     return [
@@ -66,6 +66,8 @@ class SupabaseService {
             colorStart: Color((r['color_start'] as num).toInt()),
             colorEnd: Color((r['color_end'] as num).toInt()),
             endAt: DateTime.parse(r['end_at'] as String),
+            cardType: (r['card_type'] as String?) ?? 'text',
+            branchId: (r['branch_id'] as num?)?.toInt() ?? BranchService.selectedId,
             imageUrl: r['image_url'] as String?,
           ),
     ];
