@@ -298,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: BranchService.selected.logoUrl.isEmpty ? const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20) : ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network(BranchService.selected.logoUrl, width: 40, height: 40, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20))),
+            child: BranchService.selected.logoUrl.isEmpty ? const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20) : ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network(BranchService.selected.logoUrl, width: 40, height: 40, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20))),
           ),
           const SizedBox(width: 10),
           Expanded(
