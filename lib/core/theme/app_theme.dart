@@ -47,6 +47,27 @@ class AppPalette {
     textSecondary: Color(0xFFA79DA6),
     divider: Color(0xFF332D38),
   );
+
+  static const bahrainLight = AppPalette(
+    primary: Color(0xFF0B6B3A),
+    primaryDark: Color(0xFF064A28),
+    secondary: Color(0xFFC9A227),
+    background: Color(0xFFF6F1DE),
+    surface: Color(0xFFFFFDF4),
+    textPrimary: Color(0xFF123524),
+    textSecondary: Color(0xFF5F6F5A),
+    divider: Color(0xFFE2D3A8),
+  );
+  static const bahrainDark = AppPalette(
+    primary: Color(0xFF35A866),
+    primaryDark: Color(0xFF0B3D27),
+    secondary: Color(0xFFD4AF37),
+    background: Color(0xFF071A12),
+    surface: Color(0xFF0E2A1D),
+    textPrimary: Color(0xFFF5EED6),
+    textSecondary: Color(0xFFB8C4B0),
+    divider: Color(0xFF2A4A38),
+  );
 }
 
 class ThemeController extends ChangeNotifier {
@@ -57,9 +78,11 @@ class ThemeController extends ChangeNotifier {
   static final GlobalKey boundaryKey = GlobalKey();
 
   bool _isDark = false;
+  int branchId = 1;
+  void setBranch(int id) { if (branchId == id) return; branchId = id; notifyListeners(); }
   bool get isDark => _isDark;
 
-  AppPalette get palette => _isDark ? AppPalette.dark : AppPalette.light;
+  AppPalette get palette => branchId == 2 ? (_isDark ? AppPalette.bahrainDark : AppPalette.bahrainLight) : (_isDark ? AppPalette.dark : AppPalette.light);
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();

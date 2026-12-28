@@ -138,9 +138,7 @@ class _OffersScreenState extends State<OffersScreen> {
                         opacity: value,
                         child: Transform.translate(offset: Offset(0, 16 * (1 - value)), child: child),
                       ),
-                      child: SizedBox(
-                        height: 168,
-                        child: OfferCard(
+                      child: AspectRatio(aspectRatio: 1200 / 500, child: OfferCard(
                           offer: offers[i],
                           category: categoryById[offers[i].categoryId],
                           onShopTap: () => widget.onShopOffer(offers[i].categoryId),

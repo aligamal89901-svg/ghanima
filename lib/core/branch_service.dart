@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 class BranchInfo {
+  String get displayName => id == 2 ? 'تموينات بحران' : 'تموينات غنيمة';
   final int id;
   final String name;
   final String logoUrl;
@@ -11,7 +13,7 @@ class BranchInfo {
   factory BranchInfo.fromMap(Map<String, dynamic> m) => BranchInfo(
     (m['id'] as num?)?.toInt() ?? 1,
     (m['name'] ?? '').toString(),
-    logoUrl: (m['logo_url'] ?? '').toString(),
+    logoUrl: ((m['id'] as num?)?.toInt() ?? 1) == 2 ? 'assets/images/bahrain_logo.jpg' : 'assets/images/store_logo.png',
     address: (m['address'] ?? '').toString(),
     phone: (m['phone'] ?? '').toString(),
   );
@@ -19,8 +21,8 @@ class BranchInfo {
 class BranchService {
   static int selectedId = 1;
   static List<BranchInfo> branches = const [
-    BranchInfo(1, 'غنيمة'),
-    BranchInfo(2, 'تموينات بحران', address: 'العقاد بجانب مسجد البر بالعقاد', logoUrl: 'https://vulfjjlptgzbqiuxwpij.supabase.co/storage/v1/object/public/store-images/50e69afccd86c16658007462ea790b185e045e5c8030e54bc537ed94368ccbde.jpg'),
+    BranchInfo(1, 'غنيمة', logoUrl: 'assets/images/store_logo.png'),
+    BranchInfo(2, 'تموينات بحران', address: 'العقاد بجانب مسجد البر بالعقاد', logoUrl: 'assets/images/bahrain_logo.jpg'),
   ];
   static BranchInfo get selected => branches.firstWhere((b) => b.id == selectedId, orElse: () => branches.first);
   static String nameFor(int id) {
@@ -36,11 +38,11 @@ class BranchService {
       final rows = await Supabase.instance.client.from('branches').select().eq('is_active', true).order('id');
       final list = (rows as List).map((e) => BranchInfo.fromMap(Map<String, dynamic>.from(e as Map))).where((b) => b.name.isNotEmpty).toList();
       if (list.isNotEmpty) branches = list;
-      if (!branches.any((b) => b.id == selectedId)) selectedId = branches.first.id;
+      if (!branches.any((b) => b.id == selectedId)) selectedId = branches.first.id; ThemeController.instance.setBranch(selectedId);
     } catch (_) {}
   }
   static Future<void> select(int id) async {
-    selectedId = id;
+    selectedId = id; ThemeController.instance.setBranch(id);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('selected_branch_id', id);
@@ -88,8 +90,8 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
                 if (_loading) const Center(child: CircularProgressIndicator())
                 else ...BranchService.branches.map((b) => Card(
                   child: ListTile(
-                    leading: b.logoUrl.isEmpty ? const Icon(Icons.store, size: 36) : Image.network(b.logoUrl, width: 44, height: 44, errorBuilder: (_, _, _) => const Icon(Icons.store, size: 36)),
-                    title: Text(b.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    leading: b.logoUrl.isEmpty ? const Icon(Icons.store, size: 36) : Image.asset(b.logoUrl, width: 44, height: 44, errorBuilder: (_, _, _) => const Icon(Icons.store, size: 36)),
+                    title: Text(b.displayName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                     subtitle: Text([if (b.address.isNotEmpty) b.address, if (b.phone.isNotEmpty) b.phone].join(' • ')),
                     trailing: b.id == BranchService.selectedId ? const Icon(Icons.check_circle) : const Icon(Icons.arrow_forward_ios),
                     onTap: () => _choose(b),

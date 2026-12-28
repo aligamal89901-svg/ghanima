@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen>
   Future<void> _switchBranch() async {
     await BranchService.load().timeout(const Duration(seconds: 3), onTimeout: () {});
     if (!mounted) return;
-    final chosen = await showDialog<int>(context: context, builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: SimpleDialog(title: const Text('تبديل الفرع'), children: BranchService.branches.map((b) => SimpleDialogOption(onPressed: () => Navigator.pop(ctx, b.id), child: Text(b.name))).toList())));
+    final chosen = await showDialog<int>(context: context, builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: SimpleDialog(title: const Text('تبديل الفرع'), children: BranchService.branches.map((b) => SimpleDialogOption(onPressed: () => Navigator.pop(ctx, b.id), child: Text(b.displayName))).toList())));
     if (chosen == null || chosen == BranchService.selectedId) return;
     await BranchService.select(chosen);
     widget.cart.switchBranch(chosen);
@@ -298,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: BranchService.selected.logoUrl.isEmpty ? const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20) : ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network(BranchService.selected.logoUrl, width: 40, height: 40, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20))),
+            child: BranchService.selected.logoUrl.isEmpty ? const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20) : ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(BranchService.selected.logoUrl, width: 40, height: 40, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20))),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -306,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  BranchService.selected.name,
+                  BranchService.selected.displayName,
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                 ),
                 Text(
@@ -424,7 +424,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildOffers(double offerWidth, Map<String, Category> categoryById) {
     return SizedBox(
-      height: 168,
+      height: offerWidth * 500 / 1200,
       child: ListView(
         controller: _offersController,
         scrollDirection: Axis.horizontal,

@@ -81,7 +81,7 @@ class _OfferCardState extends State<OfferCard> {
               offer.imageUrl!,
               width: double.infinity,
               height: double.infinity,
-              fit: BoxFit.cover,
+              fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) => Container(
                 decoration: BoxDecoration(gradient: LinearGradient(colors: [offer.colorStart, offer.colorEnd])),
                 alignment: Alignment.center,
