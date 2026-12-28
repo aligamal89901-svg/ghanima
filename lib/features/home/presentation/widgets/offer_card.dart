@@ -69,6 +69,30 @@ class _OfferCardState extends State<OfferCard> {
   Widget build(BuildContext context) {
     final offer = widget.offer;
     final (hours, minutes, seconds) = _remaining();
+    if (offer.isImageCard) {
+      return Semantics(
+        label: offer.title,
+        button: true,
+        child: GestureDetector(
+          onTap: widget.onShopTap,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Image.network(
+              offer.imageUrl!,
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => Container(
+                decoration: BoxDecoration(gradient: LinearGradient(colors: [offer.colorStart, offer.colorEnd])),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(16),
+                child: Text(offer.title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Container(
       padding: EdgeInsets.all(12),

@@ -11,6 +11,8 @@ class Offer {
   final Color colorEnd;
   final DateTime endAt;
   final String? imageUrl;
+  final String cardType;
+  final int branchId;
 
   Offer({
     required this.id,
@@ -23,5 +25,9 @@ class Offer {
     required this.colorEnd,
     required this.endAt,
     this.imageUrl,
+    this.cardType = 'text',
+    this.branchId = 1,
   });
+
+  bool get isImageCard => cardType == 'image' && imageUrl != null && imageUrl!.trim().isNotEmpty;
 }
