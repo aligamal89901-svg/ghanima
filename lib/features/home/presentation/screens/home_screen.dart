@@ -231,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen>
     widget.cart.switchBranch(chosen);
     SupabaseService.prefetchHomeData();
     if (mounted) setState(() {});
-    await _refreshData(silent: true);
+    await _refreshNow();
   }
   @override
   Widget build(BuildContext context) {
