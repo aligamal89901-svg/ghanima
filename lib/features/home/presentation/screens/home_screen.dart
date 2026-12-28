@@ -223,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Future<void> _switchBranch() async {
-    await BranchService.load();
+    await BranchService.load().timeout(const Duration(seconds: 3), onTimeout: () {});
     if (!mounted) return;
     final chosen = await showDialog<int>(context: context, builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: SimpleDialog(title: const Text('تبديل الفرع'), children: BranchService.branches.map((b) => SimpleDialogOption(onPressed: () => Navigator.pop(ctx, b.id), child: Text(b.name))).toList())));
     if (chosen == null || chosen == BranchService.selectedId) return;
@@ -298,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20),
+            child: BranchService.selected.logoUrl.isEmpty ? const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20) : ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network(BranchService.selected.logoUrl, width: 40, height: 40, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20))),
           ),
           const SizedBox(width: 10),
           Expanded(
