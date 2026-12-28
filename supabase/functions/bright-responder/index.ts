@@ -120,7 +120,7 @@ async function callLLM(messages: any[]) {
         console.log(`try ${p.name}/${model}`);
         const res = await fetch(p.url, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", Authorization: `Bearer ${key}` },
           body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.4 }),
           signal: AbortSignal.timeout(15000),
         });
@@ -183,7 +183,7 @@ Deno.serve(async (req) => {   if (req.method === "OPTIONS") {     return new Res
     const { message, history = [], device_id, cart = [], favorites = [] } = await req.json();
 
     if (message === "ping") {
-      return new Response(JSON.stringify({ ok: true, ms: Date.now() - t0 }), { headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ ok: true, ms: Date.now() - t0 }), { headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
     }
     if (!message || !device_id) throw new Error("message and device_id required");
 
@@ -224,10 +224,10 @@ Deno.serve(async (req) => {   if (req.method === "OPTIONS") {     return new Res
     const content = assistantMsg.content || "";
     console.log(`DONE in ${Date.now() - t0}ms via ${r1.provider}`);
     return new Response(JSON.stringify({ reply: content, directives, provider: r1.provider }), {
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
     });
   } catch (e: any) {
     console.log("ERR", e.message || e);
-    return new Response(JSON.stringify({ error: e.message || String(e) }), { status: 500 });
+    return new Response(JSON.stringify({ error: e.message || String(e) }), { status: 500, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" } });
   }
 });
