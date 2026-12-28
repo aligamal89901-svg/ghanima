@@ -3,8 +3,14 @@ import '../../core/theme/app_theme.dart';
 import '../../core/services/ai_bridge.dart';
 import '../../core/services/ai_service.dart';
 import '../../core/services/supabase_service.dart';
+import '../../core/widgets/product_image.dart';
 import '../../features/cart/presentation/screens/cart_screen.dart';
 import '../../features/home/data/models/product.dart';
+
+// هوية مساعد غنيمة: وردي / عنابي (نفس ألوان العلامة)
+const _rose = Color(0xFFE91E63);
+const _blush = Color(0xFFFCE4EC);
+String get _f => AppTextStyles.fontFamily;
 
 class AiChatScreen extends StatefulWidget {
   const AiChatScreen({super.key});
@@ -47,13 +53,13 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
   void _jump() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
-        _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+        _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 260), curve: Curves.easeOut);
       }
     });
   }
 
   void _openCart() {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartScreen(cart: AiBridge.cart, orders: AiBridge.orders, drivers: AiBridge.drivers)));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartScreen(cart: AiBridge.cart, orders: AiBridge.orders)));
   }
 
   Future<void> _send([String? preset]) async {
@@ -101,50 +107,220 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
     return hit.isEmpty ? null : hit.first;
   }
 
-  Widget _productCard(Map<String, dynamic> it) {
-    final id = (it['id'] ?? it['product_id'] ?? '') as String;
-    final p = _lookup(id);
-    final name = (p?.name ?? it['name'] ?? 'منتج') as String;
-    final price = (p?.price ?? (it['price'] as num?)?.toDouble() ?? 0);
-    final unit = (p?.unit ?? it['unit'] ?? '') as String;
-    final img = p?.imageUrl;
+  // سبب غياب الصورة: image_url مخزنة كرابط أو base64، وقائمة المنتجات
+  // تعرضها عبر ProductImage الذي يفك base64، بينما كانت المحادثة تستخدم
+  // Image.network مباشرة فتفشل مع base64 وتظهر أيقونة الحقيبة.
+  // الإصلاح: أخذ الصورة من المنتج أو من بيانات البطاقة، تطبيعها،
+  // وعرضها بنفس ProductImage المستخدم في قائمة المنتجات.
+  String? _imgSrc(Map<String, dynamic> it, Product? p) {
+    var s = (p?.imageUrl ?? it['image_url'] ?? it['imageUrl'] ?? it['image'] ?? '').toString().trim();
+    if (s.isEmpty) return null;
+    if (s.startsWith('data:') && s.contains(',')) s = s.substring(s.indexOf(',') + 1);
+    return s;
+  }
+
+  Widget _avatar(double size, {double icon = 18}) {
     return Container(
-      width: 150,
-      margin: const EdgeInsets.only(left: 8),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.divider)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: SizedBox(
-            width: 130,
-            height: 90,
-            child: img != null && img.isNotEmpty
-                ? Image.network(img, fit: BoxFit.cover, errorBuilder: (_, _, _) => Container(color: AppColors.background, child: Icon(Icons.shopping_bag_outlined, color: AppColors.primary)))
-                : Container(color: AppColors.background, child: Icon(Icons.shopping_bag_outlined, color: AppColors.primary)),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark], begin: Alignment.topRight, end: Alignment.bottomLeft),
+        borderRadius: BorderRadius.circular(size * 0.36),
+        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
+      ),
+      child: Icon(Icons.auto_awesome_rounded, color: Colors.white, size: icon),
+    );
+  }
+
+  Widget _ring(double s, double a) => Container(
+        width: s,
+        height: s,
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: a), width: 16)),
+      );
+
+  Widget _header() {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(colors: [AppColors.primaryDark, AppColors.primary, _rose], begin: Alignment.topRight, end: Alignment.bottomLeft),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
+      ),
+      child: Stack(
+        children: [
+          PositionedDirectional(top: -48, end: -28, child: _ring(132, 0.14)),
+          PositionedDirectional(bottom: -62, start: 64, child: _ring(112, 0.10)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 10, 16, 20),
+            child: Row(
+              children: [
+                const BackButton(color: Colors.white),
+                Container(
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(19), border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.4)),
+                  child: _avatar(46, icon: 24),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('مساعد غنيمة', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, height: 1.1)),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF69F0AE), shape: BoxShape.circle)),
+                          const SizedBox(width: 6),
+                          Expanded(child: Text('متصل الآن • يبحث • يضيف للسلة حقيقةً • يتابع طلباتك', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, color: Colors.white.withValues(alpha: 0.9), fontSize: 12, fontWeight: FontWeight.w600))),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Material(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(14),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        _msgs.clear();
+                        _history.clear();
+                        _msgs.add(_Msg('ai', 'بدأنا من جديد! وش تبغى اليوم؟', DateTime.now()));
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(14),
+                    child: const Padding(padding: EdgeInsets.all(10), child: Icon(Icons.refresh_rounded, color: Colors.white, size: 21)),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-        const SizedBox(height: 4),
-        Text('$price ر.ي ${unit.isNotEmpty ? '• $unit' : ''}', textAlign: TextAlign.right, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary)),
-        const SizedBox(height: 8),
-        GestureDetector(
-          onTap: () {
-            if (p != null) {
-              AiBridge.cart.addQuantity(p, 1);
-              setState(() => _msgs.add(_Msg('ai', 'أضفت لك $name للسلة ✅', DateTime.now())));
-              _jump();
-            }
-          },
-          child: Container(
-            height: 32,
-            decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), borderRadius: BorderRadius.circular(10)),
-            alignment: Alignment.center,
-            child: Text('أضف للسلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+        ],
+      ),
+    );
+  }
+
+  Widget _welcome(List<String> chips) {
+    final icons = [Icons.local_offer_rounded, Icons.search_rounded, Icons.shopping_basket_rounded, Icons.favorite_rounded, Icons.receipt_long_rounded];
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _blush, width: 1.4),
+        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.09), blurRadius: 18, offset: const Offset(0, 6))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.waving_hand_rounded, color: AppColors.primary, size: 20),
+              const SizedBox(width: 8),
+              Text('كيف أقدر أخدمك؟', style: TextStyle(fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+            ],
           ),
-        ),
-      ]),
+          const SizedBox(height: 6),
+          Text('اسألني عن أي منتج أو عرض، أو خلّني أجهز لك طلبك كامل.', style: TextStyle(fontFamily: _f, color: AppColors.textSecondary, fontSize: 13, height: 1.45)),
+          const SizedBox(height: 13),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < chips.length; i++)
+                ActionChip(
+                  avatar: Icon(icons[i % icons.length], size: 17, color: AppColors.primary),
+                  label: Text(chips[i], style: TextStyle(fontFamily: _f, fontWeight: FontWeight.w700, color: AppColors.primaryDark, fontSize: 13)),
+                  backgroundColor: const Color(0xFFFFF1F6),
+                  side: const BorderSide(color: _blush),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
+                  onPressed: _busy ? null : () => _send(chips[i]),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _productCard(Map<String, dynamic> it) {
+    final id = (it['id'] ?? it['product_id'] ?? '').toString();
+    final p = _lookup(id);
+    final name = (p?.name ?? it['name'] ?? 'منتج').toString();
+    final price = (p?.price ?? (it['price'] as num?)?.toDouble() ?? 0);
+    final unit = (p?.unit ?? it['unit'] ?? '').toString();
+    final img = _imgSrc(it, p);
+    return Container(
+      width: 198,
+      margin: const EdgeInsets.only(left: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _blush, width: 1.3),
+        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.13), blurRadius: 16, offset: const Offset(0, 7))],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Stack(
+            children: [
+              SizedBox(
+                height: 120,
+                child: ProductImage(url: img, tint: _blush, fallbackIcon: Icons.shopping_bag_rounded, radius: 0, paddingFactor: 0.02),
+              ),
+              PositionedDirectional(
+                top: 10,
+                start: 10,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark]),
+                    borderRadius: BorderRadius.circular(99),
+                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 8, offset: const Offset(0, 3))],
+                  ),
+                  child: Text('${price.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: _f, color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+                ),
+              ),
+            ],
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(13, 10, 13, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontWeight: FontWeight.w900, fontSize: 15.5, color: AppColors.textPrimary)),
+                  const SizedBox(height: 3),
+                  if (unit.isNotEmpty) Text(unit, style: TextStyle(fontFamily: _f, color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () {
+                      if (p != null) {
+                        AiBridge.cart.addQuantity(p, 1);
+                        setState(() => _msgs.add(_Msg('ai', 'أضفت لك $name للسلة ✅', DateTime.now())));
+                        _jump();
+                      }
+                    },
+                    child: Container(
+                      height: 38,
+                      decoration: BoxDecoration(gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark]), borderRadius: BorderRadius.circular(14)),
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.add_shopping_cart_rounded, color: Colors.white, size: 17),
+                          const SizedBox(width: 6),
+                          Text('أضف للسلة', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -152,36 +328,133 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
     final cart = AiBridge.cart;
     final items = cart.items;
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.primary, width: 1.5)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(Icons.shopping_basket_rounded, size: 18, color: AppColors.primary),
-          const SizedBox(width: 8),
-          Text('سلتك الآن', textAlign: TextAlign.right, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-          const Spacer(),
-          Text('${cart.totalPrice.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w900, color: AppColors.primary)),
-        ]),
-        const SizedBox(height: 8),
-        if (items.isEmpty)
-          Text('سلتك فارغة حالياً.', textAlign: TextAlign.right, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary))
-        else
-          for (final it in items.take(6))
-            Padding(padding: const EdgeInsets.only(bottom: 4), child: Row(children: [
-              Expanded(child: Text(it.product.name, textAlign: TextAlign.right, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textPrimary))),
-              Text('×${it.quantity}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
-            ])),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: _openCart,
-          child: Container(
-            height: 40,
-            decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), borderRadius: BorderRadius.circular(12)),
-            alignment: Alignment.center,
-            child: Text('عرض السلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [Color(0xFFFFF1F6), Colors.white], begin: Alignment.topRight, end: Alignment.bottomLeft),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _blush, width: 1.3),
+        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.1), blurRadius: 14, offset: const Offset(0, 5))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark]), borderRadius: BorderRadius.circular(15)),
+                child: const Icon(Icons.shopping_basket_rounded, color: Colors.white, size: 23),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text('سلتك الآن', style: TextStyle(fontFamily: _f, fontWeight: FontWeight.w900, fontSize: 16, color: AppColors.textPrimary))),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(color: _blush, borderRadius: BorderRadius.circular(99)),
+                child: Text('${cart.totalPrice.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: _f, color: AppColors.primaryDark, fontWeight: FontWeight.w900, fontSize: 13)),
+              ),
+            ],
           ),
-        ),
-      ]),
+          const SizedBox(height: 12),
+          if (items.isEmpty)
+            Text('سلتك فارغة حالياً.', style: TextStyle(fontFamily: _f, color: AppColors.textSecondary, fontSize: 13))
+          else
+            for (final it in items.take(6))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    const Icon(Icons.check_circle_rounded, size: 16, color: AppColors.primary),
+                    const SizedBox(width: 7),
+                    Expanded(child: Text(it.product.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
+                    Text('×${it.quantity}', style: TextStyle(fontFamily: _f, fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+          const SizedBox(height: 12),
+          GestureDetector(
+            onTap: _openCart,
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(gradient: const LinearGradient(colors: [_rose, AppColors.primaryDark]), borderRadius: BorderRadius.circular(15)),
+              alignment: Alignment.center,
+              child: Text('عرض السلة', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bubble(_Msg m) {
+    final isUser = m.role == 'user';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 5, 16, 5),
+      child: Row(
+        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (!isUser) ...[_avatar(30, icon: 16), const SizedBox(width: 8)],
+          Flexible(
+            child: Container(
+              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.74),
+              padding: const EdgeInsets.fromLTRB(15, 11, 15, 8),
+              decoration: BoxDecoration(
+                gradient: isUser ? const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: Alignment.topRight, end: Alignment.bottomLeft) : null,
+                color: isUser ? null : AppColors.surface,
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(20),
+                  topRight: const Radius.circular(20),
+                  bottomLeft: Radius.circular(isUser ? 20 : 5),
+                  bottomRight: Radius.circular(isUser ? 5 : 20),
+                ),
+                border: isUser ? null : Border.all(color: _blush, width: 1.2),
+                boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: isUser ? 0.28 : 0.07), blurRadius: 12, offset: const Offset(0, 4))],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(m.text, style: TextStyle(fontFamily: _f, color: isUser ? Colors.white : AppColors.textPrimary, fontSize: 15, height: 1.55, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(_time(m.at), style: TextStyle(fontFamily: _f, fontSize: 10.5, fontWeight: FontWeight.w600, color: isUser ? Colors.white.withValues(alpha: 0.75) : AppColors.textSecondary)),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _typing() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+      child: Row(
+        children: [
+          _avatar(30, icon: 16),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: _blush, width: 1.2)),
+            child: AnimatedBuilder(
+              animation: _pulse,
+              builder: (_, _) => Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) const SizedBox(width: 5),
+                    Opacity(
+                      opacity: 0.35 + 0.65 * ((_pulse.value + i / 3) % 1),
+                      child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle)),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -191,156 +464,85 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Column(children: [
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
-            ),
-            child: Row(children: [
-              const BackButton(color: Colors.white),
-              Container(
-                width: 42, height: 42,
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), shape: BoxShape.circle),
-                child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('مساعد غنيمة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                Text('يبحث • يضيف للسلة حقيقةً • يتابع طلباتك', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 11)),
-              ])),
-            ]),
-          ),
-          Expanded(
-            child: ListView.builder(
-              controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              itemCount: _msgs.length + (_busy ? 1 : 0),
-              itemBuilder: (c, i) {
-                if (i == _msgs.length) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(children: [
-                      Container(width: 30, height: 30, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), shape: BoxShape.circle), child: Icon(Icons.auto_awesome_rounded, size: 15, color: AppColors.primary)),
-                      const SizedBox(width: 8),
-                      FadeTransition(opacity: _pulse, child: Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle))),
-                      const SizedBox(width: 4),
-                      FadeTransition(opacity: _pulse, child: Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.6), shape: BoxShape.circle))),
-                      const SizedBox(width: 4),
-                      FadeTransition(opacity: _pulse, child: Container(width: 7, height: 7, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.3), shape: BoxShape.circle))),
-                    ]),
-                  );
-                }
-                final m = _msgs[i];
-                final isUser = m.role == 'user';
-                if (m.kind == 'cards') {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: SizedBox(height: 210, child: ListView(scrollDirection: Axis.horizontal, children: [for (final it in m.items) _productCard(it)])),
-                  );
-                }
-                if (m.kind == 'cart') {
-                  return Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: _cartCard());
-                }
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Row(
-                    mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (!isUser)
-                        Container(width: 30, height: 30, decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), shape: BoxShape.circle), child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 15)),
-                      if (!isUser) const SizedBox(width: 8),
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                          decoration: BoxDecoration(
-                            gradient: isUser ? LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]) : null,
-                            color: isUser ? null : AppColors.surface,
-                            borderRadius: BorderRadius.only(
-                              topLeft: const Radius.circular(18),
-                              topRight: const Radius.circular(18),
-                              bottomLeft: Radius.circular(isUser ? 18 : 4),
-                              bottomRight: Radius.circular(isUser ? 4 : 18),
-                            ),
-                            border: isUser ? null : Border.all(color: AppColors.divider),
-                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 3))],
+        child: Column(
+          children: [
+            _header(),
+            Expanded(
+              child: Stack(
+                children: [
+                  PositionedDirectional(top: 26, end: -72, child: Container(width: 190, height: 190, decoration: BoxDecoration(shape: BoxShape.circle, color: _blush.withValues(alpha: 0.5)))),
+                  PositionedDirectional(bottom: 36, start: -84, child: Container(width: 214, height: 214, decoration: BoxDecoration(shape: BoxShape.circle, color: _blush.withValues(alpha: 0.38)))),
+                  ListView.builder(
+                    controller: _scroll,
+                    padding: const EdgeInsets.only(top: 8, bottom: 10),
+                    itemCount: _msgs.length + (_busy ? 1 : 0) + (_msgs.length <= 1 ? 1 : 0),
+                    itemBuilder: (c, i) {
+                      if (_msgs.length <= 1 && i == _msgs.length) return _welcome(chips);
+                      if (i >= _msgs.length) return _typing();
+                      final m = _msgs[i];
+                      if (m.kind == 'cards') {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: SizedBox(
+                            height: 264,
+                            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [for (final it in m.items) _productCard(it)]),
                           ),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                            Text(m.text, textAlign: TextAlign.right, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, height: 1.65, color: isUser ? Colors.white : AppColors.textPrimary)),
-                            const SizedBox(height: 4),
-                            Text(_time(m.at), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 9.5, color: isUser ? Colors.white70 : AppColors.textSecondary)),
-                          ]),
-                        ),
+                        );
+                      }
+                      if (m.kind == 'cart') {
+                        return Padding(padding: const EdgeInsets.fromLTRB(54, 6, 16, 6), child: _cartCard());
+                      }
+                      return _bubble(m);
+                    },
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              margin: const EdgeInsets.fromLTRB(14, 6, 14, 12),
+              padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: _blush, width: 1.4),
+                boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.16), blurRadius: 20, offset: const Offset(0, 7))],
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _ctrl,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _send(),
+                      style: TextStyle(fontFamily: _f, fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                      decoration: InputDecoration(
+                        hintText: 'اكتب طلبك أو سؤالك...',
+                        hintStyle: TextStyle(fontFamily: _f, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+                        border: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       ),
-                      if (isUser) const SizedBox(width: 8),
-                      if (isUser)
-                        Container(width: 30, height: 30, decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), shape: BoxShape.circle), child: Icon(Icons.person_rounded, size: 16, color: AppColors.primary)),
-                    ],
+                    ),
                   ),
-                );
-              },
-            ),
-          ),
-          if (_msgs.length <= 1)
-            SizedBox(
-              height: 44,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: chips.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (c, i) => GestureDetector(
-                  onTap: () => _send(chips[i]),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.divider)),
-                    child: Text(chips[i], style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                  GestureDetector(
+                    onTap: _busy ? null : () => _send(),
+                    child: Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: _busy ? [AppColors.textSecondary, AppColors.textSecondary] : [_rose, AppColors.primaryDark], begin: Alignment.topRight, end: Alignment.bottomLeft),
+                        shape: BoxShape.circle,
+                        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, 4))],
+                      ),
+                      child: _busy
+                          ? const Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                          : const Icon(Icons.send_rounded, color: Colors.white, size: 21),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
-          Container(
-            margin: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.divider),
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 4))],
-            ),
-            child: Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _ctrl,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => _send(),
-                  textAlign: TextAlign.right,
-                  style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, color: AppColors.textPrimary),
-                  decoration: InputDecoration(
-                    hintText: 'اكتب طلبك أو سؤالك...',
-                    hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary),
-                    border: InputBorder.none,
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: _busy ? null : () => _send(),
-                child: Container(
-                  width: 42, height: 42,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: _busy ? [AppColors.textSecondary, AppColors.textSecondary] : [AppColors.primary, AppColors.primaryDark]),
-                    shape: BoxShape.circle,
-                  ),
-                  child: _busy
-                      ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-                ),
-              ),
-            ]),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
