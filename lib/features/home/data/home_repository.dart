@@ -33,7 +33,7 @@ class MockHomeRepository implements HomeRepository {
 
   String _currentSignature() {
     final p = SupabaseService.cachedProducts
-        .map((e) => '${e.id}:${e.name}:${e.price}:${e.imageUrl}')
+        .map((e) => '${e.id}:${e.name}:${e.price}:${e.imageUrl}:${e.categoryId}')
         .join('|');
     final o = SupabaseService.cachedOffers
         .map((e) => '${e.id}:${e.title}:${e.discountPercent}:${e.imageUrl}:${e.endAt}')
