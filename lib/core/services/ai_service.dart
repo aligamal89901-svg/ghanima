@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'ai_bridge.dart';
 import 'push_service.dart';
-import 'supabase_service.dart';
+import 'supabase_service.dart';import '../branch_service.dart';
 
 class AiReply {
   final String reply;
@@ -102,7 +102,7 @@ class AiService {
       body: {
         'message': message,
         'history': history,
-        'device_id': deviceId,
+        'device_id': deviceId,            'branch_id': BranchService.selectedId,
         'cart': _cartSnapshot(),
         'favorites': _favSnapshot(),
       },
