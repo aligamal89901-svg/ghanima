@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ghanima/features/auth/presentation/screens/auth_screen.dart';
 import 'package:ghanima/features/orders/data/models/order_model.dart';
 import 'package:ghanima/features/splash/presentation/screens/placeholder_screen.dart';
 import 'package:ghanima/main.dart'; import 'package:shared_preferences/shared_preferences.dart'; import 'package:supabase_flutter/supabase_flutter.dart';
@@ -17,7 +16,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await Supabase.initialize(url: 'https://example.supabase.co', anonKey: 'test-anon-key');
   });
-  testWidgets('Splash navigates to Auth and Google shows unavailable message',
+  testWidgets('Splash navigates to branch selection',
       (tester) async {
     _usePhoneScreen(tester);
     await tester.pumpWidget(MyApp());
@@ -25,16 +24,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.byType(AuthScreen), findsOneWidget);
-
-    await tester.tap(find.text('تسجيل الدخول باستخدام Google'));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
-
-    expect(
-      find.text('تسجيل الدخول عبر Google غير متوفر حاليًا. يمكنك المتابعة كضيف.'),
-      findsOneWidget,
-    );
+    expect(find.text('اختر الفرع'), findsOneWidget);
   });
 
   testWidgets('Placeholder screen shows success message', (tester) async {
