@@ -80,7 +80,7 @@ class StoreInfo {
 
   /// البيانات الافتراضية (تُستخدم كخطة بديلة عند انقطاع الإنترنت)
   static StoreInfo current = StoreInfo(
-    name: '${AppConstants.storeName}',
+    name: AppConstants.storeName,
     tagline: 'كل اللي تحتاجه، أقرب لك.',
     address: 'حضرموت - مديرية القطن - ${AppConstants.branchShortName} - عرض الشارع العام',
     mapUrl: 'https://maps.app.goo.gl/fzFHnoFKUYU21r6F9',
