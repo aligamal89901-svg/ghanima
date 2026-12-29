@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'theme/app_theme.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';import 'package:lottie/lottie.dart';
 
 class BranchInfo {
   String get shortName => name;
@@ -127,7 +127,7 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.storefront, size: 64),
+                Lottie.asset('assets/animations/map-pin.json', width: 80, height: 80, repeat: true),
                 const SizedBox(height: 16),
                 const Text(
                   'اختر الفرع',
