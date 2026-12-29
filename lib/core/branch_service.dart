@@ -148,12 +148,12 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
                       child: ListTile(
                         leading: b.logoUrl.isEmpty
                             ? const Icon(Icons.store, size: 36)
-                            : Image.asset(
+                            : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(
                                 b.logoUrl,
                                 width: 44,
-                                height: 44,
+                                height: 44, fit: BoxFit.cover,
                                 errorBuilder: (_, _, _) =>
-                                    const Icon(Icons.store, size: 36),
+                                    const Icon(Icons.store, size: 36)),
                               ),
                         title: Text(
                           b.displayName,
