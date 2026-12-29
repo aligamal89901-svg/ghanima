@@ -45,6 +45,7 @@ flutter:
 
   assets:
     - assets/animations/splash/splash_animation.json
+    - assets/animations/map-pin.json
     - assets/images/
 
   fonts:
