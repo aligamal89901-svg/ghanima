@@ -406,7 +406,7 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ),
           GestureDetector(
-            onTap: () => _scrollOffersForward(MediaQuery.of(context).size.width - 60),
+            onTap: () => _scrollOffersForward(MediaQuery.of(context).size.width - 20),
             child: Container(
               width: 44,
               height: 44,

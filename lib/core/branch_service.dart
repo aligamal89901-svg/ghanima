@@ -35,7 +35,7 @@ class BranchInfo {
 class BranchService {
   static int selectedId = 1;
   static List<BranchInfo> branches = const [
-    BranchInfo(1, 'غنيمة', logoUrl: 'assets/images/store_logo.png'),
+    BranchInfo(1, 'تموينات غنيمة', logoUrl: 'assets/images/store_logo.png'),
     BranchInfo(
       2,
       'تموينات بحران',

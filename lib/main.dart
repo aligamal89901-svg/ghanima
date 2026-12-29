@@ -91,7 +91,7 @@ class MyApp extends StatelessWidget {
       listenable: ThemeController.instance,
       builder: (context, child) => MaterialApp(
         navigatorKey: AiBridge.navKey,
-        title: AppConstants.storeName,
+        title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
