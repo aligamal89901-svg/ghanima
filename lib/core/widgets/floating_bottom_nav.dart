@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_constants.dart';
 import 'package:flutter/services.dart';
 import '../../../features/cart/cart_controller.dart';
 import '../theme/app_theme.dart';
@@ -29,7 +30,7 @@ class FloatingBottomNav extends StatelessWidget {
     FloatingTab(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long, label: 'طلباتي'),
     FloatingTab(icon: Icons.request_quote_outlined, activeIcon: Icons.request_quote, label: 'عرض سعر'),
     FloatingTab(icon: Icons.person_outline, activeIcon: Icons.person, label: 'الحساب'),
-    FloatingTab(icon: Icons.auto_awesome_mosaic_outlined, activeIcon: Icons.auto_awesome_mosaic, label: 'غنيمة'),
+    FloatingTab(icon: Icons.auto_awesome_mosaic_outlined, activeIcon: Icons.auto_awesome_mosaic, label: AppConstants.branchShortName),
   ];
 
   FloatingBottomNav({

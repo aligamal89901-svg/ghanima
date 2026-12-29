@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../../../../core/app_constants.dart';
 
 class StoreShift {
   final String label;
@@ -79,9 +80,9 @@ class StoreInfo {
 
   /// البيانات الافتراضية (تُستخدم كخطة بديلة عند انقطاع الإنترنت)
   static StoreInfo current = StoreInfo(
-    name: 'تموينات غنيمة',
+    name: '${AppConstants.storeName}',
     tagline: 'كل اللي تحتاجه، أقرب لك.',
-    address: 'حضرموت - مديرية القطن - غنيمة - عرض الشارع العام',
+    address: 'حضرموت - مديرية القطن - ${AppConstants.branchShortName} - عرض الشارع العام',
     mapUrl: 'https://maps.app.goo.gl/fzFHnoFKUYU21r6F9',
     shopPhone: '967776085405',
     politeNote: 'يرجى عدم الإزعاج خارج أوقات العمل.',

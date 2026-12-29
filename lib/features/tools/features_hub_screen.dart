@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_constants.dart';
 import '../../core/services/ai_bridge.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/ghanima_mascot.dart';
@@ -64,7 +65,7 @@ class _FeaturesHubScreenState extends State<FeaturesHubScreen> with SingleTicker
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('ميزات غنيمة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+                        Text('ميزات ${AppConstants.branchShortName}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
                         const SizedBox(height: 4),
                         Text('أدوات تسوّق ذكية تعيش معك يومياً', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white.withValues(alpha: 0.85))),
                       ],

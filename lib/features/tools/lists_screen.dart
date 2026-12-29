@@ -148,7 +148,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
             margin: const EdgeInsets.only(left: 8),
             child: ToolsUi.card(
               onTap: () async {
-                await FeatureService.addListItem(widget.list['id'] as String, {'product_id': p.id, 'name': p.name, 'price': p.price, 'unit': p.unit, 'qty': 1});
+                await FeatureService.addListItem(widget.list['id'] as String, {'product_id': p.id, 'name': p.name, 'price': p.price, 'unit': p.unit, 'image_url': p.imageUrl, 'qty': 1});
                 _load();
               },
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

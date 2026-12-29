@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_constants.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/services/ai_bridge.dart';
@@ -76,7 +77,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
                   ),
                   const SizedBox(width: 10),
                   GestureDetector(
-                    onTap: () => Share.share('انضم لسلة مشتريات البيت في غنيمة — أدخل الكود: ${cart.familyCode}'),
+                    onTap: () => Share.share('انضم لسلة مشتريات البيت في ${AppConstants.branchShortName} — أدخل الكود: ${cart.familyCode}'),
                     child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(10)), child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.share_rounded, size: 15, color: Colors.white), const SizedBox(width: 6), Text('مشاركة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white))])),
                   ),
                 ]),

@@ -60,7 +60,7 @@ class _QuotesScreenState extends State<QuotesScreen> {
       steps: [
         TourStep(
           title: 'مرحبًا بك في عروض الأسعار',
-          description: 'هنا تجهّز قائمة بأصناف تموينات غنيمة وأسعارها، وتحفظها لتعود إليها متى شئت، وتشاركها كصورة أو ملف PDF مع من تريد.',
+          description: 'هنا تجهّز قائمة بأصناف ${AppConstants.storeName} وأسعارها، وتحفظها لتعود إليها متى شئت، وتشاركها كصورة أو ملف PDF مع من تريد.',
         ),
         TourStep(
           key: _newQuoteKey,

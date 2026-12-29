@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/ai_bridge.dart';
 import '../../core/services/ai_service.dart';
@@ -7,7 +8,7 @@ import '../../core/widgets/product_image.dart';
 import '../../features/cart/presentation/screens/cart_screen.dart';
 import '../../features/home/data/models/product.dart';
 
-// هوية مساعد غنيمة: وردي / عنابي (نفس ألوان العلامة)
+// هوية مساعد ${AppConstants.branchShortName}: وردي / عنابي (نفس ألوان العلامة)
 const _rose = Color(0xFFE91E63);
 const _pink = Color(0xFFC2185B);
 const _burgundy = Color(0xFF8E1043);
@@ -130,7 +131,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
         borderRadius: BorderRadius.circular(size * 0.36),
         boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
       ),
-      child: Padding(padding: EdgeInsets.all(size * 0.045), child: ClipRRect(borderRadius: BorderRadius.circular(size * 0.32), child: Image.asset('assets/images/store_logo.png', width: size, height: size, fit: BoxFit.cover, semanticLabel: 'شعار غنيمة'))),
+      child: Padding(padding: EdgeInsets.all(size * 0.045), child: ClipRRect(borderRadius: BorderRadius.circular(size * 0.32), child: Image.asset('assets/images/store_logo.png', width: size, height: size, fit: BoxFit.cover, semanticLabel: 'شعار ${AppConstants.branchShortName}'))),
     );
   }
 
@@ -165,7 +166,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('غنّوم • رفيق غنيمة', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, height: 1.1)),
+                      Text('غنّوم • رفيق ${AppConstants.branchShortName}', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, height: 1.1)),
                       const SizedBox(height: 4),
                       Row(
                         children: [

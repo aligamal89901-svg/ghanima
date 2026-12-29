@@ -1,4 +1,5 @@
 import 'dart:io';
+import '../../core/app_constants.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -76,7 +77,7 @@ class _InvoiceViewState extends State<InvoiceView> {
       final dir = await getTemporaryDirectory();
       final f = File('${dir.path}/invoice_${widget.inv['id']}.png');
       await f.writeAsBytes(bytes!.buffer.asUint8List());
-      await Share.shareXFiles([XFile(f.path)], text: 'فاتورة غنيمة ${widget.inv['order_id']}');
+      await Share.shareXFiles([XFile(f.path)], text: 'فاتورة ${AppConstants.branchShortName} ${widget.inv['order_id']}');
     } catch (e) {
       if (mounted) ToolsUi.toast(context, 'تعذر التصدير: $e');
     }
@@ -99,7 +100,7 @@ class _InvoiceViewState extends State<InvoiceView> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.primary.withValues(alpha: 0.3), width: 2)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [Icon(Icons.shopping_bag_rounded, size: 30, color: AppColors.primary), const SizedBox(width: 10), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p['store_name'] as String? ?? 'غنيمة للتموينات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary, fontFamily: AppTextStyles.fontFamily)), const Text('فاتورة ضريبية مبسطة', style: TextStyle(fontSize: 10, color: Colors.black54))])]),
+          Row(children: [Icon(Icons.shopping_bag_rounded, size: 30, color: AppColors.primary), const SizedBox(width: 10), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p['store_name'] as String? ?? '${AppConstants.branchShortName} للتموينات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.primary, fontFamily: AppTextStyles.fontFamily)), const Text('فاتورة ضريبية مبسطة', style: TextStyle(fontSize: 10, color: Colors.black54))])]),
           const Divider(height: 24),
           Text('رقم الطلب: ${widget.inv['order_id']}', style: const TextStyle(fontSize: 12, color: Colors.black87)),
           Text('التاريخ: ${p['date'] ?? ''}', style: const TextStyle(fontSize: 12, color: Colors.black87)),
@@ -117,7 +118,7 @@ class _InvoiceViewState extends State<InvoiceView> {
           const SizedBox(height: 8),
           Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)), child: Text(widget.inv['payment_method'] == 'credit' ? 'على الحساب (آجل موثق)' : widget.inv['payment_method'] == 'deposit' ? 'إيداع بنكي' : 'نقداً عند الاستلام', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.black87, fontFamily: AppTextStyles.fontFamily))),
           const SizedBox(height: 12),
-          const Text('شكراً لتسوقك من غنيمة', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.black54)),
+          Text('شكراً لتسوقك من ${AppConstants.branchShortName}', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.black54)),
         ]),
       ))),
     );

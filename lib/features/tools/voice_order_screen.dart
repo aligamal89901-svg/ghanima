@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'delivery_method_selector.dart';
 import 'package:flutter/material.dart';
 import '../../core/services/feature_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -16,6 +17,9 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
   Timer? _timer;
   bool _busy = false;
   String? _driverId;
+  String? _recordedPath;
+  int _recordedSeconds = 0;
+  String? _method;
   List<Map<String, dynamic>> _drivers = [];
 
   @override
@@ -57,22 +61,11 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
           }
           return;
         }
-        await FeatureService.stopAndUploadVoice(_path!, _seconds, driverId: _driverId);
-        if (mounted) {
-          setState(() { _path = null; _busy = false; });
-          ToolsUi.toast(context, _driverId == null ? 'وصل طلبك الصوتي للمتجر' : 'وصل طلبك الصوتي للمندوب المحدد');
-        }
-      }
-    } catch (e) {
-      if (_path != null) await FeatureService.cancelVoice(_path!);
-      if (mounted) {
-        setState(() { _path = null; });
-        ToolsUi.toast(context, 'تعذر التسجيل: $e');
-      }
-    }
-    if (mounted) setState(() => _busy = false);
+      await FeatureService.stopVoiceOnly();
+      setState(() { _recordedPath = _path; _recordedSeconds = _seconds; _method = null; _path = null; });
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إيقاف التسجيل، اختر طريقة الإرسال')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'تم إرسال طلبك الصوتي حسب اختيارك ✓' : 'تعذّر الإرسال، حاول مجدداً')));
   }
-
   @override
   Widget build(BuildContext context) {
     final recording = _path != null;
@@ -135,7 +128,15 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
               style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: recording ? const Color(0xFFD32F2F) : AppColors.textSecondary),
             ),
           ),
-        ],
+        
+          if (_recordedPath != null) ...[
+            const SizedBox(height: 20),
+            DeliveryMethodSelector(value: _method, onChanged: (v) => setState(() => _method = v)),
+            if (_method == DeliveryMethod.driver) const Text('اختر المندوب من القائمة أعلاه'),
+            SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: (_busy || _method == null) ? null : _sendRecorded, icon: const Icon(Icons.send_rounded), label: const Text('إرسال الطلب الصوتي'))),
+            TextButton(onPressed: () => setState(() { _recordedPath = null; _method = null; _seconds = 0; }), child: const Text('إلغاء التسجيل وإعادة المحاولة')),
+          ],
+,
       ),
     );
   }

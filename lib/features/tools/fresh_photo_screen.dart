@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'delivery_method_selector.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/ai_bridge.dart';
 import '../../core/services/feature_service.dart';
@@ -15,6 +16,7 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
   List<Map<String, dynamic>> _reqs = [];
   List<Map<String, dynamic>> _drivers = [];
   String? _driverId;
+  String? _method;
   bool _loading = true;
 
   @override
@@ -36,7 +38,7 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
 
   Future<void> _request(BuildContext ctx, String id, String name) async {
     final messenger = ScaffoldMessenger.of(ctx);
-    await FeatureService.requestFresh(id, name, driverId: _driverId);
+    await FeatureService.requestFresh(id, name, driverId: _driverId, method: _method ?? DeliveryMethod.admin);
     await _load();
     messenger.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
@@ -98,6 +100,8 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
                 ]),
               ])),
               const SizedBox(height: 12),
+          DeliveryMethodSelector(value: _method, onChanged: (v) => setState(() => _method = v)),
+          const SizedBox(height: 12),
               if (cartItems.isNotEmpty) ...[
                 Text('منتجات سلتي الحالية', style: ToolsUi.title),
                 const SizedBox(height: 8),

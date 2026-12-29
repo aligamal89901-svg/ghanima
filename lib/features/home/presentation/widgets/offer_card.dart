@@ -76,7 +76,7 @@ class _OfferCardState extends State<OfferCard> {
         child: GestureDetector(
           onTap: widget.onShopTap,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(24),
             child: Image.network(
               offer.imageUrl!,
               width: double.infinity,
@@ -102,7 +102,7 @@ class _OfferCardState extends State<OfferCard> {
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
             color: offer.colorEnd.withValues(alpha: 0.25),
@@ -111,7 +111,7 @@ class _OfferCardState extends State<OfferCard> {
           ),
         ],
       ),
-      child: Stack(
+      child: ClipRRect(borderRadius: BorderRadius.circular(24), child: Stack(
         children: [
           PositionedDirectional(
             top: -26,
@@ -337,7 +337,7 @@ class _Colon extends StatelessWidget {
           fontWeight: FontWeight.w700,
           color: Colors.white.withValues(alpha: 0.7),
         ),
-      ),
+      )),
     );
   }
 }

@@ -57,7 +57,7 @@ class FeatureService {
       }
       if (score > bestScore) {
         bestScore = score;
-        best = {'id': prod.id, 'name': prod.name, 'price': prod.price, 'unit': prod.unit};
+        best = {'id': prod.id, 'name': prod.name, 'price': prod.price, 'unit': prod.unit, 'product_id': prod.id, 'image_url': prod.imageUrl, 'imageUrl': prod.imageUrl};
       }
     }
     return bestScore >= 30 ? best : null;
@@ -78,6 +78,7 @@ class FeatureService {
       unit: (it['unit'] ?? '') as String,
       categoryId: '',
       description: '',
+        imageUrl: (it['image_url'] ?? it['imageUrl'] ?? it['image'] ?? '') as String,
     );
   }
 
@@ -118,13 +119,14 @@ class FeatureService {
     return path;
   }
 
-  static Future<void> stopAndUploadVoice(String path, int seconds, {String? driverId}) async {
+  static Future<void> stopVoiceOnly() async { try { try { await AudioRecorder().stop(); } catch (_) {} } catch (_) {} }
+  static Future<void> stopAndUploadVoice(String path, int seconds, {String? driverId, String method = 'driver'}) async {
     await AudioRecorder().stop();
     final id = 'V-${DateTime.now().millisecondsSinceEpoch}';
     final bytes = await File(path).readAsBytes();
     await c.storage.from('store-images').uploadBinary('voice/$id.m4a', bytes, fileOptions: const FileOptions(contentType: 'audio/mp4', upsert: true));
     final url = c.storage.from('store-images').getPublicUrl('voice/$id.m4a');
-    await c.from('voice_orders').insert({'id': id, 'device_id': await me(), 'audio_url': url, 'duration_sec': seconds, 'driver_id': driverId});
+    await c.from('voice_orders').insert({'id': id, 'device_id': await me(), 'audio_url': '''''url#delivery=$method'#delivery=$method'#delivery=$method'#delivery=$method'#delivery=$method', 'duration_sec': seconds, 'driver_id': method == 'driver' ? driverId : null});
   }
 
   static Future<void> cancelVoice(String path) async {
@@ -160,7 +162,7 @@ class FeatureService {
 
   static Future<void> requestFresh(String productId, String name, {String? driverId}) async {
     final id = await me();
-    await c.from('fresh_requests').insert({'device_id': id, 'product_id': productId, 'product_name': name, 'driver_id': driverId});
+    await c.from('fresh_requests').insert({'device_id': id, 'product_id': productId, 'product_name': name, 'driver_id': method == 'driver' ? driverId : null});
   }
 
   static Future<List<Map<String, dynamic>>> myFresh() async {

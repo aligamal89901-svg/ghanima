@@ -3,6 +3,7 @@ import 'theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 class BranchInfo {
+  String get shortName => name;
   String get displayName => id == 2 ? 'تموينات بحران' : 'تموينات غنيمة';
   final int id;
   final String name;

@@ -38,11 +38,6 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
   Timer? _guestTimer1;
   Timer? _guestTimer2;
 
-  static const List<String> _features = [
-    'منتجات طازجة يوميًا',
-    'أسعار عادلة وواضحة',
-    'خدمة سريعة ومحترمة',
-  ];
 
   @override
   void initState() {
@@ -146,7 +141,7 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
                     const SizedBox(height: 16),
                     _buildNameField(),
                     const SizedBox(height: 16),
-                    _buildChips(),
+                    
                     const SizedBox(height: 28),
                     _buildGoogleButton(),
                     const SizedBox(height: 12),
@@ -181,7 +176,7 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
         children: [
           Text(AppConstants.storeName, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 30, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
           const SizedBox(height: 6),
-          Text(AppConstants.storeTagline, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, color: AppColors.textSecondary)),
+          Text('سجّل دخولك للمتابعة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, color: AppColors.textSecondary)),
         ],
       ),
     );
@@ -204,18 +199,6 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.divider)),
           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: AppColors.primary, width: 1.6)),
         ),
-      ),
-    );
-  }
-
-  Widget _buildChips() {
-    return FadeTransition(
-      opacity: _phase(0.3, 0.8),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        alignment: WrapAlignment.center,
-        children: _features.map((feature) => _FeatureChip(label: feature)).toList(),
       ),
     );
   }
@@ -299,27 +282,3 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
   }
 }
 
-class _FeatureChip extends StatelessWidget {
-  final String label;
-  const _FeatureChip({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.divider),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.check, size: 14, color: AppColors.primary),
-          const SizedBox(width: 6),
-          Text(label, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.textSecondary)),
-        ],
-      ),
-    );
-  }
-}
