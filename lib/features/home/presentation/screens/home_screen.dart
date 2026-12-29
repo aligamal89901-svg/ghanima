@@ -479,7 +479,7 @@ class _HomeScreenState extends State<HomeScreen>
                     color: AppColors.primary.withValues(alpha: 0.08),
                     shape: BoxShape.circle,
                   ),
-                  child: isCloudEmpty ? const Icon(Icons.store_outlined, size: 40, color: AppColors.primary) : Lottie.asset('assets/animations/no_results_magnifying_radar.json', width: 72, height: 72, repeat: true, fit: BoxFit.contain, errorBuilder: (c, e, s) => const Icon(Icons.search_off, size: 40, color: AppColors.primary)),
+                  child: isCloudEmpty ? Icon(Icons.store_outlined, size: 40, color: AppColors.primary) : Lottie.asset('assets/animations/no_results_magnifying_radar.json', width: 72, height: 72, repeat: true, fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(Icons.search_off, size: 40, color: AppColors.primary)),
                 ),
                 const SizedBox(height: 12),
                 Text(
