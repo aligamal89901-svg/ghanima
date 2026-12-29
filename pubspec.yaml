@@ -50,6 +50,7 @@ flutter:
     - assets/animations/Shopping_bag.json
     - assets/animations/Order_success.json
     - assets/animations/no_results_magnifying_radar.json
+    - assets/animations/delivery_scooter_route.json
     - assets/images/
 
   fonts:
