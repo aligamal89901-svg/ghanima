@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'theme/app_theme.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';import 'package:lottie/lottie.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:lottie/lottie.dart';
 
 class BranchInfo {
   String get shortName => name;
@@ -112,8 +113,9 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
     await BranchService.select(b.id);
     await widget.onSelected(b.id);
     if (!mounted) return;
-    Navigator.of(context)
-        .pushReplacement(MaterialPageRoute(builder: (_) => widget.next));
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => widget.next));
   }
 
   @override
@@ -128,7 +130,12 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Lottie.asset('assets/animations/Shopping_bag.json', width: 80, height: 80, repeat: true),
+                Lottie.asset(
+                  'assets/animations/Shopping_bag.json',
+                  width: 190,
+                  height: 190,
+                  repeat: true,
+                ),
                 const SizedBox(height: 16),
                 const Text(
                   'اختر الفرع',
@@ -149,12 +156,16 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
                       child: ListTile(
                         leading: b.logoUrl.isEmpty
                             ? const Icon(Icons.store, size: 36)
-                            : ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(
-                                b.logoUrl,
-                                width: 44,
-                                height: 44, fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) =>
-                                    const Icon(Icons.store, size: 36)),
+                            : ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Image.asset(
+                                  b.logoUrl,
+                                  width: 44,
+                                  height: 44,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) =>
+                                      const Icon(Icons.store, size: 36),
+                                ),
                               ),
                         title: Text(
                           b.displayName,

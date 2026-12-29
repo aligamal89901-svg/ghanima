@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -165,22 +166,34 @@ class FeatureService {
     return List<Map<String, dynamic>>.from(r);
   }
 
+  // One shared recorder for start/stop/cancel. Creating a new
+  // AudioRecorder() per call stopped a different instance, so the real
+  // recording never finalised (no moov box) and uploads were unplayable.
+  static final AudioRecorder _recorder = AudioRecorder();
+
   static Future<String> startVoice() async {
-    final rec = AudioRecorder();
-    if (!await rec.hasPermission()) throw Exception('إذن الميكروفون مرفوض');
-    final dir = await getTemporaryDirectory();
-    final path =
-        '${dir.path}/voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
-    await rec.start(const RecordConfig(), path: path);
+    if (!await _recorder.hasPermission())
+      throw Exception('microphone permission denied');
+    if (await _recorder.isRecording()) await _recorder.stop();
+    var path = '';
+    if (!kIsWeb) {
+      final dir = await getTemporaryDirectory();
+      path = '${dir.path}/voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    }
+    await _recorder.start(
+      RecordConfig(
+        encoder: kIsWeb ? AudioEncoder.opus : AudioEncoder.aacLc,
+        bitRate: 128000,
+        sampleRate: 44100,
+        numChannels: 1,
+      ),
+      path: path,
+    );
     return path;
   }
 
   static Future<void> stopVoiceOnly() async {
-    try {
-      try {
-        await AudioRecorder().stop();
-      } catch (_) {}
-    } catch (_) {}
+    if (await _recorder.isRecording()) await _recorder.stop();
   }
 
   static Future<void> stopAndUploadVoice(
@@ -189,35 +202,51 @@ class FeatureService {
     String? driverId,
     String method = 'driver',
   }) async {
-    await AudioRecorder().stop();
+    String? recorded;
+    if (await _recorder.isRecording()) recorded = await _recorder.stop();
+    final source = (recorded != null && recorded.isNotEmpty) ? recorded : path;
+    if (source.isEmpty) throw StateError('voice file not found');
+    final file = XFile(source);
+    final bytes = await file.readAsBytes();
+    if (bytes.length < 1024) throw StateError('voice recording is empty');
+    final mime = file.mimeType ?? '';
+    final webm = kIsWeb || mime.contains('webm') || mime.contains('opus');
+    if (!webm) {
+      final head = String.fromCharCodes(bytes.take(8192));
+      final tail = String.fromCharCodes(
+        bytes.skip(bytes.length > 131072 ? bytes.length - 131072 : 0),
+      );
+      if (!head.contains('moov') && !tail.contains('moov')) {
+        throw StateError('voice file is incomplete, please record again');
+      }
+    }
+    final ext = webm ? 'webm' : 'm4a';
     final id = 'V-${DateTime.now().millisecondsSinceEpoch}';
-    final bytes = await File(path).readAsBytes();
+    final storagePath = 'voice/$id.$ext';
     await c.storage
         .from('store-images')
         .uploadBinary(
-          'voice/$id.m4a',
+          storagePath,
           bytes,
-          fileOptions: const FileOptions(
-            contentType: 'audio/mp4',
+          fileOptions: FileOptions(
+            contentType: webm ? 'audio/webm' : 'audio/mp4',
             upsert: true,
           ),
         );
-    final url = c.storage.from('store-images').getPublicUrl('voice/$id.m4a');
+    final url = c.storage.from('store-images').getPublicUrl(storagePath);
     await c.from('voice_orders').insert({
       'id': id,
       'device_id': await me(),
+      'driver_id': driverId,
       'audio_url': '$url#delivery=$method',
       'duration_sec': seconds,
-      'driver_id': method == 'driver' ? driverId : null,
+      'status': 'pending',
     });
   }
 
   static Future<void> cancelVoice(String path) async {
     try {
-      await AudioRecorder().stop();
-    } catch (_) {}
-    try {
-      File(path).deleteSync();
+      if (await _recorder.isRecording()) await _recorder.cancel();
     } catch (_) {}
   }
 

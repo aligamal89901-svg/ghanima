@@ -89,7 +89,22 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
       builder: (_) => Dialog(
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          child: Image.network(url),
+          child: InteractiveViewer(
+            child: Image.network(
+              url,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => const Padding(
+                padding: EdgeInsets.all(32),
+                child: Icon(Icons.broken_image_outlined, size: 48),
+              ),
+              loadingBuilder: (_, child, progress) => progress == null
+                  ? child
+                  : const Padding(
+                      padding: EdgeInsets.all(48),
+                      child: CircularProgressIndicator(),
+                    ),
+            ),
+          ),
         ),
       ),
     );
@@ -209,7 +224,11 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
                 const SizedBox(height: 12),
                 DeliveryMethodSelector(
                   value: _method,
-                  onChanged: (v) { setState(() { _method = v; }); },
+                  onChanged: (v) {
+                    setState(() {
+                      _method = v;
+                    });
+                  },
                 ),
                 const SizedBox(height: 12),
                 if (cartItems.isNotEmpty) ...[
