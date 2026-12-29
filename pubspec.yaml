@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  flutter_svg: ^2.0.10+1
   lottie: ^3.1.0
   font_awesome_flutter: ^11.0.0
   url_launcher: ^6.3.2
@@ -49,6 +50,7 @@ flutter:
     - assets/animations/map-pin.json
     - assets/animations/Welcome_Animation.json
     - assets/animations/Shopping_bag.json
+    - assets/images/google_g.svg
     - assets/animations/Order_success.json
     - assets/animations/no_results_magnifying_radar.json
     - assets/animations/delivery_scooter_route.json

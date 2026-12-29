@@ -4,6 +4,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/services/session_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/branch_service.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/widgets/shell_screen.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../drivers/drivers_controller.dart';
@@ -111,8 +113,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text(
-                          '\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0641\u064a \u0627\u0644\u063a\u0646\u064a\u0645\u0629',
+                        Text(BranchService.selectedId == 2 ? '\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0641\u064a \u0628\u062d\u0631\u0627\u0646' : '\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0641\u064a \u0627\u0644\u063a\u0646\u064a\u0645\u0629',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 21,
@@ -251,11 +252,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         const SizedBox(height: 14),
                         OutlinedButton.icon(
                           onPressed: _busy ? null : _onGooglePressed,
-                          icon: Icon(
-                            Icons.g_mobiledata_rounded,
-                            size: 24,
-                            color: AppColors.textPrimary,
-                          ),
+                          icon: SvgPicture.asset('assets/images/google_g.svg', width: 22, height: 22),
                           label: Text(
                             '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u062d\u0633\u0627\u0628 Google',
                             style: TextStyle(
