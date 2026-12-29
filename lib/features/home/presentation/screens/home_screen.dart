@@ -57,8 +57,8 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-    _products = _repository.getProducts();
-    _offers = _repository.getOffers();
+    _categories = _repository.getCategories(); _products = _repository.getProducts();
+    _offers = _repository.getOffers(); _lastSettingsSignature = ''; _applySeasonalOrder();
     _entranceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 700),
@@ -67,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen>
     widget.externalCategoryFilter?.addListener(_onExternalFilter);
     _repository.startAutoRefresh(_onCloudDataChanged);
     _applySeasonalOrder();
-    _seasonalTimer = Timer.periodic(const Duration(seconds: 5), (_) => _applySeasonalOrder());
+    _seasonalTimer = Timer.periodic(const Duration(seconds: 60), (_) => _applySeasonalOrder());
   }
 
   Future<void> _applySeasonalOrder() async {
@@ -91,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen>
         ));
       }
       setState(() {
-        _categories = next;
+        for (final c in base) { if (!next.any((e) => e.id == c.id)) next.add(Category(id: c.id, name: (names[c.id] as String?) ?? c.name, icon: c.icon, color: c.color)); } for (final e in names.entries) { if (!next.any((c) => c.id == e.key)) next.add(Category(id: e.key, name: (e.value as String?) ?? e.key, icon: Icons.category_outlined, color: AppColors.primary.withValues(alpha: 0.08))); } for (final p in _products) { final id = p.categoryId.trim(); if (id.isNotEmpty && !next.any((c) => c.id == id)) next.add(Category(id: id, name: (names[id] as String?) ?? byId[id]?.name ?? id, icon: byId[id]?.icon ?? Icons.category_outlined, color: byId[id]?.color ?? AppColors.primary.withValues(alpha: 0.08))); } _categories = next;
         if (_selectedCategoryId != null && !next.any((c) => c.id == _selectedCategoryId)) {
           _selectedCategoryId = null;
         }
@@ -113,8 +113,8 @@ class _HomeScreenState extends State<HomeScreen>
   void _onCloudDataChanged() {
     if (!mounted) return;
     setState(() {
-      _products = _repository.getProducts();
-      _offers = _repository.getOffers();
+      _categories = _repository.getCategories(); _products = _repository.getProducts();
+      _offers = _repository.getOffers(); _lastSettingsSignature = ''; _applySeasonalOrder();
     });
   }
 
@@ -239,7 +239,7 @@ class _HomeScreenState extends State<HomeScreen>
     final categoryById = {
       for (final category in _categories) category.id: category,
     };
-    final offerWidth = MediaQuery.of(context).size.width - 72;
+    final offerWidth = (MediaQuery.of(context).size.width - 32).clamp(0.0, 560.0);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -424,7 +424,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Widget _buildOffers(double offerWidth, Map<String, Category> categoryById) {
     return SizedBox(
-      height: offerWidth * 500 / 1200,
+      height: (offerWidth * 500 / 1200).clamp(172.0, 260.0),
       child: ListView(
         controller: _offersController,
         scrollDirection: Axis.horizontal,
