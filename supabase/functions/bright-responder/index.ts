@@ -62,13 +62,13 @@ const PROVIDERS = [
     name: "Gemini",
     url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
     key: () => Deno.env.get("GEMINI_API_KEY"),
-    models: ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"],
+    models: ["gemini-2.0-flash", "gemini-2.5-flash"],
   },
   {
     name: "Groq",
     url: "https://api.groq.com/openai/v1/chat/completions",
     key: () => Deno.env.get("GROQ_API_KEY"),
-    models: ["openai/gpt-oss-120b", "meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+    models: ["meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
   },
 ];
 
@@ -111,7 +111,7 @@ function fuzzySearch(rows: any[], query: string, limit = 8): any[] {
   return scored;
 }
 
-async function callLLM(messages: any[]) {
+// سرعة الرد: سباق متوازٍ بين أسرع نموذج من كل مزوّد (مهلة 8ث) بدل تجربة 6 نماذج بالتتابع بمهلة 15ث. async function tryModel(p: any, model: string, messages: any[]) { const key = p.key(); if (!key) throw new Error(p.name + " key missing"); const t0 = Date.now(); const res = await fetch(p.url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.4, max_tokens: 300 }), signal: AbortSignal.timeout(8000) }); const txt = await res.text(); console.log(`${p.name}/${model} -> ${res.status} in ${Date.now() - t0}ms`); if (!res.ok) throw new Error(`${p.name}/${model}: ${res.status} ${txt.slice(0, 120)}`); const j = JSON.parse(txt); return { provider: `${p.name}/${model}`, msg: j.choices[0].message }; } async function callLLM(messages: any[]) { try { return await Promise.any(PROVIDERS.map((p) => tryModel(p, p.models[0], messages))); } catch (e) { lastErr = String(e); return await Promise.any(PROVIDERS.flatMap((p) => p.models.slice(1).map((m) => tryModel(p, m, messages)))); } } async function callLLMSequentialUnused(messages: any[]) {
   for (const p of PROVIDERS) {
     const key = p.key();
     if (!key) { lastErr = `${p.name}: key missing`; console.log(lastErr); continue; }
@@ -196,7 +196,7 @@ Deno.serve(async (req) => {   if (req.method === "OPTIONS") {     return new Res
     const messages: any[] = [
       { role: "system", content: buildSystem(branchId) },
       { role: "system", content: contextMsg },
-      ...history.map((m: any) => ({ role: m.role, content: m.content })),
+      ...history.slice(-6).map((m: any) => ({ role: m.role, content: m.content })),
       { role: "user", content: message },
     ];
 
@@ -204,7 +204,7 @@ Deno.serve(async (req) => {   if (req.method === "OPTIONS") {     return new Res
     let assistantMsg = r1.msg;
     const directives: any[] = [];
 
-    for (let i = 0; i < 4 && assistantMsg.tool_calls && assistantMsg.tool_calls.length > 0; i++) {
+    for (let i = 0; i < 2 && assistantMsg.tool_calls && assistantMsg.tool_calls.length > 0; i++) {
       messages.push(assistantMsg);
       for (const tc of assistantMsg.tool_calls) {
         const args = JSON.parse(tc.function.arguments || "{}");
@@ -224,7 +224,7 @@ Deno.serve(async (req) => {   if (req.method === "OPTIONS") {     return new Res
 
     const content = assistantMsg.content || "";
     console.log(`DONE in ${Date.now() - t0}ms via ${r1.provider}`);
-    return new Response(JSON.stringify({ reply: content, directives, provider: r1.provider }), {
+    return new Response(JSON.stringify({ reply: content, directives, provider: r1.provider, ms: Date.now() - t0 }), {
       headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
     });
   } catch (e: any) {
