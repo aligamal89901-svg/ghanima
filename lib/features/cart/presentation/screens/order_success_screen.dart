@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/ghanima_mascot.dart';
 import '../../../../core/widgets/micro.dart';
@@ -22,14 +23,18 @@ class OrderSuccessScreen extends StatefulWidget {
   State<OrderSuccessScreen> createState() => _OrderSuccessScreenState();
 }
 
-class _OrderSuccessScreenState extends State<OrderSuccessScreen> with SingleTickerProviderStateMixin {
+class _OrderSuccessScreenState extends State<OrderSuccessScreen> with TickerProviderStateMixin {
   late AnimationController _controller;
+  late AnimationController _lottieController;
+  bool _showTracking = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
     _controller.forward();
+    _lottieController = AnimationController(vsync: this);
+    _lottieController.addListener(_onLottieTick);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) BurstOverlay.show(context);
     });
@@ -38,7 +43,25 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> with SingleTick
   @override
   void dispose() {
     _controller.dispose();
+    _lottieController.dispose();
     super.dispose();
+  }
+
+  void _onLottieLoaded(LottieComposition composition) {
+    _lottieController.duration = composition.duration;
+    if (composition.duration <= const Duration(seconds: 1)) {
+      if (mounted && !_showTracking) setState(() => _showTracking = true);
+    }
+    _lottieController.forward(from: 0);
+  }
+
+  void _onLottieTick() {
+    final duration = _lottieController.duration;
+    if (duration == null || _showTracking || !mounted) return;
+    final remaining = duration * (1 - _lottieController.value);
+    if (remaining <= const Duration(seconds: 1)) {
+      setState(() => _showTracking = true);
+    }
   }
 
   void _openTracking() {
@@ -66,7 +89,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> with SingleTick
               children: [
                 ScaleTransition(
                   scale: CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-                  child: const GhanimaMascot(size: 150, mood: MascotMood.happy),
+                  child: Lottie.asset('assets/animations/Order_success.json', width: 150, height: 150, fit: BoxFit.contain, controller: _lottieController, onLoaded: _onLottieLoaded, errorBuilder: (c, e, s) { WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted && !_showTracking) setState(() => _showTracking = true); }); return const GhanimaMascot(size: 150, mood: MascotMood.happy); }),
                 ),
                 const SizedBox(height: 20),
                 Text('تم استلام طلبك!', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
@@ -86,6 +109,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> with SingleTick
                 const SizedBox(height: 10),
                 Text('سيتم تجهيز طلبك للاستلام.', textAlign: TextAlign.center, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, color: AppColors.textSecondary, height: 1.6)),
                 const SizedBox(height: 28),
+            AnimatedOpacity(opacity: _showTracking ? 1 : 0, duration: const Duration(milliseconds: 300), child: IgnorePointer(ignoring: !_showTracking, child:
                 Pressable(
                   onTap: _openTracking,
                   child: Container(
@@ -100,7 +124,8 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> with SingleTick
                     child: const Text('تتبع الطلب', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
                   ),
                 ),
-                const SizedBox(height: 12),
+                )),
+            const SizedBox(height: 12),
                 Pressable(
                   onTap: _goHome,
                   child: Container(

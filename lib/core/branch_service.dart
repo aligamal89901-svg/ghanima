@@ -127,7 +127,7 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Lottie.asset('assets/animations/map-pin.json', width: 80, height: 80, repeat: true),
+                Lottie.asset('assets/animations/Shopping_bag.json', width: 80, height: 80, repeat: true),
                 const SizedBox(height: 16),
                 const Text(
                   'اختر الفرع',

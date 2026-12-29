@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import '../../core/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/services/ai_bridge.dart';
@@ -217,7 +218,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
         children: [
           Row(
             children: [
-              const Icon(Icons.waving_hand_rounded, color: _pink, size: 20),
+              Lottie.asset('assets/animations/Welcome_Animation.json', width: 64, height: 64, repeat: true, fit: BoxFit.contain, errorBuilder: (c, e, s) => const Icon(Icons.waving_hand_rounded, color: _pink, size: 20)),
               const SizedBox(width: 8),
               Text('أنا غنّوم، كيف أخدمك؟', style: TextStyle(fontFamily: _f, fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
             ],

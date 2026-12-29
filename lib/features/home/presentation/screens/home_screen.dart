@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import '../../../../core/branch_service.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/services/supabase_service.dart';
@@ -472,16 +473,13 @@ class _HomeScreenState extends State<HomeScreen>
               children: [
                 Container(
                   width: 88,
-                  height: 88,
+                    height: 88,
+                    alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.08),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
-                    isCloudEmpty ? Icons.store_outlined : Icons.search_off,
-                    size: 40,
-                    color: AppColors.primary,
-                  ),
+                  child: isCloudEmpty ? Icon(Icons.store_outlined, size: 40, color: AppColors.primary) : Lottie.asset('assets/animations/no_results_magnifying_radar.json', width: 72, height: 72, repeat: true, fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(Icons.search_off, size: 40, color: AppColors.primary)),
                 ),
                 const SizedBox(height: 12),
                 Text(
