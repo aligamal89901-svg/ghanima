@@ -69,8 +69,9 @@ class BranchService {
           .where((b) => b.name.isNotEmpty)
           .toList();
       if (list.isNotEmpty) branches = list;
-      if (!branches.any((b) => b.id == selectedId))
+      if (!branches.any((b) => b.id == selectedId)) {
         selectedId = branches.first.id;
+      }
       ThemeController.instance.setBranch(selectedId);
     } catch (_) {}
   }
