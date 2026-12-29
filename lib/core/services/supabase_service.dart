@@ -33,7 +33,7 @@ class SupabaseService {
   }
 
   static Future<List<Product>> fetchProducts() async {
-    final response = await client.from('products').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').order('created_at', ascending: false);
+    final response = await client.from('products').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').eq('is_hidden', false).order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
     return [
       for (final r in rows)
@@ -44,7 +44,7 @@ class SupabaseService {
           unit: (r['unit'] as String?) ?? '',
           categoryId: r['category_id'] as String,
           description: (r['description'] as String?) ?? '',
-          imageUrl: r['image_url'] as String?,
+          imageUrl: r['image_url'] as String?, isOutOfStock: r['is_out_of_stock'] == true,
         ),
     ];
   }

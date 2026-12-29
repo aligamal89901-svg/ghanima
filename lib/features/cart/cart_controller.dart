@@ -134,7 +134,7 @@ class CartController extends ChangeNotifier {
   void add(Product product) => addQuantity(product, 1);
 
   void addQuantity(Product product, int quantity) {
-    if (quantity <= 0) return;
+    if (quantity <= 0 || product.isOutOfStock) return;
     if (isFamily) {
       _familyAdd(product, quantity);
       return;

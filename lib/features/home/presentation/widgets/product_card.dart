@@ -126,11 +126,11 @@ class ProductCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                _AddControl(
+                if (product.isOutOfStock) const Text('نفدت الكمية', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFD32F2F))), _AddControl(
                   cart: cart,
                   product: product,
                   quantity: quantity,
-                  onAdd: () => onAdded?.call(product),
+                  onAdd: () { if (product.isOutOfStock) { ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(const SnackBar(content: Text('نفدت الكمية — لا يمكن طلب هذا المنتج حالياً', style: TextStyle(fontFamily: AppTextStyles.fontFamily)))); return; } onAdded?.call(product); },
                 ),
               ],
             ),

@@ -51,7 +51,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     super.dispose();
   }
 
-  void _addToCart() {
+  void _addToCart() { if (widget.product.isOutOfStock) { ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(const SnackBar(content: Text('نفدت الكمية — لا يمكن طلب هذا المنتج حالياً', style: TextStyle(fontFamily: AppTextStyles.fontFamily)))); return; }
     widget.cart.addQuantity(widget.product, _quantity);
     setState(() {
       _justAdded = true;
