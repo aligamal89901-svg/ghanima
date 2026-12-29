@@ -569,7 +569,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Lottie.asset('assets/animations/delivery_scooter_route.json', width: 52, height: 36, repeat: true, fit: BoxFit.contain, errorBuilder: (c, e, s) => const Icon(Icons.delivery_dining_outlined, color: AppColors.primary, size: 20)),
+            child: Lottie.asset('assets/animations/delivery_scooter_route.json', width: 52, height: 36, repeat: true, fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(Icons.delivery_dining_outlined, color: AppColors.primary, size: 20)),
           ),
         ],
       ),
