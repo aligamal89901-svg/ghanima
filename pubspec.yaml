@@ -49,6 +49,7 @@ flutter:
     - assets/animations/Welcome_Animation.json
     - assets/animations/Shopping_bag.json
     - assets/animations/Order_success.json
+    - assets/animations/no_results_magnifying_radar.json
     - assets/images/
 
   fonts:
