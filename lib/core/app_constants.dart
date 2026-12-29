@@ -1,4 +1,5 @@
 import 'branch_service.dart';
+
 class AppConstants {
   static String get storeName => BranchService.selected.displayName;
   static String get branchShortName => BranchService.selected.name;

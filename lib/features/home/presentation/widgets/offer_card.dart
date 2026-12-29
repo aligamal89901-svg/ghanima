@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_theme.dart';
 import '../../data/models/category.dart';
 import '../../data/models/offer.dart';
@@ -83,10 +84,22 @@ class _OfferCardState extends State<OfferCard> {
               height: double.infinity,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) => Container(
-                decoration: BoxDecoration(gradient: LinearGradient(colors: [offer.colorStart, offer.colorEnd])),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [offer.colorStart, offer.colorEnd],
+                  ),
+                ),
                 alignment: Alignment.center,
                 padding: const EdgeInsets.all(16),
-                child: Text(offer.title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                child: Text(
+                  offer.title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
               ),
             ),
           ),
@@ -111,145 +124,156 @@ class _OfferCardState extends State<OfferCard> {
           ),
         ],
       ),
-      child: ClipRRect(borderRadius: BorderRadius.circular(24), child: Stack(
-        children: [
-          PositionedDirectional(
-            top: -26,
-            end: -18,
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.08),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -16,
-            left: -8,
-            child: Icon(
-              widget.category?.icon ?? Icons.local_offer_outlined,
-              size: 64,
-              color: Colors.white.withValues(alpha: 0.10),
-            ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _Badge(label: offer.badge),
-                        SizedBox(width: 6),
-                        Text(
-                          '-${toArabicDigits('${offer.discountPercent}')}٪',
-                          style: TextStyle(
-                            fontFamily: AppTextStyles.fontFamily,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      offer.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppTextStyles.fontFamily,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      offer.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppTextStyles.fontFamily,
-                        fontSize: 10,
-                        color: Colors.white.withValues(alpha: 0.85),
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _TimeBox(value: _two(hours), label: 'س'),
-                        const _Colon(),
-                        _TimeBox(value: _two(minutes), label: 'د'),
-                        const _Colon(),
-                        _TimeBox(value: _two(seconds), label: 'ث'),
-                        SizedBox(width: 8),
-                        GestureDetector(
-                          onTap: widget.onShopTap,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'تسوّق',
-                                  style: TextStyle(
-                                    fontFamily: AppTextStyles.fontFamily,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: offer.colorEnd,
-                                  ),
-                                ),
-                                Icon(Icons.chevron_left, size: 13, color: offer.colorEnd),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              top: -26,
+              end: -18,
+              child: Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.08),
                 ),
               ),
-              SizedBox(width: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Container(
-                  width: 84,
-                  height: 84,
-                  color: Colors.white.withValues(alpha: 0.14),
-                  child: _hasImage
-                      ? Image.network(
-                          offer.imageUrl!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stack) => Icon(
+            ),
+            Positioned(
+              bottom: -16,
+              left: -8,
+              child: Icon(
+                widget.category?.icon ?? Icons.local_offer_outlined,
+                size: 64,
+                color: Colors.white.withValues(alpha: 0.10),
+              ),
+            ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _Badge(label: offer.badge),
+                          SizedBox(width: 6),
+                          Text(
+                            '-${toArabicDigits('${offer.discountPercent}')}٪',
+                            style: TextStyle(
+                              fontFamily: AppTextStyles.fontFamily,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        offer.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        offer.subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 10,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _TimeBox(value: _two(hours), label: 'س'),
+                          const _Colon(),
+                          _TimeBox(value: _two(minutes), label: 'د'),
+                          const _Colon(),
+                          _TimeBox(value: _two(seconds), label: 'ث'),
+                          SizedBox(width: 8),
+                          GestureDetector(
+                            onTap: widget.onShopTap,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'تسوّق',
+                                    style: TextStyle(
+                                      fontFamily: AppTextStyles.fontFamily,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: offer.colorEnd,
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_left,
+                                    size: 13,
+                                    color: offer.colorEnd,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Container(
+                    width: 84,
+                    height: 84,
+                    color: Colors.white.withValues(alpha: 0.14),
+                    child: _hasImage
+                        ? Image.network(
+                            offer.imageUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stack) => Icon(
+                              widget.category?.icon ??
+                                  Icons.local_offer_outlined,
+                              color: Colors.white.withValues(alpha: 0.8),
+                              size: 30,
+                            ),
+                          )
+                        : Icon(
                             widget.category?.icon ?? Icons.local_offer_outlined,
                             color: Colors.white.withValues(alpha: 0.8),
                             size: 30,
                           ),
-                        )
-                      : Icon(
-                          widget.category?.icon ?? Icons.local_offer_outlined,
-                          color: Colors.white.withValues(alpha: 0.8),
-                          size: 30,
-                        ),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
-      )),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
