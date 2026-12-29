@@ -136,7 +136,6 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
             SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: (_busy || _method == null) ? null : _sendRecorded, icon: const Icon(Icons.send_rounded), label: const Text('إرسال الطلب الصوتي'))),
             TextButton(onPressed: () => setState(() { _recordedPath = null; _method = null; _seconds = 0; }), child: const Text('إلغاء التسجيل وإعادة المحاولة')),
           ],
-,
       ),
     );
   }

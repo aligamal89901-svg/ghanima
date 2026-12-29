@@ -249,7 +249,7 @@ class _OfferCardState extends State<OfferCard> {
             ],
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -337,7 +337,7 @@ class _Colon extends StatelessWidget {
           fontWeight: FontWeight.w700,
           color: Colors.white.withValues(alpha: 0.7),
         ),
-      )),
+      ),
     );
   }
 }

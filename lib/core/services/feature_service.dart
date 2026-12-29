@@ -126,7 +126,7 @@ class FeatureService {
     final bytes = await File(path).readAsBytes();
     await c.storage.from('store-images').uploadBinary('voice/$id.m4a', bytes, fileOptions: const FileOptions(contentType: 'audio/mp4', upsert: true));
     final url = c.storage.from('store-images').getPublicUrl('voice/$id.m4a');
-    await c.from('voice_orders').insert({'id': id, 'device_id': await me(), 'audio_url': '''''url#delivery=$method'#delivery=$method'#delivery=$method'#delivery=$method'#delivery=$method', 'duration_sec': seconds, 'driver_id': method == 'driver' ? driverId : null});
+    await c.from('voice_orders').insert({'id': id, 'device_id': await me(), 'audio_url': '$url#delivery=$method', 'duration_sec': seconds, 'driver_id': method == 'driver' ? driverId : null});
   }
 
   static Future<void> cancelVoice(String path) async {
@@ -162,7 +162,7 @@ class FeatureService {
 
   static Future<void> requestFresh(String productId, String name, {String? driverId, String method = 'driver'}) async {
     final id = await me();
-    await c.from('fresh_requests').insert({'device_id': id, 'product_id': productId, 'product_name': name, 'driver_id': method == 'driver' ? driverId : null});
+    await c.from('fresh_requests').insert({'device_id': id, 'product_id': productId, 'product_name': '[delivery:$method] $name', 'driver_id': method == 'driver' ? driverId : null});
   }
 
   static Future<List<Map<String, dynamic>>> myFresh() async {
