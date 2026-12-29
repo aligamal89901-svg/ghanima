@@ -77,12 +77,12 @@ class _OfferCardState extends State<OfferCard> {
         child: GestureDetector(
           onTap: widget.onShopTap,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(36),
             child: Image.network(
               offer.imageUrl!,
               width: double.infinity,
               height: double.infinity,
-              fit: BoxFit.contain,
+              fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) => Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -115,7 +115,7 @@ class _OfferCardState extends State<OfferCard> {
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(36),
         boxShadow: [
           BoxShadow(
             color: offer.colorEnd.withValues(alpha: 0.25),
@@ -125,7 +125,7 @@ class _OfferCardState extends State<OfferCard> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(36),
         child: Stack(
           children: [
             PositionedDirectional(
