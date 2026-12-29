@@ -113,7 +113,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text(BranchService.selectedId == 2 ? '\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0641\u064a \u0628\u062d\u0631\u0627\u0646' : '\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0641\u064a \u0627\u0644\u063a\u0646\u064a\u0645\u0629',
+                        Text(BranchService.selectedId == 2 ? '\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0641\u064a \u062a\u0645\u0648\u064a\u0646\u0627\u062a\u0020\u0628\u062d\u0631\u0627\u0646' : '\u0623\u0647\u0644\u0627\u064b \u0628\u0643 \u0641\u064a \u062a\u0645\u0648\u064a\u0646\u0627\u062a\u0020\u063a\u0646\u064a\u0645\u0629',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 21,
