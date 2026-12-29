@@ -177,7 +177,7 @@ class _OfferCardState extends State<OfferCard> {
                       SizedBox(height: 4),
                       Text(
                         offer.title,
-                        maxLines: 1,
+                        maxLines: 2, softWrap: true,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: AppTextStyles.fontFamily,
@@ -189,7 +189,7 @@ class _OfferCardState extends State<OfferCard> {
                       SizedBox(height: 2),
                       Text(
                         offer.subtitle,
-                        maxLines: 1,
+                        maxLines: 2, softWrap: true,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: AppTextStyles.fontFamily,
