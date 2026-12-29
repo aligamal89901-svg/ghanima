@@ -19,7 +19,7 @@ class SupabaseService {
 
   static List<Product> cachedProducts = [];
   static List<Offer> cachedOffers = [];
-  static bool homeLoaded = false;
+  static bool homeLoaded = false; static int? _productsCacheBranch; static DateTime? _productsCacheAt; static bool _productsRefreshing = false;
 
   static Future<void> initialize() async {
     await Supabase.initialize(url: _url, publishableKey: _anonKey);
@@ -32,7 +32,7 @@ class SupabaseService {
     homeLoaded = true;
   }
 
-  static Future<List<Product>> fetchProducts() async {
+  static Future<List<Product>> fetchProducts({bool forceRefresh = false}) async { if (!forceRefresh && cachedProducts.isNotEmpty && _productsCacheBranch == BranchService.selectedId && _productsCacheAt != null) { final age = DateTime.now().difference(_productsCacheAt!); if (age < const Duration(minutes: 5)) { if (age > const Duration(seconds: 45) && !_productsRefreshing) { _productsRefreshing = true; fetchProducts(forceRefresh: true).then((_) {}, onError: (_) {}).whenComplete(() => _productsRefreshing = false); } return cachedProducts; } }
     final response = await client.from('products').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').eq('is_hidden', false).order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
     return [
