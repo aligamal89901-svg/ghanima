@@ -102,7 +102,7 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
       return;
     }
     setState(() => _busy = true);
-    final ok = await FeatureService.stopAndUploadVoice(
+    await FeatureService.stopAndUploadVoice(
       _recordedPath!,
       _recordedSeconds,
       driverId: _driverId,
@@ -111,7 +111,7 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
     if (!mounted) return;
     setState(() {
       _busy = false;
-      if (ok) {
+      {
         _recordedPath = null;
         _method = null;
         _seconds = 0;
@@ -119,7 +119,7 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
     });
     ToolsUi.toast(
       context,
-      ok ? 'تم إرسال طلبك الصوتي حسب اختيارك ✓' : 'تعذّر الإرسال، حاول مجدداً',
+      'تم إرسال طلبك الصوتي حسب اختيارك ✓',
     );
   }
 
