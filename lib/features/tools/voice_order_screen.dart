@@ -53,11 +53,12 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
         _timer = Timer.periodic(const Duration(seconds: 1), (_) {
           if (mounted) setState(() => _seconds++);
         });
-        if (mounted)
+        if (mounted) {
           setState(() {
             _path = p;
             _seconds = 0;
           });
+        }
       } else {
         _timer?.cancel();
         if (_seconds < 1) {
@@ -72,7 +73,7 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
           return;
         }
         await FeatureService.stopVoiceOnly();
-        if (mounted)
+        if (mounted) {
           setState(() {
             _recordedPath = _path;
             _recordedSeconds = _seconds;
@@ -80,8 +81,10 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
             _path = null;
             _busy = false;
           });
-        if (mounted)
+        }
+        if (mounted) {
           ToolsUi.toast(context, 'تم إيقاف التسجيل، اختر طريقة الإرسال');
+        }
       }
     } catch (e) {
       if (_path != null) await FeatureService.cancelVoice(_path!);
