@@ -255,7 +255,7 @@ class _VoiceOrderScreenState extends State<VoiceOrderScreen> {
             const SizedBox(height: 20),
             DeliveryMethodSelector(
               value: _method,
-              onChanged: (v) => setState(() => _method = v),
+              onChanged: (v) { setState(() { _method = v; }); },
             ),
             if (_method == DeliveryMethod.driver)
               const Text('اختر المندوب من القائمة أعلاه'),

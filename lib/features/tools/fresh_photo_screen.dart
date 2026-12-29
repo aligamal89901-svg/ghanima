@@ -209,7 +209,7 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
                 const SizedBox(height: 12),
                 DeliveryMethodSelector(
                   value: _method,
-                  onChanged: (v) => setState(() => _method = v),
+                  onChanged: (v) { setState(() { _method = v; }); },
                 ),
                 const SizedBox(height: 12),
                 if (cartItems.isNotEmpty) ...[
