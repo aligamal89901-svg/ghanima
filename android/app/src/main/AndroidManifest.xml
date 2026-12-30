@@ -11,10 +11,10 @@
     <application
         android:label="حاضر"
         android:name="${applicationName}"
-        android:icon="@mipmap/hader_app_icon_v3"
-        android:roundIcon="@mipmap/hader_app_icon_v3">
+        android:icon="@drawable/hader_icon_2026"
+        android:roundIcon="@drawable/hader_icon_2026">
         <activity
-            android:name=".MainActivity" android:icon="@mipmap/hader_app_icon_v3"
+            android:name=".MainActivity" android:icon="@drawable/hader_icon_2026"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
