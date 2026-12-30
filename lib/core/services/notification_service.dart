@@ -11,7 +11,7 @@ class NotificationService {
 
   Future<void> init() async {
     if (_ready) return;
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const android = AndroidInitializationSettings('ic_notification');
     const settings = InitializationSettings(android: android);
     await _plugin.initialize(
       settings,
