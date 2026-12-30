@@ -30,9 +30,12 @@ jobs:
       - name: Build APK
         run: flutter build apk --release
 
+      - name: Rename APK so the download has a clear name
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/hader-build-${{ github.run_number }}.apk
+
       - name: Publish APK Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_id }}
           name: APK Build ${{ github.run_number }}
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: build/app/outputs/flutter-apk/hader-build-${{ github.run_number }}.apk
