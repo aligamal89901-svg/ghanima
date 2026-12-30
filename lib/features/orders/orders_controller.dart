@@ -107,11 +107,22 @@ class OrdersController extends ChangeNotifier {
     return order;
   }
 
-  void cancelOrder(String orderId) {
+  Future<bool> cancelOrder(String orderId) async {
     final order = _orders.where((o) => o.id == orderId).firstOrNull;
-    if (order == null || !order.cancellable) return;
+    if (order == null || !order.cancellable) return false;
+    try {
+      final rows = await SupabaseService.client
+          .from('orders')
+          .update({'status': 'cancelled'})
+          .eq('id', orderId)
+          .select('id,status');
+      if (rows.isEmpty || rows.first['status'] != 'cancelled') return false;
+    } catch (_) {
+      return false;
+    }
     order.status = OrderStatus.cancelled;
     notifyListeners();
+    return true;
   }
 
   void dismissOrder(String orderId) {
