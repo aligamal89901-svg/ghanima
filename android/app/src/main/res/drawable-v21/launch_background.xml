@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/ic_launcher_background" />
+    <item android:drawable="@color/hader_app_icon_v2_background" />
     <item>
         <bitmap android:gravity="center" android:src="@drawable/launch_image" />
     </item>
