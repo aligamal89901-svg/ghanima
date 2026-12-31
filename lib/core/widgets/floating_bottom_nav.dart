@@ -120,7 +120,7 @@ class FloatingBottomNav extends StatelessWidget {
                           ),
                         ),
                       ),
-                      for (int i = 3; i < 7; i++)
+                      for (int i = 3; i < tabs.length; i++)
                         _NavItem(
                           tab: tabs[i],
                           isSelected: selectedIndex == i,
