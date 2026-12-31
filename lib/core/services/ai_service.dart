@@ -31,7 +31,7 @@ class AiService {
     final cart = AiBridge.cart;
     return [
       for (final it in cart.items)
-        {'id': it.product.id, 'name': it.cleanProductName(product.name), 'price': it.product.price, 'qty': it.quantity, 'unit': it.product.unit}
+        {'id': it.product.id, 'name': cleanProductName(product.name), 'price': it.product.price, 'qty': it.quantity, 'unit': it.product.unit}
     ];
   }
 

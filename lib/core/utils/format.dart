@@ -1,3 +1,4 @@
+import '../../core/utils/format.dart';
 /// تنسيق موحد للأموال والأرقام وأسماء المنتجات.
 extension MoneyFormat on num {
   String toMoney() {
