@@ -131,7 +131,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
         ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: Image.asset(
-            'assets/images/store_logo.png',
+            BranchService.selected.logoUrl,
             width: double.infinity,
             fit: BoxFit.contain, // تم إزالة height: 180 لتظهر الصورة كاملة بدون قص
           ),
