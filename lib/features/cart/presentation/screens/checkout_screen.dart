@@ -278,7 +278,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 Expanded(
                   child: _methodTile(
                     isDelivery: true,
-                      enabled: _drivers.isNotEmpty,
+                      enabled: widget.drivers.items.any((d) => d.isActive),
                     icon: Icons.delivery_dining_outlined,
                     title: 'توصيل للموقع',
                     subtitle: 'يوصلك المندوب إلى موقعك',

@@ -42,7 +42,6 @@ class _ShellScreenState extends State<ShellScreen>
   late int _index;
   final ValueNotifier<String?> _homeCategoryFilter = ValueNotifier<String?>(null);
   final OrdersController _orders = OrdersController();
-  final QuotesController _quotes = QuotesController.shared;
   late AnimationController _transitionController;
   late Animation<double> _fade;
   late Animation<double> _scale;
