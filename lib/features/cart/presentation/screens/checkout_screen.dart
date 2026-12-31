@@ -52,7 +52,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   double? _latitude;
   double? _longitude;
-  bool _isFetchingLocation = false;
+  bool _isFetchingLocation = false; String _payCurrency = 'YER'; List<Map<String, dynamic>> _payMethods = []; Map<String, dynamic>? _payMethod; Uint8List? _receiptBytes; String? _receiptName; double _sarRate = 415;
 
   @override
   void initState() {
@@ -359,7 +359,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               SizedBox(height: 12),
               _field(_noteController, 'ملاحظة اختيارية للمندوب', lines: 2),
             ],
-            if (!_isDelivery) ...[
+            
               _sectionTitle('طريقة الدفع', Icons.payments_outlined),
               const SizedBox(height: 8),
               Wrap(spacing: 8, children: [ChoiceChip(label: const Text('ريال يمني'), selected: _payCurrency=='YER', onSelected: (_)=>setState((){_payCurrency='YER';_payMethod=null;})), ChoiceChip(label: const Text('ريال سعودي'), selected: _payCurrency=='SAR', onSelected: (_)=>setState((){_payCurrency='SAR';_payMethod=null;}))]),
@@ -368,7 +368,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               if (_payMethods.where((m)=>m['currency']==_payCurrency).isEmpty) const Padding(padding: EdgeInsets.all(8), child: Text('الدفع عند الاستلام/التوصيل متاح')),
               if (_payMethod != null) OutlinedButton.icon(onPressed: () async { final r = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf','jpg','jpeg','png','webp'], withData: true); if (r != null && r.files.single.bytes != null) setState((){ _receiptBytes = r.files.single.bytes; _receiptName = r.files.single.name; }); }, icon: const Icon(Icons.attach_file), label: Text(_receiptName ?? 'إرفاق سند التحويل (PDF/صورة)')),
               const SizedBox(height: 16),
-              _sectionTitle('فترة الاستلام', Icons.schedule),
+              if (!_isDelivery) ...[ _sectionTitle('فترة الاستلام', Icons.schedule),
               SizedBox(height: 10),
               Row(
                 children: [
