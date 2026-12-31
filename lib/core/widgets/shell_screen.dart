@@ -49,7 +49,6 @@ class _ShellScreenState extends State<ShellScreen>
   void initState() {
     super.initState();
     _index = widget.initialIndex;
-    if (_index == 4)
     _transitionController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 260),
