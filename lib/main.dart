@@ -12,6 +12,7 @@ import 'features/splash/presentation/screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (details) => Material(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Text('حدث خطأ: ${details.exceptionAsString()}', style: const TextStyle(color: Colors.red, fontSize: 16))));
   try {
     await Firebase.initializeApp();
   } catch (_) {}
