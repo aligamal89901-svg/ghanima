@@ -27,10 +27,8 @@ class FloatingBottomNav extends StatelessWidget {
     FloatingTab(icon: Icons.home_outlined, activeIcon: Icons.home, label: 'الرئيسية'),
     FloatingTab(icon: Icons.local_offer_outlined, activeIcon: Icons.local_offer, label: 'العروض'),
     FloatingTab(icon: Icons.shopping_cart_outlined, activeIcon: Icons.shopping_cart, label: 'السلة'),
-    FloatingTab(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long, label: 'طلباتي'),
-    FloatingTab(icon: Icons.request_quote_outlined, activeIcon: Icons.request_quote, label: 'عرض سعر'),
     FloatingTab(icon: Icons.person_outline, activeIcon: Icons.person, label: 'الحساب'),
-    FloatingTab(icon: Icons.auto_awesome_mosaic_outlined, activeIcon: Icons.auto_awesome_mosaic, label: AppConstants.branchShortName),
+    FloatingTab(icon: Icons.auto_awesome_mosaic_outlined, activeIcon: Icons.auto_awesome_mosaic, label: 'تموينات بحران'),
   ];
 
   FloatingBottomNav({
@@ -63,7 +61,7 @@ class FloatingBottomNav extends StatelessWidget {
           padding: const EdgeInsets.all(6),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final slotWidth = constraints.maxWidth / 8;
+              final slotWidth = constraints.maxWidth / 6;
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
