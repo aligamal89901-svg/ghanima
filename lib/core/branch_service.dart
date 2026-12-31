@@ -195,3 +195,10 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
     );
   }
 }
+
+class BranchLoadingIndicator extends StatefulWidget { const BranchLoadingIndicator({super.key}); @override State<BranchLoadingIndicator> createState() => _BranchLoadingIndicatorState(); }
+class _BranchLoadingIndicatorState extends State<BranchLoadingIndicator> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat();
+  @override void dispose() { _c.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) => AnimatedBuilder(animation: _c, builder: (context, _) => Row(mainAxisSize: MainAxisSize.min, children: [for (int i=0;i<3;i++) Container(margin: const EdgeInsets.symmetric(horizontal: 4), width: 12, height: 12 + 10 * (0.5 + 0.5 * (( _c.value * 3 - i) % 1)), decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.45 + 0.55 * (( _c.value * 3 - i) % 1)), borderRadius: BorderRadius.circular(99)))]));
+}

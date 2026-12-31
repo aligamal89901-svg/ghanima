@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_drawer_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -103,7 +104,7 @@ class _QuotesScreenState extends State<QuotesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
+      appBar: AppBar(leading: const AppDrawerButton(), 
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: Text('عروض الأسعار', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),

@@ -27,10 +27,7 @@ class FloatingBottomNav extends StatelessWidget {
     FloatingTab(icon: Icons.home_outlined, activeIcon: Icons.home, label: 'الرئيسية'),
     FloatingTab(icon: Icons.local_offer_outlined, activeIcon: Icons.local_offer, label: 'العروض'),
     FloatingTab(icon: Icons.shopping_cart_outlined, activeIcon: Icons.shopping_cart, label: 'السلة'),
-    FloatingTab(icon: Icons.receipt_long_outlined, activeIcon: Icons.receipt_long, label: 'طلباتي'),
-    FloatingTab(icon: Icons.request_quote_outlined, activeIcon: Icons.request_quote, label: 'عرض سعر'),
     FloatingTab(icon: Icons.person_outline, activeIcon: Icons.person, label: 'الحساب'),
-    FloatingTab(icon: Icons.auto_awesome_mosaic_outlined, activeIcon: Icons.auto_awesome_mosaic, label: AppConstants.branchShortName),
   ];
 
   FloatingBottomNav({
@@ -42,7 +39,7 @@ class FloatingBottomNav extends StatelessWidget {
     this.onCartLongPress,
   });
 
-  int _slotOf(int index) => index < 3 ? index : index + 1;
+  int _slotOf(int index) => index < 2 ? index : index + 1;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +60,7 @@ class FloatingBottomNav extends StatelessWidget {
           padding: const EdgeInsets.all(6),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final slotWidth = constraints.maxWidth / 8;
+              final slotWidth = constraints.maxWidth / 5;
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -84,7 +81,7 @@ class FloatingBottomNav extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      for (int i = 0; i < 3; i++)
+                      for (int i = 0; i < 2; i++)
                         _NavItem(
                           tab: tabs[i],
                           isSelected: selectedIndex == i,
@@ -123,7 +120,7 @@ class FloatingBottomNav extends StatelessWidget {
                           ),
                         ),
                       ),
-                      for (int i = 3; i < 7; i++)
+                      for (int i = 2; i < 4; i++)
                         _NavItem(
                           tab: tabs[i],
                           isSelected: selectedIndex == i,

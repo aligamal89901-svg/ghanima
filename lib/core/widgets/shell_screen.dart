@@ -19,6 +19,9 @@ import '../../features/tools/features_hub_screen.dart';
 import '../theme/app_theme.dart';
 import 'draggable_ai_fab.dart';
 import 'floating_bottom_nav.dart';
+import 'app_drawer_button.dart';
+import '../../features/account/presentation/screens/preferences_screen.dart';
+import '../branch_service.dart';
 
 class ShellScreen extends StatefulWidget {
   final CartController cart;
@@ -164,6 +167,16 @@ class _ShellScreenState extends State<ShellScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: shellScaffoldKey,
+      drawer: Drawer(shape: const RoundedRectangleBorder(borderRadius: BorderRadius.horizontal(left: Radius.circular(32))), child: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
+        const ListTile(title: Text('حاضر', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)), subtitle: Text('كل ما تحتاجه في مكان واحد')),
+        const Divider(),
+        for (final e in const [(0,Icons.home_rounded,'الرئيسية'),(1,Icons.local_offer_rounded,'العروض'),(2,Icons.shopping_cart_rounded,'السلة'),(3,Icons.receipt_long_rounded,'طلباتي'),(4,Icons.request_quote_rounded,'طلب عرض سعر'),(5,Icons.person_rounded,'حسابي'),(6,Icons.apps_rounded,'خدمات إضافية')])
+          ListTile(leading: Icon(e.$2), title: Text(e.$3), selected: _index == e.$1, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), onTap: () { Navigator.pop(context); _changeTab(e.$1); }),
+        const Divider(),
+        ListTile(leading: const Icon(Icons.tune_rounded), title: const Text('إعدادات التسوق'), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const PreferencesScreen())); }),
+        ListTile(leading: const Icon(Icons.storefront_rounded), title: const Text('تبديل الفرع'), subtitle: Text(BranchService.selected.displayName), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), onTap: () { Navigator.pop(context); showBranchSwitcher(context); }),
+      ]))),
       backgroundColor: AppColors.background,
       body: Stack(
         children: [
@@ -211,6 +224,7 @@ class _ShellScreenState extends State<ShellScreen>
               ),
             ),
           ),
+          PositionedDirectional(top: 8, start: 10, child: SafeArea(child: Material(color: Theme.of(context).colorScheme.surface, shape: const CircleBorder(), elevation: 2, child: IconButton(tooltip: 'القائمة', icon: const Icon(Icons.menu_rounded), onPressed: () => shellScaffoldKey.currentState?.openDrawer())))),
           const DraggableAiFab(),
         ],
       ),
@@ -244,9 +258,9 @@ class _ShellScreenState extends State<ShellScreen>
                 ),
               ),
             FloatingBottomNav(
-              selectedIndex: _index,
+              selectedIndex: const [0,1,2,5].indexOf(_index),
               cart: widget.cart,
-              onTap: _changeTab,
+              onTap: (i) => _changeTab(const [0,1,2,5][i]),
               onAiTap: _openAi,
               onCartLongPress: _cartLongPress,
             ),
@@ -255,4 +269,4 @@ class _ShellScreenState extends State<ShellScreen>
       ),
     );
   }
-}
+          }
