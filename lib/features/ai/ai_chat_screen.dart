@@ -157,7 +157,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
             padding: const EdgeInsets.fromLTRB(8, 10, 16, 20),
             child: Row(
               children: [
-                const BackButton(tooltip: 'رجوع', color: Colors.white),
+                const BackButton(color: Colors.white),
                 Container(
                   padding: const EdgeInsets.all(2.5),
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(19), border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.4)),

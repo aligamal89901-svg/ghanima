@@ -113,7 +113,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       padding: EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
       child: Row(
         children: [
-          BackButton(tooltip: 'رجوع', color: AppColors.primary),
+          BackButton(color: AppColors.primary),
           SizedBox(width: 4),
           Expanded(
             child: Text(

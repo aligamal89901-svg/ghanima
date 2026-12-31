@@ -44,7 +44,7 @@ class FavoritesScreen extends StatelessWidget {
                   padding: EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
                   child: Row(
                     children: [
-                      BackButton(tooltip: 'رجوع', color: AppColors.primary),
+                      BackButton(color: AppColors.primary),
                       SizedBox(width: 4),
                       Expanded(
                         child: Text('المفضلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),

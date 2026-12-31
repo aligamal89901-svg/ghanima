@@ -1,4 +1,4 @@
-import '../../../core/branch_service.dart';
+import '../../../../core/branch_service.dart';
 import 'dart:convert';
 import '../../../../core/app_constants.dart';
 
@@ -83,7 +83,7 @@ class StoreInfo {
   static StoreInfo current = StoreInfo(
     name: AppConstants.storeName,
     tagline: 'كل اللي تحتاجه، أقرب لك.',
-    address: BranchService.currentBranchId == 2 ? 'العقاد - بجانب مسجد البر' : 'القطن - الشارع العام',
+    address: BranchService.selectedId == 2 ? 'العقاد - بجانب مسجد البر' : 'القطن - الشارع العام',
     mapUrl: 'https://maps.app.goo.gl/fzFHnoFKUYU21r6F9',
     shopPhone: '967776085405',
     politeNote: 'يرجى عدم الإزعاج خارج أوقات العمل.',

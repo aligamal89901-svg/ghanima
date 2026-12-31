@@ -321,7 +321,7 @@ class _AuthScreenState extends State<AuthScreen> {
               color: AppColors.textSecondary,
             ),
           ),
-        TextButton(onPressed: () => _goHome(), child: const Text('تخطي كضيف')),
+        TextButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: const Text('تخطي كضيف')),
               TextButton(onPressed: () => showDialog(context: context, builder: (ctx) => AlertDialog(title: const Text('سياسة الخصوصية'), content: const SingleChildScrollView(child: Text('نستخدم بياناتك فقط لإتمام طلباتك والتواصل معك بشأنها، ولا نشاركها مع أطراف أخرى إلا بما يلزم لتنفيذ الطلب أو يفرضه القانون. يمكنك طلب حذف بياناتك بالتواصل مع المتجر.')), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق'))])), child: const Text('سياسة الخصوصية')),
               ],
       ),

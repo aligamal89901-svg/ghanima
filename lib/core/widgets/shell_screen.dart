@@ -1,6 +1,7 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import '../../core/app_constants.dart';
+import '../branch_service.dart';
 import '../../core/services/feature_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../features/account/presentation/screens/account_screen.dart';
@@ -109,7 +110,7 @@ class _ShellScreenState extends State<ShellScreen>
     setState(() => _index = 4);
   }
   void _changeTab(int newIndex) {
-    if (newIndex == 4 && BranchService.currentBranchId != 2) { _openBahran(); return; }
+    if (newIndex == 4 && BranchService.selectedId != 2) { _openBahran(); return; }
     if (newIndex == _index) return;
     if (newIndex == 4) _quotesVisited = true;
     _transitionController.reset();

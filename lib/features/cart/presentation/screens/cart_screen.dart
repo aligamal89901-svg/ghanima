@@ -214,7 +214,7 @@ class _CartScreenState extends State<CartScreen> {
       child: Row(
         children: [
           if (!widget.embedded) ...[
-            BackButton(tooltip: 'رجوع', color: AppColors.primary),
+            BackButton(color: AppColors.primary),
             const SizedBox(width: 4),
           ],
           Expanded(
@@ -322,7 +322,7 @@ class _CartScreenState extends State<CartScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.cleanProductName(product.name),
+                  item.cleanProductName(item.name),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),

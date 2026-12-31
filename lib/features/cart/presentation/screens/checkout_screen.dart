@@ -243,7 +243,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               padding: EdgeInsetsDirectional.fromSTEB(0, 8, 8, 8),
               child: Row(
                 children: [
-                  BackButton(tooltip: 'رجوع', color: AppColors.primary),
+                  BackButton(color: AppColors.primary),
                   SizedBox(width: 4),
                   Expanded(
                     child: Text(

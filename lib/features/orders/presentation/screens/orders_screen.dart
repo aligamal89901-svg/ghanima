@@ -135,7 +135,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   child: Row(
                     children: [
                       if (!widget.embedded) ...[
-                        BackButton(tooltip: 'رجوع', color: AppColors.primary),
+                        BackButton(color: AppColors.primary),
                         SizedBox(width: 4),
                       ],
                       Expanded(
