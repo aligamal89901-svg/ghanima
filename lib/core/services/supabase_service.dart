@@ -33,8 +33,8 @@ class SupabaseService {
   }
 
   static Future<List<Product>> fetchProducts({bool forceRefresh = false}) async { if (!forceRefresh && cachedProducts.isNotEmpty && _productsCacheBranch == BranchService.selectedId && _productsCacheAt != null) { final age = DateTime.now().difference(_productsCacheAt!); if (age < const Duration(minutes: 5)) { if (age > const Duration(seconds: 45) && !_productsRefreshing) { _productsRefreshing = true; fetchProducts(forceRefresh: true).then((_) {}, onError: (_) {}).whenComplete(() => _productsRefreshing = false); } return cachedProducts; } }
-    final response = await client.from('products').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').eq('is_hidden', false).order('created_at', ascending: false);
-    final rows = List<Map<String, dynamic>>.from(response);
+    final rowsAll = <dynamic>[]; for (var from = 0; ; from += 1000) { final page = await client.from('products').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').eq('is_hidden', false).order('created_at', ascending: false).range(from, from + 999); rowsAll.addAll(page as List); if ((page as List).length < 1000) break; } final response = rowsAll;
+      final rows = List<Map<String, dynamic>>.from(response);
     return [
       for (final r in rows)
         Product(
