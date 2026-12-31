@@ -187,7 +187,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               children: [
                 Expanded(
                   child: Text(
-                    widget.cleanProductName(product.name),
+                    cleanProductName(product.name),
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 26,
