@@ -4,7 +4,6 @@ class Product {
   final double price;
   final String unit;
   final String categoryId;
-  final String categoryName;
   final String description;
   final String? imageUrl; final bool isOutOfStock;
 
@@ -14,7 +13,6 @@ class Product {
     required this.price,
     this.unit = '',
     required this.categoryId,
-    this.categoryName = '',
     required this.description,
     this.imageUrl, this.isOutOfStock = false,
   });

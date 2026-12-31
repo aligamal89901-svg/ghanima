@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/push_service.dart';
 import '../../core/services/supabase_service.dart';
 import '../home/data/models/product.dart';
-import '../../core/utils/format.dart';
 
 class CartItem {
   final Product product;
@@ -158,7 +157,7 @@ class CartController extends ChangeNotifier {
     _famByProduct[product.id] = {
       ...(existing ?? {}),
       'product_id': product.id,
-      'name': cleanProductName(product.name),
+      'name': product.name,
       'price': product.price, 'image_url': product.imageUrl,
       'unit': product.unit,
       'qty': newQty,
@@ -180,7 +179,7 @@ class CartController extends ChangeNotifier {
           {
             'cart_id': _familyId,
             'product_id': product.id,
-            'name': cleanProductName(product.name),
+            'name': product.name,
             'price': product.price, 'image_url': product.imageUrl,
             'unit': product.unit,
             'qty': newQty,

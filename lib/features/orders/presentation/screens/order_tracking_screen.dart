@@ -7,7 +7,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../chat/presentation/screens/chat_screen.dart';
 import '../../orders_controller.dart';
 import '../../data/models/order_model.dart';
-import '../../../../core/utils/format.dart';
 
 class OrderTrackingScreen extends StatefulWidget {
   final OrderModel order;
@@ -164,7 +163,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             if (rows.isNotEmpty)
               setState(() => _invoice = Map<String, dynamic>.from(rows.first));
           });
-    } catch (e) {}
+    } catch (_) {}
   }
 
   Future<void> _loadDeliveryInfo() async {
@@ -198,7 +197,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           _sessionEnded = status == 'delivered' || status == 'cancelled';
         });
       }
-    } catch (e) {}
+    } catch (_) {}
   }
 
   @override
@@ -502,7 +501,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         height: 200,
         fit: BoxFit.contain,
         repeat: true,
-        errorBuilder: (context, error, stackTrace) => const Center(
+        errorBuilder: (_, __, ___) => const Center(
           child: Icon(
             Icons.delivery_dining,
             size: 88,
@@ -624,7 +623,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               ),
               const Spacer(),
               Text(
-                '${liveTotal.toMoney()} ${AppConstants.currency}',
+                '${liveTotal.toStringAsFixed(2)} ${AppConstants.currency}',
                 style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 16,
@@ -755,7 +754,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
           ),
           Text(
-            '${lineTotal.toMoney()} ر.ي',
+            '${lineTotal.toStringAsFixed(2)} ر.ي',
             style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 13,
@@ -1059,7 +1058,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${order.total.toMoney()} ${AppConstants.currency}',
+                '${order.total.toStringAsFixed(2)} ${AppConstants.currency}',
                 style: const TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 16,

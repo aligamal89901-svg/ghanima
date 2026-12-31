@@ -3,7 +3,6 @@ import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../store_info/data/models/store_info.dart';
 import '../../data/models/quote_model.dart';
-import '../../../../core/utils/format.dart';
 
 const Color _brand = Color(0xFFC2185B);
 const Color _brandDark = Color(0xFF8E1043);
@@ -23,7 +22,7 @@ String _ar(String value) {
 
 String _date(DateTime d) => _ar('${d.day}/${d.month}/${d.year}');
 
-String _money(double v) => _ar(v.toMoney());
+String _money(double v) => _ar(v.toStringAsFixed(2));
 
 class QuoteInvoiceDocument extends StatelessWidget {
   final QuoteModel quote;

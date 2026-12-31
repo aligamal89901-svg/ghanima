@@ -14,7 +14,6 @@ import '../../../drivers/drivers_controller.dart';
 import '../../../orders/orders_controller.dart';
 import 'order_success_screen.dart';
 import '../../../../core/services/push_service.dart';
-import '../../../../core/utils/format.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final CartController cart;
@@ -46,8 +45,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   String? _driverErrorText;
 
   bool _isDelivery = false;
-  String _paymentMethod = 'نقداً عند الاستلام';
-  TimeOfDay? _pickupTime;
   Driver? _selectedDriver;
 
   double? _latitude;
@@ -180,11 +177,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       builder: (sheetContext) => _ConfirmSheet(
         totalCount: widget.cart.totalCount,
         cartTotal: widget.cart.totalPrice,
-        deliveryFee: _isDelivery ? (_selectedDriver?.deliveryFee ?? 0) : 0, paymentMethod: _paymentMethod,
+        deliveryFee: _isDelivery ? (_selectedDriver?.deliveryFee ?? 0) : 0,
         finalTotal: _finalTotal,
         customerName: name,
         customerPhone: digits,
-        pickupLabel: pickupShiftLabel(_selectedShift) + (_pickupTime == null ? '' : ' - ${_pickupTime!.format(context)}'),
+        pickupLabel: _isDelivery ? 'توصيل للموقع' : pickupShiftLabel(_selectedShift),
         pickupHours: _isDelivery
             ? (_selectedDriver != null ? 'خلال ${_selectedDriver!.avgTimeMinutes} دقيقة تقريباً' : '')
             : StoreHours.shiftHoursLabel(_selectedShift),
@@ -210,7 +207,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       total: _finalTotal,
       customerName: name,
       customerPhone: digits,
-      pickupLabel: _isDelivery ? 'توصيل' : pickupShiftLabel(_selectedShift) + (_pickupTime == null ? '' : ' - ${_pickupTime!.format(context)}'),
+      pickupLabel: _isDelivery ? 'توصيل' : pickupShiftLabel(_selectedShift),
       note: note.isEmpty ? null : note,
       latitude: _isDelivery ? _latitude : null,
       longitude: _isDelivery ? _longitude : null,
@@ -278,7 +275,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 Expanded(
                   child: _methodTile(
                     isDelivery: true,
-                      enabled: widget.drivers.items.any((d) => d.isActive),
                     icon: Icons.delivery_dining_outlined,
                     title: 'توصيل للموقع',
                     subtitle: 'يوصلك المندوب إلى موقعك',
@@ -441,7 +437,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             alignment: Alignment.center,
             child: Text(
-              'مراجعة الطلب • ${_finalTotal.toMoney()} ${AppConstants.currency}',
+              'مراجعة الطلب • ${_finalTotal.toStringAsFixed(2)} ${AppConstants.currency}',
               style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 15,
@@ -485,11 +481,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     required IconData icon,
     required String title,
     required String subtitle,
-    bool enabled = true,
   }) {
     final isSelected = _isDelivery == isDelivery;
     return GestureDetector(
-      onTap: !enabled ? null : () {
+      onTap: () {
         setState(() {
           _isDelivery = isDelivery;
           if (!isDelivery) {
@@ -987,7 +982,6 @@ class _ConfirmSheet extends StatelessWidget {
   final int totalCount;
   final double cartTotal;
   final double deliveryFee;
-  final String paymentMethod;
   final double finalTotal;
   final String customerName;
   final String customerPhone;
@@ -1004,7 +998,6 @@ class _ConfirmSheet extends StatelessWidget {
     required this.totalCount,
     required this.cartTotal,
     required this.deliveryFee,
-    this.paymentMethod = 'نقداً عند الاستلام',
     required this.finalTotal,
     required this.customerName,
     required this.customerPhone,
@@ -1079,18 +1072,17 @@ class _ConfirmSheet extends StatelessWidget {
                   _divider(),
                   _row('موقع التوصيل', 'تم تحديده عبر GPS', color: Color(0xFF2E9E63)),
                 ],
-                ...[
+                if (customAddress != null) ...[
                   _divider(),
-                  _row('العنوان', customAddress ?? 'الاستلام من المتجر'),
-          _row('طريقة الدفع', paymentMethod),
+                  _row('تفاصيل العنوان', customAddress!),
                 ],
                 if (note != null) ...[
                   _divider(),
                   _row('ملاحظة', note!),
                 ],
-                ...[
+                if (deliveryFee > 0) ...[
                   _divider(),
-                  _row('رسوم التوصيل', '+ ${deliveryFee.toMoney()} ر.ي', color: AppColors.primary),
+                  _row('رسوم التوصيل', '+ ${deliveryFee.toStringAsFixed(2)} ر.ي', color: AppColors.primary),
                 ],
                 _divider(),
                 Row(
@@ -1106,7 +1098,7 @@ class _ConfirmSheet extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${finalTotal.toMoney()} ${AppConstants.currency}',
+                      '${finalTotal.toStringAsFixed(2)} ${AppConstants.currency}',
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 16,

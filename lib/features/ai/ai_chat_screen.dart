@@ -8,7 +8,6 @@ import '../../core/services/supabase_service.dart';
 import '../../core/widgets/product_image.dart';
 import '../../features/cart/presentation/screens/cart_screen.dart';
 import '../../features/home/data/models/product.dart';
-import '../../core/utils/format.dart';
 
 // هوية مساعد ${AppConstants.branchShortName}: وردي / عنابي (نفس ألوان العلامة)
 const _rose = Color(0xFFE91E63);
@@ -371,7 +370,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                   children: [
                     const Icon(Icons.check_circle_rounded, size: 16, color: _pink),
                     const SizedBox(width: 7),
-                    Expanded(child: Text(cleanProductName(it.product.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
+                    Expanded(child: Text(it.product.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
                     Text('×${it.quantity}', style: TextStyle(fontFamily: _f, fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
                   ],
                 ),

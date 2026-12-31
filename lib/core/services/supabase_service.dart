@@ -10,7 +10,6 @@ import '../../features/orders/data/models/order_model.dart';
 import '../../features/store_info/data/models/store_info.dart';
 import 'child_lock.dart';
 import 'push_service.dart';
-import '../../core/utils/format.dart';
 
 class SupabaseService {
   static const String _url = 'https://vulfjjlptgzbqiuxwpij.supabase.co';
@@ -34,7 +33,7 @@ class SupabaseService {
   }
 
   static Future<List<Product>> fetchProducts({bool forceRefresh = false}) async { if (!forceRefresh && cachedProducts.isNotEmpty && _productsCacheBranch == BranchService.selectedId && _productsCacheAt != null) { final age = DateTime.now().difference(_productsCacheAt!); if (age < const Duration(minutes: 5)) { if (age > const Duration(seconds: 45) && !_productsRefreshing) { _productsRefreshing = true; fetchProducts(forceRefresh: true).then((_) {}, onError: (_) {}).whenComplete(() => _productsRefreshing = false); } return cachedProducts; } }
-    final response = await client.from('products').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').eq('is_hidden', false).order('created_at', ascending: false);
+    final response = await client.from('products').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').eq('is_hidden', false).order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
     return [
       for (final r in rows)
@@ -43,7 +42,7 @@ class SupabaseService {
           name: r['name'] as String,
           price: double.parse(r['price'].toString()),
           unit: (r['unit'] as String?) ?? '',
-          categoryId: (r['category_id'] ?? r['categoryId'] ?? r['category'] ?? r['category_name'] ?? '').toString(),
+          categoryId: r['category_id'] as String,
           description: (r['description'] as String?) ?? '',
           imageUrl: r['image_url'] as String?, isOutOfStock: r['is_out_of_stock'] == true,
         ),
@@ -63,7 +62,7 @@ class SupabaseService {
             subtitle: (r['subtitle'] as String?) ?? '',
             badge: (r['badge'] as String?) ?? '',
             discountPercent: (r['discount_percent'] as num).toInt(),
-            categoryId: (r['category_id'] ?? r['categoryId'] ?? r['category'] ?? r['category_name'] ?? '').toString(), productId: (r['product_id'] ?? r['productId'] ?? '').toString(),
+            categoryId: r['category_id'] as String,
             colorStart: Color((r['color_start'] as num).toInt()),
             colorEnd: Color((r['color_end'] as num).toInt()),
             endAt: DateTime.parse(r['end_at'] as String),
@@ -164,7 +163,7 @@ class SupabaseService {
         {
           'order_id': orderId,
           'product_id': item.product.id,
-          'product_name': cleanProductName(item.product.name),
+          'product_name': item.product.name,
           'product_price': item.product.price,
           'quantity': item.quantity,
         },

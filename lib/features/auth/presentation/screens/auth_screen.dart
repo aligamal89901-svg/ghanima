@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../../../../core/app_constants.dart';
 import '../../../../core/services/session_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/branch_service.dart';
@@ -287,8 +289,6 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ],
                   ),
-              TextButton(onPressed: () => _onGuestPressed(), child: const Text('تخطي كضيف')),
-              TextButton(onPressed: () => showDialog(context: context, builder: (ctx) => AlertDialog(title: const Text('سياسة الخصوصية'), content: const SingleChildScrollView(child: Text('نستخدم بياناتك فقط لإتمام طلباتك والتواصل معك بشأنها، ولا نشاركها مع أطراف أخرى إلا بما يلزم لتنفيذ الطلب أو يفرضه القانون. يمكنك طلب حذف بياناتك بالتواصل مع المتجر.')), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق'))])), child: const Text('سياسة الخصوصية')),
                 ],
               ),
             ),
@@ -321,7 +321,7 @@ class _AuthScreenState extends State<AuthScreen> {
               color: AppColors.textSecondary,
             ),
           ),
-              ],
+        ],
       ),
     );
   }

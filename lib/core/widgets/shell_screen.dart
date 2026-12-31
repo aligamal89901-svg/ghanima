@@ -1,7 +1,6 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import '../../core/app_constants.dart';
-import '../branch_service.dart';
 import '../../core/services/feature_service.dart';
 import '../../core/services/notification_service.dart';
 import '../../features/account/presentation/screens/account_screen.dart';
@@ -12,11 +11,14 @@ import '../../features/favorites/favorite_controller.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/home/presentation/screens/offers/offers_screen.dart';
 import '../../features/orders/orders_controller.dart';
+import '../../features/orders/presentation/screens/orders_screen.dart';
+import '../../features/quotes/presentation/screens/quotes_screen.dart';
+import '../../features/quotes/quotes_controller.dart';
 import '../../features/drivers/drivers_controller.dart';
+import '../../features/tools/features_hub_screen.dart';
 import '../theme/app_theme.dart';
 import 'draggable_ai_fab.dart';
 import 'floating_bottom_nav.dart';
-import '../utils/format.dart';
 
 class ShellScreen extends StatefulWidget {
   final CartController cart;
@@ -39,8 +41,10 @@ class ShellScreen extends StatefulWidget {
 class _ShellScreenState extends State<ShellScreen>
     with SingleTickerProviderStateMixin {
   late int _index;
+  bool _quotesVisited = false;
   final ValueNotifier<String?> _homeCategoryFilter = ValueNotifier<String?>(null);
   final OrdersController _orders = OrdersController();
+  final QuotesController _quotes = QuotesController.shared;
   late AnimationController _transitionController;
   late Animation<double> _fade;
   late Animation<double> _scale;
@@ -49,6 +53,7 @@ class _ShellScreenState extends State<ShellScreen>
   void initState() {
     super.initState();
     _index = widget.initialIndex;
+    if (_index == 4) _quotesVisited = true;
     _transitionController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 260),
@@ -93,19 +98,9 @@ class _ShellScreenState extends State<ShellScreen>
     super.dispose();
   }
 
-  Future<void> _openBahran() async {
-    if (widget.cart.totalCount > 0) {
-      final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: const Text('التبديل إلى تموينات بحران'), content: const Text('لديك منتجات في سلة الفرع الحالي. ستُحفظ سلة كل فرع على حدة، وستظهر سلة بحران عند التبديل. هل تريد المتابعة؟'), actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('تبديل الفرع'))]));
-      if (ok != true || !mounted) return;
-    }
-    await BranchService.select(2);
-    if (!mounted) return;
-    setState(() => _index = 4);
-  }
   void _changeTab(int newIndex) {
-    if (newIndex == 4 && BranchService.selectedId != 2) { _openBahran(); return; }
     if (newIndex == _index) return;
-    if (newIndex == 4)
+    if (newIndex == 4) _quotesVisited = true;
     _transitionController.reset();
     setState(() => _index = newIndex);
     _transitionController.forward();
@@ -195,19 +190,23 @@ class _ShellScreenState extends State<ShellScreen>
                     onBrowseProducts: () => _changeTab(0),
                     onBackToHome: _backToHomeFromCart,
                   ),
-
+                  OrdersScreen(
+                    orders: _orders,
+                    embedded: true,
+                    onBrowseProducts: () => _changeTab(0),
+                  ),
+                  _quotesVisited
+                      ? QuotesScreen(
+                          controller: _quotes,
+                          isActive: _index == 4,
+                        )
+                      : const SizedBox.shrink(),
                   AccountScreen(
                     favorites: widget.favorites,
                     cart: widget.cart,
                     orders: _orders,
                   ),
-                  HomeScreen(
-                    cart: widget.cart,
-                    favorites: widget.favorites,
-                    orders: _orders,
-                    drivers: widget.drivers,
-                    externalCategoryFilter: _homeCategoryFilter,
-                  ),
+                  const FeaturesHubScreen(),
                 ],
               ),
             ),
@@ -237,7 +236,7 @@ class _ShellScreenState extends State<ShellScreen>
                       const SizedBox(width: 8),
                       Text('${widget.cart.totalCount} صنف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white)),
                       const Spacer(),
-                      Text('${widget.cart.totalPrice.toMoney()} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                      Text('${widget.cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white)),
                       const SizedBox(width: 6),
                       const Icon(Icons.chevron_left, color: Colors.white70, size: 18),
                     ],

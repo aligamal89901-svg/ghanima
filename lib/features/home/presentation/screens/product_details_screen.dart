@@ -1,9 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../../../cart/presentation/screens/cart_screen.dart';
-import '../../../drivers/drivers_controller.dart';
-import '../../../orders/orders_controller.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/product_image.dart';
@@ -11,7 +8,6 @@ import '../../../cart/cart_controller.dart';
 import '../../../favorites/favorite_controller.dart';
 import '../../data/models/category.dart';
 import '../../data/models/product.dart';
-import '../../../../core/utils/format.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
@@ -190,7 +186,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               children: [
                 Expanded(
                   child: Text(
-                    cleanProductName(widget.product.name),
+                    widget.product.name,
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 26,
@@ -252,7 +248,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   SizedBox(width: 10),
                   Text.rich(
                     TextSpan(
-                      text: widget.product.price.toMoney(),
+                      text: widget.product.price.toStringAsFixed(2),
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 26,
@@ -366,7 +362,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   ScaleTransition(scale: animation, child: child),
               child: GestureDetector(
                 key: ValueKey(_justAdded),
-                onTap: _justAdded ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartScreen(cart: widget.cart, orders: OrdersController(), drivers: DriversController()))) : _addToCart,
+                onTap: _justAdded ? null : _addToCart,
                 child: Container(
                   height: 52,
                   decoration: BoxDecoration(
@@ -383,7 +379,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   child: Text(
                     _justAdded
                         ? 'تمت الإضافة ✓'
-                        : 'أضف للسلة • ${total.toMoney()} ${AppConstants.currency}',
+                        : 'أضف للسلة • ${total.toStringAsFixed(2)} ${AppConstants.currency}',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 15,

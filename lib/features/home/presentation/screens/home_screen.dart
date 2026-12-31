@@ -193,10 +193,8 @@ class _HomeScreenState extends State<HomeScreen>
 
   List<Product> get _filteredProducts {
     return _products.where((product) {
-      final sel = _categories.where((c) => c.id == _selectedCategoryId).firstOrNull;
       final matchesCategory = _selectedCategoryId == null ||
-          product.categoryId == _selectedCategoryId ||
-          (sel != null && (product.categoryId == sel.name || product.categoryName == sel.name || product.categoryName == sel.id));
+          product.categoryId == _selectedCategoryId;
       final matchesSearch =
           _searchQuery.isEmpty || product.name.contains(_searchQuery);
       return matchesCategory && matchesSearch;
@@ -228,7 +226,7 @@ class _HomeScreenState extends State<HomeScreen>
   Future<void> _switchBranch() async {
     await BranchService.load().timeout(const Duration(seconds: 3), onTimeout: () {});
     if (!mounted) return;
-    final chosen = await showDialog<int>(context: context, builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: AlertDialog(title: const Text('تبديل الفرع'), content: Column(mainAxisSize: MainAxisSize.min, children: [for (final b in BranchService.branches) ListTile(leading: CircleAvatar(backgroundColor: Colors.white, backgroundImage: b.logoUrl.isNotEmpty ? AssetImage(b.logoUrl) : null, child: b.logoUrl.isEmpty ? const Icon(Icons.storefront) : null), title: Text(b.displayName), subtitle: Text(b.address), trailing: b.id == BranchService.selectedId ? const Icon(Icons.check_circle, color: Colors.green) : null, selected: b.id == BranchService.selectedId, onTap: () => Navigator.pop(ctx, b.id))]), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء'))])));
+    final chosen = await showDialog<int>(context: context, builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: SimpleDialog(title: const Text('تبديل الفرع'), children: BranchService.branches.map((b) => SimpleDialogOption(onPressed: () => Navigator.pop(ctx, b.id), child: Text(b.displayName))).toList())));
     if (chosen == null || chosen == BranchService.selectedId) return;
     await BranchService.select(chosen);
     widget.cart.switchBranch(chosen);

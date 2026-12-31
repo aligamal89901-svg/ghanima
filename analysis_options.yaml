@@ -9,6 +9,3 @@ linter:
     prefer_const_constructors_in_immutables: false
     prefer_final_fields: false
     prefer_null_aware_operators: false
-    unnecessary_underscores: false
-    empty_catches: false
-    curly_braces_in_flow_control_structures: false

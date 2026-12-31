@@ -7,7 +7,6 @@ import '../../quotes_controller.dart';
 import '../widgets/spotlight_tour.dart';
 import 'quote_builder_screen.dart';
 import 'quote_preview_screen.dart';
-import '../../../../core/utils/format.dart';
 
 class QuotesScreen extends StatefulWidget {
   final QuotesController controller;
@@ -218,7 +217,7 @@ class _QuotesScreenState extends State<QuotesScreen> {
               children: [
                 Text('الإجمالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
                 Spacer(),
-                Text('${quote.total.toMoney()} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                Text('${quote.total.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ],
             ),
           ],

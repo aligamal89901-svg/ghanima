@@ -72,7 +72,11 @@ class ProductImage extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          gradient: LinearGradient(
+            colors: [tint, tint.withValues(alpha: 0.45)],
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+          ),
         ),
         child: hasImage
             ? Stack(
@@ -81,8 +85,8 @@ class ProductImage extends StatelessWidget {
                   Transform.scale(
                     scale: 1.15,
                     child: ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(sigmaX: 0, sigmaY: 0),
-                      child: _raw(fit: BoxFit.contain),
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                      child: _raw(fit: BoxFit.cover),
                     ),
                   ),
                   Container(color: AppColors.surface.withValues(alpha: 0.62)),

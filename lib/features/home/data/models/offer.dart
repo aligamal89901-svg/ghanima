@@ -7,7 +7,6 @@ class Offer {
   final String badge;
   final int discountPercent;
   final String categoryId;
-  final String productId;
   final Color colorStart;
   final Color colorEnd;
   final DateTime endAt;
@@ -22,7 +21,6 @@ class Offer {
     required this.badge,
     required this.discountPercent,
     required this.categoryId,
-    this.productId = '',
     required this.colorStart,
     required this.colorEnd,
     required this.endAt,

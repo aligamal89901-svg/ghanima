@@ -465,7 +465,7 @@ class _MenuTile extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: Text(label, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary))),
             if (note != null)
-              Flexible(child: Text(note ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary))),
+              Flexible(child: Text(note!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary))),
             const SizedBox(width: 6),
             Icon(Icons.chevron_left, size: 18, color: AppColors.textSecondary),
           ],
