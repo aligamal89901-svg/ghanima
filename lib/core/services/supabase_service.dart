@@ -164,7 +164,7 @@ class SupabaseService {
         {
           'order_id': orderId,
           'product_id': item.product.id,
-          'product_name': cleanProductName(product.name),
+          'product_name': cleanProductName(item.product.name),
           'product_price': item.product.price,
           'quantity': item.quantity,
         },

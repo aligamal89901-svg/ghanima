@@ -371,7 +371,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                   children: [
                     const Icon(Icons.check_circle_rounded, size: 16, color: _pink),
                     const SizedBox(width: 7),
-                    Expanded(child: Text(cleanProductName(product.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
+                    Expanded(child: Text(cleanProductName(it.product.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textPrimary))),
                     Text('×${it.quantity}', style: TextStyle(fontFamily: _f, fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w700)),
                   ],
                 ),
