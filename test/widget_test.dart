@@ -24,7 +24,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text('اختر الفرع'), findsOneWidget);
+    expect(find.text('اختر أحد المحلين'), findsOneWidget);
   });
 
   testWidgets('Placeholder screen shows success message', (tester) async {
