@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart' hide Category;
+import 'package:flutter/material.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/services/supabase_service.dart';
 import 'mock_data.dart';
 import 'models/category.dart';
@@ -19,7 +20,7 @@ class MockHomeRepository implements HomeRepository {
   String _signature = '';
 
   @override
-  List<Category> getCategories() => MockData.categories;
+  List<Category> getCategories() { final names = <String>{}; for (final p in getProducts()) { final n = p.categoryId.trim(); if (n.isNotEmpty) names.add(n); } if (names.isEmpty) return MockData.categories; final sorted = names.toList()..sort(); return sorted.map((n) { Category? m; for (final c in MockData.categories) { if (c.name == n) { m = c; break; } } return Category(id: n, name: n, icon: m?.icon ?? Icons.category, color: m?.color ?? AppColors.primary); }).toList(); }
 
   @override
   List<Product> getProducts() => SupabaseService.homeLoaded
