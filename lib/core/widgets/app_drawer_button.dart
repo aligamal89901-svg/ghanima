@@ -9,7 +9,7 @@ class AppDrawerButton extends StatelessWidget {
     return IconButton(
       tooltip: 'القائمة',
       icon: const Icon(Icons.menu_rounded),
-      onPressed: () => shellScaffoldKey.currentState?.openDrawer(),
+      onPressed: () => shellScaffoldKey.currentState?.openEndDrawer(),
     );
   }
 }

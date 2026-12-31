@@ -63,7 +63,7 @@ class FloatingBottomNav extends StatelessWidget {
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  AnimatedPositioned(
+                  if (selectedIndex >= 0) AnimatedPositioned(
                     duration: const Duration(milliseconds: 320),
                     curve: Curves.easeOutCubic,
                     top: 0,

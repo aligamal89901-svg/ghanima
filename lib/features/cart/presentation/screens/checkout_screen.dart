@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
+import '../../../../core/services/payment_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -53,7 +56,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   @override
   void initState() {
-    super.initState();
+    super.initState(); PaymentService.fetchMethods().then((m){ if(mounted) setState(()=>_payMethods=m); }); PaymentService.fetchRate().then((r){ if(mounted) setState(()=>_sarRate=r); });
     final now = DateTime.now();
     final current = StoreHours.currentShift(now);
     _isOpen = current != null;
@@ -212,7 +215,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       latitude: _isDelivery ? _latitude : null,
       longitude: _isDelivery ? _longitude : null,
       customAddress: address.isEmpty ? null : address,
-      driverId: _isDelivery ? _selectedDriver?.id : null,
+      driverId: _isDelivery ? _selectedDriver?.id : null, paymentMethodId: _payMethod?['id']?.toString(), paymentCurrency: _payCurrency, receiptUrl: _receiptBytes == null ? null : await PaymentService.uploadReceipt(_receiptBytes!, _receiptName ?? 'receipt'), receiptName: _receiptName,
     );
     PushService.attachCustomerDevice(order.id);
     widget.cart.clear();
@@ -357,6 +360,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               _field(_noteController, 'ملاحظة اختيارية للمندوب', lines: 2),
             ],
             if (!_isDelivery) ...[
+              _sectionTitle('طريقة الدفع', Icons.payments_outlined),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, children: [ChoiceChip(label: const Text('ريال يمني'), selected: _payCurrency=='YER', onSelected: (_)=>setState((){_payCurrency='YER';_payMethod=null;})), ChoiceChip(label: const Text('ريال سعودي'), selected: _payCurrency=='SAR', onSelected: (_)=>setState((){_payCurrency='SAR';_payMethod=null;}))]),
+              if (_payCurrency=='SAR') Padding(padding: const EdgeInsets.only(top:8), child: Text('الإجمالي بالسعودي: ${(_finalTotal/_sarRate).toStringAsFixed(2)} ر.س (الصرف $_sarRate)')),
+              ..._payMethods.where((m)=>m['currency']==_payCurrency).map((m)=>RadioListTile<Map<String,dynamic>>(value:m, groupValue:_payMethod, onChanged:(v)=>setState(()=>_payMethod=v), title:Text('${m['bank_name'] ?? ''} - ${m['account_name'] ?? ''}'), subtitle:Text('${m['account_number'] ?? ''} ${m['instructions'] ?? ''}'))),
+              if (_payMethods.where((m)=>m['currency']==_payCurrency).isEmpty) const Padding(padding: EdgeInsets.all(8), child: Text('الدفع عند الاستلام/التوصيل متاح')),
+              if (_payMethod != null) OutlinedButton.icon(onPressed: () async { final r = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf','jpg','jpeg','png','webp'], withData: true); if (r != null && r.files.single.bytes != null) setState((){ _receiptBytes = r.files.single.bytes; _receiptName = r.files.single.name; }); }, icon: const Icon(Icons.attach_file), label: Text(_receiptName ?? 'إرفاق سند التحويل (PDF/صورة)')),
+              const SizedBox(height: 16),
               _sectionTitle('فترة الاستلام', Icons.schedule),
               SizedBox(height: 10),
               Row(

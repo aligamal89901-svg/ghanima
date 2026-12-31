@@ -136,7 +136,7 @@ class SupabaseService {
     double? latitude,
     double? longitude,
     String? customAddress,
-    String? driverId,
+    String? driverId, String? paymentMethodId, String? paymentCurrency, String? receiptUrl, String? receiptName,
   }) async {
     if (!await ChildLock.guard()) throw Exception('تم إلغاء الطلب بواسطة قفل الحماية');
     final deviceId = await PushService.deviceId();
@@ -153,7 +153,7 @@ class SupabaseService {
       'latitude': latitude,
       'longitude': longitude,
       'custom_address': customAddress,
-      'driver_id': driverId,
+      'driver_id': driverId, 'payment_method_id': paymentMethodId, 'payment_currency': paymentCurrency, 'receipt_url': receiptUrl, 'receipt_name': receiptName, 'payment_status': receiptUrl == null ? 'pending' : 'receipt_review',
       'customer_device_id': deviceId,
     };
     await client.from('orders').insert(orderRow);

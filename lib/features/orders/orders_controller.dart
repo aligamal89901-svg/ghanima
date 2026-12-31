@@ -69,7 +69,7 @@ class OrdersController extends ChangeNotifier {
     double? latitude,
     double? longitude,
     String? customAddress,
-    String? driverId, // تمت الإضافة لدعم المندوب
+    String? driverId, String? paymentMethodId, String? paymentCurrency, String? receiptUrl, String? receiptName, // تمت الإضافة لدعم المندوب
   }) {
     final order = OrderModel(
       id: 'G-${DateTime.now().millisecondsSinceEpoch % 100000}',

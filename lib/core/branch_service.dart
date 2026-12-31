@@ -138,7 +138,7 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
                 ),
                 const SizedBox(height: 16),
                 const Text(
-                  'اختر الفرع',
+                  'اختر أحد المحلين',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
                 ),

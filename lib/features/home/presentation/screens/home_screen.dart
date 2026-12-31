@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/utils/arabic_search.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import '../../../../core/branch_service.dart';
@@ -52,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   String? _selectedCategoryId;
   String _searchQuery = '';
+  bool _collapsed = false;
 
   late AnimationController _entranceController;
 
@@ -196,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen>
       final matchesCategory = _selectedCategoryId == null ||
           product.categoryId == _selectedCategoryId;
       final matchesSearch =
-          _searchQuery.isEmpty || product.name.contains(_searchQuery);
+          _searchQuery.isEmpty || arabicMatches('${product.name} ${product.categoryId}', _searchQuery);
       return matchesCategory && matchesSearch;
     }).toList();
   }
@@ -226,7 +228,7 @@ class _HomeScreenState extends State<HomeScreen>
   Future<void> _switchBranch() async {
     await BranchService.load().timeout(const Duration(seconds: 3), onTimeout: () {});
     if (!mounted) return;
-    final chosen = await showDialog<int>(context: context, builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: SimpleDialog(title: const Text('تبديل الفرع'), children: BranchService.branches.map((b) => SimpleDialogOption(onPressed: () => Navigator.pop(ctx, b.id), child: Text(b.displayName))).toList())));
+    final chosen = await showDialog<int>(context: context, builder: (ctx) => Directionality(textDirection: TextDirection.rtl, child: SimpleDialog(title: const Text('تبديل المحل'), children: BranchService.branches.map((b) => SimpleDialogOption(onPressed: () => Navigator.pop(ctx, b.id), child: Text(b.displayName))).toList())));
     if (chosen == null || chosen == BranchService.selectedId) return;
     await BranchService.select(chosen);
     widget.cart.switchBranch(chosen);
@@ -249,12 +251,12 @@ class _HomeScreenState extends State<HomeScreen>
         child: Column(
           children: [
             _fadeSlide(_section(0.0, 0.4), _buildHeader()),
-            _fadeSlide(_section(0.1, 0.5), _buildSearch()),
+            AnimatedSize(duration: const Duration(milliseconds: 250), child: _collapsed ? const SizedBox.shrink() : _fadeSlide(_section(0.1, 0.5), _buildSearch())),
             AnimatedSize(
               duration: const Duration(milliseconds: 320),
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
-              child: _offers.isEmpty
+              child: _collapsed ? const SizedBox(width: double.infinity) : _offers.isEmpty
                   ? const SizedBox(width: double.infinity)
                   : _fadeSlide(
                       _section(0.2, 0.6),
@@ -266,9 +268,9 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                     ),
             ),
-            _fadeSlide(_section(0.3, 0.7), _buildChips()),
+            AnimatedSize(duration: const Duration(milliseconds: 250), child: _collapsed ? const SizedBox.shrink() : _fadeSlide(_section(0.3, 0.7), _buildChips())),
             Expanded(
-              child: _fadeSlide(
+              child: NotificationListener<ScrollNotification>(onNotification: (n) { if (n.metrics.axis == Axis.vertical) { final c = n.metrics.pixels > 60; if (c != _collapsed) setState(() => _collapsed = c); } return false; }, child: _fadeSlide(
                 _section(0.4, 0.9),
                 RefreshIndicator(
                   color: AppColors.primary,
@@ -280,6 +282,7 @@ class _HomeScreenState extends State<HomeScreen>
           ],
         ),
       ),
+        ),
     );
   }
 
@@ -317,7 +320,7 @@ class _HomeScreenState extends State<HomeScreen>
               ],
             ),
           ),
-            IconButton(tooltip: 'تبديل الفرع', icon: const Icon(Icons.storefront), onPressed: _switchBranch),
+            IconButton(tooltip: 'تبديل المحل', icon: const Icon(Icons.storefront), onPressed: _switchBranch),
           ListenableBuilder(
             listenable: widget.cart,
             builder: (context, child) {
