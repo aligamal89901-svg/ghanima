@@ -140,7 +140,7 @@ class _AboutAppScreenState extends State<AboutAppScreen>
             ),
             child: ClipOval(
               child: Image.asset(
-                'assets/images/store_logo.png',
+                BranchService.selected.logoUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stack) => Icon(
                   Icons.shopping_bag_outlined,
