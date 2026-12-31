@@ -72,11 +72,7 @@ class ProductImage extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [tint, tint.withValues(alpha: 0.45)],
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-          ),
+          color: Colors.white,
         ),
         child: hasImage
             ? Stack(
