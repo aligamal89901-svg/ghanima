@@ -275,7 +275,7 @@ class _HomeScreenState extends State<HomeScreen>
                 RefreshIndicator(
                   color: AppColors.primary,
                   onRefresh: _refreshNow,
-                  child: _buildGrid(filtered, categoryById), ), ), ), ],
+                  child: _buildGrid(filtered, categoryById), ), ), ), ), ],
         ),
       ),
         ),
