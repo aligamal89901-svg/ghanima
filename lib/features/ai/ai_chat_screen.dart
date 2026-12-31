@@ -1,3 +1,4 @@
+import '../../core/branch_service.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import '../../core/app_constants.dart';
@@ -132,7 +133,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
         borderRadius: BorderRadius.circular(size * 0.36),
         boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
       ),
-      child: Padding(padding: EdgeInsets.all(size * 0.045), child: ClipRRect(borderRadius: BorderRadius.circular(size * 0.32), child: Image.asset('assets/images/store_logo.png', width: size, height: size, fit: BoxFit.cover, semanticLabel: 'شعار ${AppConstants.branchShortName}'))),
+      child: Padding(padding: EdgeInsets.all(size * 0.045), child: ClipRRect(borderRadius: BorderRadius.circular(size * 0.32), child: Image.asset(BranchService.selected.logoUrl, width: size, height: size, fit: BoxFit.cover, semanticLabel: 'شعار ${AppConstants.branchShortName}'))),
     );
   }
 

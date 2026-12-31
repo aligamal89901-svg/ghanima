@@ -154,7 +154,7 @@ class _ShellScreenState extends State<ShellScreen>
                   }
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.fromLTRB(14, 8, 62, 8),
                   decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), borderRadius: BorderRadius.circular(10)),
                   child: Text('إعادة الطلب', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
@@ -228,7 +228,7 @@ class _ShellScreenState extends State<ShellScreen>
               ),
             ),
           ),
-          Positioned(top: 8, right: _index == 0 ? 118 : 10, child: SafeArea(child: Material(color: Theme.of(context).colorScheme.surface, shape: const CircleBorder(), elevation: 2, child: IconButton(tooltip: 'القائمة', icon: const Icon(Icons.menu_rounded), onPressed: () => shellScaffoldKey.currentState?.openEndDrawer())))),
+          Positioned(top: 8, right: 10, child: SafeArea(child: Material(color: AppColors.primary, shape: const CircleBorder(), elevation: 2, child: IconButton(tooltip: 'القائمة', icon: const Icon(Icons.menu_rounded, color: Colors.white), onPressed: () => shellScaffoldKey.currentState?.openEndDrawer())))),
           const DraggableAiFab(),
         ],
       ),

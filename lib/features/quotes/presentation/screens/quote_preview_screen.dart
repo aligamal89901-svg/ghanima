@@ -1,3 +1,4 @@
+import '../../../../core/branch_service.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -42,7 +43,7 @@ class _QuotePreviewScreenState extends State<QuotePreviewScreen> {
   }
 
   Future<Uint8List> _capturePng() async {
-    await precacheImage(const AssetImage('assets/images/store_logo.png'), context); await WidgetsBinding.instance.endOfFrame; final boundary = _docKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+    await precacheImage(AssetImage(BranchService.selected.logoUrl), context); await WidgetsBinding.instance.endOfFrame; final boundary = _docKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 3);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     return data!.buffer.asUint8List();

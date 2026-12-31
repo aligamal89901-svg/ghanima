@@ -1,3 +1,4 @@
+import '../../../../core/branch_service.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -78,7 +79,7 @@ class QuoteInvoiceDocument extends StatelessWidget {
             ),
             child: ClipOval(
               child: Image.asset(
-                'assets/images/store_logo.png',
+                BranchService.selected.logoUrl,
                 fit: BoxFit.cover, cacheWidth: 248, frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => frame == null ? const Icon(Icons.shopping_bag_outlined, size: 30, color: _brand) : child,
                 errorBuilder: (context, error, stack) => const Icon(
                   Icons.shopping_bag_outlined,
