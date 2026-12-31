@@ -184,7 +184,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         finalTotal: _finalTotal,
         customerName: name,
         customerPhone: digits,
-        pickupLabel: _isDelivery ? 'توصيل للموقع' : pickupShiftLabel(_selectedShift),
+        pickupLabel: pickupShiftLabel(_selectedShift) + (_pickupTime == null ? '' : ' - ${_pickupTime!.format(context)}'),
         pickupHours: _isDelivery
             ? (_selectedDriver != null ? 'خلال ${_selectedDriver!.avgTimeMinutes} دقيقة تقريباً' : '')
             : StoreHours.shiftHoursLabel(_selectedShift),
@@ -210,7 +210,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       total: _finalTotal,
       customerName: name,
       customerPhone: digits,
-      pickupLabel: _isDelivery ? 'توصيل' : pickupShiftLabel(_selectedShift),
+      pickupLabel: _isDelivery ? 'توصيل' : pickupShiftLabel(_selectedShift) + (_pickupTime == null ? '' : ' - ${_pickupTime!.format(context)}'),
       note: note.isEmpty ? null : note,
       latitude: _isDelivery ? _latitude : null,
       longitude: _isDelivery ? _longitude : null,

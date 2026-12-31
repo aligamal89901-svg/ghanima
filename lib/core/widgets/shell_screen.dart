@@ -12,11 +12,8 @@ import '../../features/favorites/favorite_controller.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/home/presentation/screens/offers/offers_screen.dart';
 import '../../features/orders/orders_controller.dart';
-import '../../features/orders/presentation/screens/orders_screen.dart';
-import '../../features/quotes/presentation/screens/quotes_screen.dart';
 import '../../features/quotes/quotes_controller.dart';
 import '../../features/drivers/drivers_controller.dart';
-import '../../features/tools/features_hub_screen.dart';
 import '../theme/app_theme.dart';
 import 'draggable_ai_fab.dart';
 import 'floating_bottom_nav.dart';
@@ -43,7 +40,6 @@ class ShellScreen extends StatefulWidget {
 class _ShellScreenState extends State<ShellScreen>
     with SingleTickerProviderStateMixin {
   late int _index;
-  bool _quotesVisited = false;
   final ValueNotifier<String?> _homeCategoryFilter = ValueNotifier<String?>(null);
   final OrdersController _orders = OrdersController();
   final QuotesController _quotes = QuotesController.shared;
@@ -55,7 +51,7 @@ class _ShellScreenState extends State<ShellScreen>
   void initState() {
     super.initState();
     _index = widget.initialIndex;
-    if (_index == 4) _quotesVisited = true;
+    if (_index == 4)
     _transitionController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 260),
@@ -112,7 +108,7 @@ class _ShellScreenState extends State<ShellScreen>
   void _changeTab(int newIndex) {
     if (newIndex == 4 && BranchService.selectedId != 2) { _openBahran(); return; }
     if (newIndex == _index) return;
-    if (newIndex == 4) _quotesVisited = true;
+    if (newIndex == 4)
     _transitionController.reset();
     setState(() => _index = newIndex);
     _transitionController.forward();

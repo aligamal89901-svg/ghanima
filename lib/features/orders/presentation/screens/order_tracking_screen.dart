@@ -164,7 +164,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             if (rows.isNotEmpty)
               setState(() => _invoice = Map<String, dynamic>.from(rows.first));
           });
-    } catch (_) {}
+    } catch (e) {}
   }
 
   Future<void> _loadDeliveryInfo() async {
@@ -198,7 +198,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
           _sessionEnded = status == 'delivered' || status == 'cancelled';
         });
       }
-    } catch (_) {}
+    } catch (e) {}
   }
 
   @override
@@ -502,7 +502,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
         height: 200,
         fit: BoxFit.contain,
         repeat: true,
-        errorBuilder: (_, __, ___) => const Center(
+        errorBuilder: (context, error, stackTrace) => const Center(
           child: Icon(
             Icons.delivery_dining,
             size: 88,

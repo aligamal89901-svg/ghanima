@@ -247,7 +247,7 @@ class FeatureService {
   static Future<void> cancelVoice(String path) async {
     try {
       if (await _recorder.isRecording()) await _recorder.cancel();
-    } catch (_) {}
+    } catch (e) {}
   }
 
   static Future<Map<String, dynamic>?> myCredit() async {

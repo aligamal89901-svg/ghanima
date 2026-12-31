@@ -93,7 +93,7 @@ class _FreshPhotoScreenState extends State<FreshPhotoScreen> {
             child: Image.network(
               url,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const Padding(
+              errorBuilder: (context, error, stackTrace) => const Padding(
                 padding: EdgeInsets.all(32),
                 child: Icon(Icons.broken_image_outlined, size: 48),
               ),
