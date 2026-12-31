@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../../cart/presentation/screens/cart_screen.dart';
+import '../../../drivers/drivers_controller.dart';
+import '../../../orders/orders_controller.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/product_image.dart';
@@ -364,7 +366,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   ScaleTransition(scale: animation, child: child),
               child: GestureDetector(
                 key: ValueKey(_justAdded),
-                onTap: _justAdded ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CartScreen())) : _addToCart,
+                onTap: _justAdded ? () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartScreen(cart: widget.cart, orders: OrdersController(), drivers: DriversController()))) : _addToCart,
                 child: Container(
                   height: 52,
                   decoration: BoxDecoration(

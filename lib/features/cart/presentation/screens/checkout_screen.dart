@@ -278,6 +278,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 Expanded(
                   child: _methodTile(
                     isDelivery: true,
+                      enabled: _drivers.isNotEmpty,
                     icon: Icons.delivery_dining_outlined,
                     title: 'توصيل للموقع',
                     subtitle: 'يوصلك المندوب إلى موقعك',
@@ -484,10 +485,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     required IconData icon,
     required String title,
     required String subtitle,
+    bool enabled = true,
   }) {
     final isSelected = _isDelivery == isDelivery;
     return GestureDetector(
-      onTap: () {
+      onTap: !enabled ? null : () {
         setState(() {
           _isDelivery = isDelivery;
           if (!isDelivery) {
