@@ -12,7 +12,6 @@ import '../../features/favorites/favorite_controller.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/home/presentation/screens/offers/offers_screen.dart';
 import '../../features/orders/orders_controller.dart';
-import '../../features/quotes/quotes_controller.dart';
 import '../../features/drivers/drivers_controller.dart';
 import '../theme/app_theme.dart';
 import 'draggable_ai_fab.dart';
