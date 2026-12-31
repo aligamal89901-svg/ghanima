@@ -9,7 +9,7 @@ extension MoneyFormat on num {
     if (abs == abs.roundToDouble()) {
       s = abs.round().toString();
     } else {
-      s = abs.toMoney().replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+      s = abs.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
     }
     final parts = s.split('.');
     final intPart = parts[0];
