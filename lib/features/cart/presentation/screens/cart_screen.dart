@@ -328,7 +328,7 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${item.product.price.toStringAsFixed(2)} ${AppConstants.currency} • ${item.product.unit}',
+                  '${AppConstants.formatMoney(item.product.price)} • ${item.product.unit}',
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 8),
@@ -388,7 +388,7 @@ class _CartScreenState extends State<CartScreen> {
             children: [
               Text('الإجمالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               Text(
-                '${widget.cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}',
+                AppConstants.formatMoney(widget.cart.totalPrice),
                 style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.primary),
               ),
             ],
@@ -459,7 +459,7 @@ class _CartScreenState extends State<CartScreen> {
                       ),
                       alignment: Alignment.center,
                       child: Text(
-                        'إتمام الطلب • ${widget.cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}',
+                        'إتمام الطلب • ${AppConstants.formatMoney(widget.cart.totalPrice)}',
                         style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
                     ),

@@ -218,7 +218,7 @@ class _QuotesScreenState extends State<QuotesScreen> {
               children: [
                 Text('الإجمالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
                 Spacer(),
-                Text('${quote.total.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                Text(AppConstants.formatMoney(quote.total), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ],
             ),
           ],

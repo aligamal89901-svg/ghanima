@@ -47,7 +47,7 @@ class CartBottomBar extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  '${cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}',
+                  AppConstants.formatMoney(cart.totalPrice),
                   style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 12,

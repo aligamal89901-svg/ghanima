@@ -302,7 +302,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           Text(
-            '${total.toStringAsFixed(2)} ${AppConstants.currency}',
+            AppConstants.formatMoney(total),
             style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 14,

@@ -174,7 +174,7 @@ class FavoritesScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 2),
                   Text(
-                    '${product.price.toStringAsFixed(2)} ${AppConstants.currency} • ${product.unit}',
+                    '${AppConstants.formatMoney(product.price)} • ${product.unit}',
                     style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
                   ),
                   SizedBox(height: 8),

@@ -623,7 +623,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               ),
               const Spacer(),
               Text(
-                '${liveTotal.toStringAsFixed(2)} ${AppConstants.currency}',
+                AppConstants.formatMoney(liveTotal),
                 style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 16,
@@ -1058,7 +1058,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${order.total.toStringAsFixed(2)} ${AppConstants.currency}',
+                AppConstants.formatMoney(order.total),
                 style: const TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 16,

@@ -219,12 +219,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
     PushService.attachCustomerDevice(order.id);
     widget.cart.clear();
-    Navigator.of(context).pushReplacement(
+    if (!mounted) return; Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (context) => OrderSuccessScreen(
+        builder: (ctx) => OrderSuccessScreen(
           order: order,
           orders: widget.orders,
-          onBackToHome: widget.onBackToHome ?? () => Navigator.of(context).popUntil((route) => route.isFirst),
+          onBackToHome: widget.onBackToHome ?? () => Navigator.of(ctx).popUntil((route) => route.isFirst),
         ),
       ),
     );
@@ -366,7 +366,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               if (_payCurrency=='SAR') Padding(padding: const EdgeInsets.only(top:8), child: Text('الإجمالي بالسعودي: ${(_finalTotal/_sarRate).toStringAsFixed(2)} ر.س (الصرف $_sarRate)')),
               ..._payMethods.where((m)=>m['currency']==_payCurrency).map((m)=>RadioListTile<Map<String,dynamic>>(value:m, groupValue:_payMethod, onChanged:(v)=>setState(()=>_payMethod=v), title:Text('${m['bank_name'] ?? ''} - ${m['account_name'] ?? ''}'), subtitle:Text('${m['account_number'] ?? ''} ${m['instructions'] ?? ''}'))),
               if (_payMethods.where((m)=>m['currency']==_payCurrency).isEmpty) const Padding(padding: EdgeInsets.all(8), child: Text('الدفع عند الاستلام/التوصيل متاح')),
-              if (_payMethod != null) OutlinedButton.icon(onPressed: () async { final r = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf','jpg','jpeg','png','webp'], withData: true); if (r != null && r.files.single.bytes != null) setState((){ _receiptBytes = r.files.single.bytes; _receiptName = r.files.single.name; }); }, icon: const Icon(Icons.attach_file), label: Text(_receiptName ?? 'إرفاق سند التحويل (PDF/صورة)')),
+              if (_payMethod != null) OutlinedButton.icon(onPressed: () async { final r = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf','jpg','jpeg','png','webp']); if (r.isNotEmpty) { final b = await r.single.readAsBytes(); setState((){ _receiptBytes = b; _receiptName = r.single.name; }); } }, icon: const Icon(Icons.attach_file), label: Text(_receiptName ?? 'إرفاق سند التحويل (PDF/صورة)')),
               const SizedBox(height: 16),
               if (!_isDelivery) ...[ _sectionTitle('فترة الاستلام', Icons.schedule),
               SizedBox(height: 10),
@@ -448,7 +448,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             alignment: Alignment.center,
             child: Text(
-              'مراجعة الطلب • ${_finalTotal.toStringAsFixed(2)} ${AppConstants.currency}',
+              'مراجعة الطلب • ${AppConstants.formatMoney(_finalTotal)}',
               style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 15,
@@ -1109,7 +1109,7 @@ class _ConfirmSheet extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${finalTotal.toStringAsFixed(2)} ${AppConstants.currency}',
+                      AppConstants.formatMoney(finalTotal),
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 16,

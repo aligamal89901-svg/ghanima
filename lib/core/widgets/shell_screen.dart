@@ -22,6 +22,8 @@ import 'floating_bottom_nav.dart';
 import 'app_drawer_button.dart';
 import '../../features/account/presentation/screens/preferences_screen.dart';
 import '../branch_service.dart';
+import '../services/payment_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ShellScreen extends StatefulWidget {
   final CartController cart;
@@ -54,7 +56,7 @@ class _ShellScreenState extends State<ShellScreen>
 
   @override
   void initState() {
-    super.initState();
+    super.initState(); loadCurrency();
     _index = widget.initialIndex;
     if (_index == 4) _quotesVisited = true;
     _transitionController = AnimationController(
@@ -164,6 +166,7 @@ class _ShellScreenState extends State<ShellScreen>
     );
   }
 
+  Future<void> loadCurrency() async { final pr = await SharedPreferences.getInstance(); AppConstants.currencyCode = pr.getString('currencyCode') ?? 'YER'; AppConstants.sarRate = await PaymentService.fetchRate(); if (mounted) setState(() {}); }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -175,6 +178,7 @@ class _ShellScreenState extends State<ShellScreen>
           ListTile(leading: Icon(e.$2), title: Text(e.$3), selected: _index == e.$1, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), onTap: () { Navigator.pop(context); _changeTab(e.$1); }),
         const Divider(),
         ListTile(leading: const Icon(Icons.tune_rounded), title: const Text('إعدادات التسوق'), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => PreferencesScreen())); }),
+        ListTile(leading: Icon(Icons.money, color: AppColors.primary), title: Text('العملة: ${AppConstants.currencyCode == "SAR" ? "ريال سعودي" : "ريال يمني"}'), subtitle: Text('الصرف: 1 ر.س = ${AppConstants.sarRate.toStringAsFixed(0)} ر.ي - اضغط للتبديل'), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), onTap: () async { AppConstants.currencyCode = AppConstants.currencyCode == 'SAR' ? 'YER' : 'SAR'; final pr = await SharedPreferences.getInstance(); await pr.setString('currencyCode', AppConstants.currencyCode); if (mounted) setState(() {}); }),
         ListTile(leading: const Icon(Icons.storefront_rounded), title: const Text('تبديل المحل'), subtitle: Text(BranchService.selected.displayName), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), onTap: () { Navigator.pop(context); showDialog<int>(context: context, builder: (ctx) => SimpleDialog(title: const Text('تبديل المحل'), children: BranchService.branches.map((b) => SimpleDialogOption(onPressed: () => Navigator.pop(ctx, b.id), child: Text(b.displayName))).toList())).then((id) async { if (id != null && id != BranchService.selectedId) { await BranchService.select(id); widget.cart.switchBranch(id); if (mounted) setState(() {}); _changeTab(0); } }); }),
       ]))),
       backgroundColor: AppColors.background,
@@ -250,7 +254,7 @@ class _ShellScreenState extends State<ShellScreen>
                       const SizedBox(width: 8),
                       Text('${widget.cart.totalCount} صنف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white)),
                       const Spacer(),
-                      Text('${widget.cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white)),
+                      Text(AppConstants.formatMoney(widget.cart.totalPrice), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white)),
                       const SizedBox(width: 6),
                       const Icon(Icons.chevron_left, color: Colors.white70, size: 18),
                     ],

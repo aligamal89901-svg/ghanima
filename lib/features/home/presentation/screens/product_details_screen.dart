@@ -379,7 +379,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   child: Text(
                     _justAdded
                         ? 'تمت الإضافة ✓'
-                        : 'أضف للسلة • ${total.toStringAsFixed(2)} ${AppConstants.currency}',
+                        : 'أضف للسلة • ${AppConstants.formatMoney(total)}',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 15,

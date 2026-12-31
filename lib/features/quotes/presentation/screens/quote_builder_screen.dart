@@ -211,7 +211,7 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
               children: [
                 Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                 SizedBox(height: 2),
-                Text('${p.price.toStringAsFixed(2)} ${AppConstants.currency} • ${p.unit}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                Text('${AppConstants.formatMoney(p.price)} • ${p.unit}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
               ],
             ),
           ),
@@ -254,7 +254,7 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('$_selectedCount صنف محدد', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
-                Text('${_subtotal.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                Text(AppConstants.formatMoney(_subtotal), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.primary)),
               ],
             ),
           ),

@@ -60,10 +60,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
     buffer.writeln('──────────────');
     buffer.writeln('الأصناف:');
     for (final item in order.items) {
-      buffer.writeln('• ${item.product.name} × ${item.quantity} = ${(item.product.price * item.quantity).toStringAsFixed(2)} ${AppConstants.currency}');
+      buffer.writeln('• ${item.product.name} × ${item.quantity} = ${AppConstants.formatMoney((item.product.price * item.quantity))}');
     }
     buffer.writeln('──────────────');
-    buffer.writeln('الإجمالي: ${order.total.toStringAsFixed(2)} ${AppConstants.currency}');
+    buffer.writeln('الإجمالي: ${AppConstants.formatMoney(order.total)}');
     if (order.note != null && order.note!.isNotEmpty) {
       buffer.writeln('ملاحظة: ${order.note}');
     }
@@ -347,7 +347,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   SizedBox(width: 6),
                   Text('• ${order.itemCount} صنف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
                   Spacer(),
-                  Text('${order.total.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  Text(AppConstants.formatMoney(order.total), style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
                 ],
               ),
             ],
