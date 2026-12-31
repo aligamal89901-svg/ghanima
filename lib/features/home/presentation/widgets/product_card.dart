@@ -113,7 +113,7 @@ class ProductCard extends StatelessWidget {
                 Expanded(
                   child: Text.rich(
                     TextSpan(
-                      text: product.price.toStringAsFixed(2),
+                      text: AppConstants.convert(product.price).toStringAsFixed(2),
                       style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary),
                       children: [
                         TextSpan(

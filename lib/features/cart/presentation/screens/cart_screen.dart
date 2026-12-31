@@ -338,7 +338,7 @@ class _CartScreenState extends State<CartScreen> {
           ),
           const SizedBox(width: 8),
           Text(
-            (item.product.price * item.quantity).toStringAsFixed(2),
+            AppConstants.convert(item.product.price * item.quantity).toStringAsFixed(2),
             style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary),
           ),
         ],

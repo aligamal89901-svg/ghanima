@@ -248,7 +248,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   SizedBox(width: 10),
                   Text.rich(
                     TextSpan(
-                      text: widget.product.price.toStringAsFixed(2),
+                      text: AppConstants.convert(widget.product.price).toStringAsFixed(2),
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 26,
