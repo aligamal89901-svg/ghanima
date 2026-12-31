@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/app_constants.dart';
 import 'package:flutter/services.dart';
 import '../../../features/cart/cart_controller.dart';
 import '../theme/app_theme.dart';
