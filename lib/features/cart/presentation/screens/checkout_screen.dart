@@ -14,6 +14,7 @@ import '../../../drivers/drivers_controller.dart';
 import '../../../orders/orders_controller.dart';
 import 'order_success_screen.dart';
 import '../../../../core/services/push_service.dart';
+import '../../../../core/utils/format.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final CartController cart;
@@ -45,6 +46,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   String? _driverErrorText;
 
   bool _isDelivery = false;
+  String _paymentMethod = 'نقداً عند الاستلام';
+  TimeOfDay? _pickupTime;
   Driver? _selectedDriver;
 
   double? _latitude;
@@ -177,7 +180,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       builder: (sheetContext) => _ConfirmSheet(
         totalCount: widget.cart.totalCount,
         cartTotal: widget.cart.totalPrice,
-        deliveryFee: _isDelivery ? (_selectedDriver?.deliveryFee ?? 0) : 0,
+        deliveryFee: _isDelivery ? (_selectedDriver?.deliveryFee ?? 0) : 0, paymentMethod: _paymentMethod,
         finalTotal: _finalTotal,
         customerName: name,
         customerPhone: digits,
@@ -240,7 +243,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               padding: EdgeInsetsDirectional.fromSTEB(0, 8, 8, 8),
               child: Row(
                 children: [
-                  BackButton(color: AppColors.primary),
+                  BackButton(tooltip: 'رجوع', color: AppColors.primary),
                   SizedBox(width: 4),
                   Expanded(
                     child: Text(
@@ -437,7 +440,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
             alignment: Alignment.center,
             child: Text(
-              'مراجعة الطلب • ${_finalTotal.toStringAsFixed(2)} ${AppConstants.currency}',
+              'مراجعة الطلب • ${_finalTotal.toMoney()} ${AppConstants.currency}',
               style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
                 fontSize: 15,
@@ -982,6 +985,7 @@ class _ConfirmSheet extends StatelessWidget {
   final int totalCount;
   final double cartTotal;
   final double deliveryFee;
+  final String paymentMethod;
   final double finalTotal;
   final String customerName;
   final String customerPhone;
@@ -998,6 +1002,7 @@ class _ConfirmSheet extends StatelessWidget {
     required this.totalCount,
     required this.cartTotal,
     required this.deliveryFee,
+    this.paymentMethod = 'نقداً عند الاستلام',
     required this.finalTotal,
     required this.customerName,
     required this.customerPhone,
@@ -1072,17 +1077,18 @@ class _ConfirmSheet extends StatelessWidget {
                   _divider(),
                   _row('موقع التوصيل', 'تم تحديده عبر GPS', color: Color(0xFF2E9E63)),
                 ],
-                if (customAddress != null) ...[
+                ...[
                   _divider(),
-                  _row('تفاصيل العنوان', customAddress!),
+                  _row('العنوان', customAddress ?? 'الاستلام من المتجر'),
+          _row('طريقة الدفع', paymentMethod),
                 ],
                 if (note != null) ...[
                   _divider(),
                   _row('ملاحظة', note!),
                 ],
-                if (deliveryFee > 0) ...[
+                ...[
                   _divider(),
-                  _row('رسوم التوصيل', '+ ${deliveryFee.toStringAsFixed(2)} ر.ي', color: AppColors.primary),
+                  _row('رسوم التوصيل', '+ ${deliveryFee.toMoney()} ر.ي', color: AppColors.primary),
                 ],
                 _divider(),
                 Row(
@@ -1098,7 +1104,7 @@ class _ConfirmSheet extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '${finalTotal.toStringAsFixed(2)} ${AppConstants.currency}',
+                      '${finalTotal.toMoney()} ${AppConstants.currency}',
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 16,

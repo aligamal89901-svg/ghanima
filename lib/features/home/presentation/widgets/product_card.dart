@@ -7,6 +7,7 @@ import '../../../favorites/favorite_controller.dart';
 import '../../data/models/category.dart';
 import '../../data/models/product.dart';
 import '../screens/product_details_screen.dart';
+import '../../../../core/utils/format.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -96,7 +97,7 @@ class ProductCard extends StatelessWidget {
             ),
             SizedBox(height: 8),
             Text(
-              product.name,
+              cleanProductName(product.name),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary, height: 1.3),
@@ -113,7 +114,7 @@ class ProductCard extends StatelessWidget {
                 Expanded(
                   child: Text.rich(
                     TextSpan(
-                      text: product.price.toStringAsFixed(2),
+                      text: product.price.toMoney(),
                       style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary),
                       children: [
                         TextSpan(

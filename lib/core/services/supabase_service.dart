@@ -10,6 +10,7 @@ import '../../features/orders/data/models/order_model.dart';
 import '../../features/store_info/data/models/store_info.dart';
 import 'child_lock.dart';
 import 'push_service.dart';
+import '../../core/utils/format.dart';
 
 class SupabaseService {
   static const String _url = 'https://vulfjjlptgzbqiuxwpij.supabase.co';
@@ -42,7 +43,7 @@ class SupabaseService {
           name: r['name'] as String,
           price: double.parse(r['price'].toString()),
           unit: (r['unit'] as String?) ?? '',
-          categoryId: r['category_id'] as String,
+          categoryId: (r['category_id'] ?? r['categoryId'] ?? r['category'] ?? r['category_name'] ?? '').toString(), categoryName: (r['category_name'] ?? r['category'] ?? '').toString(),
           description: (r['description'] as String?) ?? '',
           imageUrl: r['image_url'] as String?, isOutOfStock: r['is_out_of_stock'] == true,
         ),
@@ -62,7 +63,7 @@ class SupabaseService {
             subtitle: (r['subtitle'] as String?) ?? '',
             badge: (r['badge'] as String?) ?? '',
             discountPercent: (r['discount_percent'] as num).toInt(),
-            categoryId: r['category_id'] as String,
+            categoryId: (r['category_id'] ?? r['categoryId'] ?? r['category'] ?? r['category_name'] ?? '').toString(), categoryName: (r['category_name'] ?? r['category'] ?? '').toString(),
             colorStart: Color((r['color_start'] as num).toInt()),
             colorEnd: Color((r['color_end'] as num).toInt()),
             endAt: DateTime.parse(r['end_at'] as String),
@@ -163,7 +164,7 @@ class SupabaseService {
         {
           'order_id': orderId,
           'product_id': item.product.id,
-          'product_name': item.product.name,
+          'product_name': item.cleanProductName(product.name),
           'product_price': item.product.price,
           'quantity': item.quantity,
         },

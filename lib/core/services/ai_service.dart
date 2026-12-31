@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'ai_bridge.dart';
 import 'push_service.dart';
 import 'supabase_service.dart';import '../branch_service.dart';
+import '../../core/utils/format.dart';
 
 class AiReply {
   final String reply;
@@ -30,7 +31,7 @@ class AiService {
     final cart = AiBridge.cart;
     return [
       for (final it in cart.items)
-        {'id': it.product.id, 'name': it.product.name, 'price': it.product.price, 'qty': it.quantity, 'unit': it.product.unit}
+        {'id': it.product.id, 'name': it.cleanProductName(product.name), 'price': it.product.price, 'qty': it.quantity, 'unit': it.product.unit}
     ];
   }
 

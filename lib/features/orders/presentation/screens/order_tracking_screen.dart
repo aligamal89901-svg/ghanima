@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../chat/presentation/screens/chat_screen.dart';
 import '../../orders_controller.dart';
 import '../../data/models/order_model.dart';
+import '../../../../core/utils/format.dart';
 
 class OrderTrackingScreen extends StatefulWidget {
   final OrderModel order;
@@ -392,7 +393,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
               child: Row(
                 children: [
-                  BackButton(color: AppColors.primary, onPressed: _goHome),
+                  BackButton(tooltip: 'رجوع', color: AppColors.primary, onPressed: _goHome),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
@@ -623,7 +624,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
               ),
               const Spacer(),
               Text(
-                '${liveTotal.toStringAsFixed(2)} ${AppConstants.currency}',
+                '${liveTotal.toMoney()} ${AppConstants.currency}',
                 style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 16,
@@ -754,7 +755,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
           ),
           Text(
-            '${lineTotal.toStringAsFixed(2)} ر.ي',
+            '${lineTotal.toMoney()} ر.ي',
             style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 13,
@@ -1058,7 +1059,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${order.total.toStringAsFixed(2)} ${AppConstants.currency}',
+                '${order.total.toMoney()} ${AppConstants.currency}',
                 style: const TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
                   fontSize: 16,

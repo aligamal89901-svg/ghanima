@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../cart/cart_controller.dart';
+import '../../../../core/utils/format.dart';
 
 class CartBottomBar extends StatelessWidget {
   final CartController cart;
@@ -47,7 +48,7 @@ class CartBottomBar extends StatelessWidget {
                 ),
                 SizedBox(height: 2),
                 Text(
-                  '${cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}',
+                  '${cart.totalPrice.toMoney()} ${AppConstants.currency}',
                   style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 12,

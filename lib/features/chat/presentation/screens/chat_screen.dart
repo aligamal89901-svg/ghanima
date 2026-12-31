@@ -5,6 +5,7 @@ import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../chat_controller.dart';
 import '../../data/models/message_model.dart';
+import '../../../../core/utils/format.dart';
 
 class ChatScreen extends StatefulWidget {
   final String deliveryId;
@@ -302,7 +303,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           Text(
-            '${total.toStringAsFixed(2)} ${AppConstants.currency}',
+            '${total.toMoney()} ${AppConstants.currency}',
             style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 14,

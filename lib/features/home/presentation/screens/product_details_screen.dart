@@ -8,6 +8,7 @@ import '../../../cart/cart_controller.dart';
 import '../../../favorites/favorite_controller.dart';
 import '../../data/models/category.dart';
 import '../../data/models/product.dart';
+import '../../../../core/utils/format.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
@@ -112,7 +113,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       padding: EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
       child: Row(
         children: [
-          BackButton(color: AppColors.primary),
+          BackButton(tooltip: 'رجوع', color: AppColors.primary),
           SizedBox(width: 4),
           Expanded(
             child: Text(
@@ -186,7 +187,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               children: [
                 Expanded(
                   child: Text(
-                    widget.product.name,
+                    widget.cleanProductName(product.name),
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 26,
@@ -248,7 +249,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   SizedBox(width: 10),
                   Text.rich(
                     TextSpan(
-                      text: widget.product.price.toStringAsFixed(2),
+                      text: widget.product.price.toMoney(),
                       style: TextStyle(
                         fontFamily: AppTextStyles.fontFamily,
                         fontSize: 26,
@@ -379,7 +380,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   child: Text(
                     _justAdded
                         ? 'تمت الإضافة ✓'
-                        : 'أضف للسلة • ${total.toStringAsFixed(2)} ${AppConstants.currency}',
+                        : 'أضف للسلة • ${total.toMoney()} ${AppConstants.currency}',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 15,

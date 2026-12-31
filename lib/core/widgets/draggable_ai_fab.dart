@@ -128,7 +128,7 @@ class _DraggableAiFabState extends State<DraggableAiFab> with SingleTickerProvid
                       ],
                       border: Border.all(color: Colors.white.withValues(alpha: 0.35), width: 1.5),
                     ),
-                    child: Icon(_open ? Icons.close_rounded : Icons.auto_awesome_rounded, color: Colors.white, size: 23),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(_open ? Icons.close_rounded : Icons.auto_awesome_rounded, color: Colors.white, size: 23),
                   ),
                 ),
               ),

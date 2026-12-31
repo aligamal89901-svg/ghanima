@@ -85,11 +85,11 @@ class ProductImage extends StatelessWidget {
                   Transform.scale(
                     scale: 1.15,
                     child: ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                      child: _raw(fit: BoxFit.cover),
+                      imageFilter: ui.ImageFilter.blur(sigmaX: 0, sigmaY: 0, sigmaY: 18),
+                      child: _raw(fit: BoxFit.contain),
                     ),
                   ),
-                  Container(color: AppColors.surface.withValues(alpha: 0.62)),
+                  Container(color: Colors.white,color: AppColors.surface.withValues(alpha: 0.62)),
                   Padding(
                     padding: EdgeInsets.all(paddingFactor * 100),
                     child: ClipRRect(

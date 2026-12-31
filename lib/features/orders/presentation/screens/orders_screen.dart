@@ -5,6 +5,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../orders_controller.dart';
 import '../../data/models/order_model.dart';
 import 'order_tracking_screen.dart';
+import '../../../../core/utils/format.dart';
 
 class OrdersScreen extends StatefulWidget {
   final OrdersController orders;
@@ -60,10 +61,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
     buffer.writeln('──────────────');
     buffer.writeln('الأصناف:');
     for (final item in order.items) {
-      buffer.writeln('• ${item.product.name} × ${item.quantity} = ${(item.product.price * item.quantity).toStringAsFixed(2)} ${AppConstants.currency}');
+      buffer.writeln('• ${item.product.name} × ${item.quantity} = ${(item.product.price * item.quantity).toMoney()} ${AppConstants.currency}');
     }
     buffer.writeln('──────────────');
-    buffer.writeln('الإجمالي: ${order.total.toStringAsFixed(2)} ${AppConstants.currency}');
+    buffer.writeln('الإجمالي: ${order.total.toMoney()} ${AppConstants.currency}');
     if (order.note != null && order.note!.isNotEmpty) {
       buffer.writeln('ملاحظة: ${order.note}');
     }
@@ -134,7 +135,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   child: Row(
                     children: [
                       if (!widget.embedded) ...[
-                        BackButton(color: AppColors.primary),
+                        BackButton(tooltip: 'رجوع', color: AppColors.primary),
                         SizedBox(width: 4),
                       ],
                       Expanded(
@@ -347,7 +348,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   SizedBox(width: 6),
                   Text('• ${order.itemCount} صنف', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
                   Spacer(),
-                  Text('${order.total.toStringAsFixed(2)} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  Text('${order.total.toMoney()} ${AppConstants.currency}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.primary)),
                 ],
               ),
             ],

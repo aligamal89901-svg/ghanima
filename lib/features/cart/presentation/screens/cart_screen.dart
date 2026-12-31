@@ -15,6 +15,7 @@ import '../../../tools/voice_order_screen.dart';
 import '../../../tools/family_cart_screen.dart';
 import '../../cart_controller.dart';
 import 'checkout_screen.dart';
+import '../../../../core/utils/format.dart';
 
 class CartScreen extends StatefulWidget {
   final CartController cart;
@@ -213,7 +214,7 @@ class _CartScreenState extends State<CartScreen> {
       child: Row(
         children: [
           if (!widget.embedded) ...[
-            BackButton(color: AppColors.primary),
+            BackButton(tooltip: 'رجوع', color: AppColors.primary),
             const SizedBox(width: 4),
           ],
           Expanded(
@@ -321,14 +322,14 @@ class _CartScreenState extends State<CartScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.product.name,
+                  item.cleanProductName(product.name),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${item.product.price.toStringAsFixed(2)} ${AppConstants.currency} • ${item.product.unit}',
+                  '${item.product.price.toMoney()} ${AppConstants.currency} • ${item.product.unit}',
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 8),
@@ -338,7 +339,7 @@ class _CartScreenState extends State<CartScreen> {
           ),
           const SizedBox(width: 8),
           Text(
-            (item.product.price * item.quantity).toStringAsFixed(2),
+            (item.product.price * item.quantity).toMoney(),
             style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary),
           ),
         ],
@@ -388,7 +389,7 @@ class _CartScreenState extends State<CartScreen> {
             children: [
               Text('الإجمالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
               Text(
-                '${widget.cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}',
+                'إتمام الطلب',
                 style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.primary),
               ),
             ],
@@ -459,7 +460,7 @@ class _CartScreenState extends State<CartScreen> {
                       ),
                       alignment: Alignment.center,
                       child: Text(
-                        'إتمام الطلب • ${widget.cart.totalPrice.toStringAsFixed(2)} ${AppConstants.currency}',
+                        'إتمام الطلب',
                         style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
                       ),
                     ),

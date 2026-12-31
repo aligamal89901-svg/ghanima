@@ -106,7 +106,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
       padding: EdgeInsetsDirectional.fromSTEB(0, 8, 8, 8),
       child: Row(
         children: [
-          BackButton(color: AppColors.primary),
+          BackButton(tooltip: 'رجوع', color: AppColors.primary),
           SizedBox(width: 4),
           Expanded(
             child: Text(

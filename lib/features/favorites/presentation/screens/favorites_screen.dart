@@ -7,6 +7,7 @@ import '../../../home/data/models/category.dart';
 import '../../../home/data/models/product.dart';
 import '../../../home/presentation/screens/product_details_screen.dart';
 import '../../favorite_controller.dart';
+import '../../../../core/utils/format.dart';
 
 class FavoritesScreen extends StatelessWidget {
   final FavoriteController favorites;
@@ -43,7 +44,7 @@ class FavoritesScreen extends StatelessWidget {
                   padding: EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
                   child: Row(
                     children: [
-                      BackButton(color: AppColors.primary),
+                      BackButton(tooltip: 'رجوع', color: AppColors.primary),
                       SizedBox(width: 4),
                       Expanded(
                         child: Text('المفضلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
@@ -167,14 +168,14 @@ class FavoritesScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.name,
+                    cleanProductName(product.name),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                   ),
                   SizedBox(height: 2),
                   Text(
-                    '${product.price.toStringAsFixed(2)} ${AppConstants.currency} • ${product.unit}',
+                    '${product.price.toMoney()} ${AppConstants.currency} • ${product.unit}',
                     style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
                   ),
                   SizedBox(height: 8),
