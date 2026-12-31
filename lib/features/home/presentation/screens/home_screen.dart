@@ -271,11 +271,11 @@ class _HomeScreenState extends State<HomeScreen>
             AnimatedSize(duration: const Duration(milliseconds: 250), child: _collapsed ? const SizedBox.shrink() : _fadeSlide(_section(0.3, 0.7), _buildChips())),
             Expanded(
               child: NotificationListener<ScrollNotification>(onNotification: (n) { if (n.metrics.axis == Axis.vertical) { final c = n.metrics.pixels > 60; if (c != _collapsed) setState(() => _collapsed = c)
-                 = c); } return false; }, child: _fadeSlide(_section(0.4, 0.9),
+                 ; } return false; }, child: _fadeSlide(_section(0.4, 0.9),
                 RefreshIndicator(
                   color: AppColors.primary,
                   onRefresh: _refreshNow,
-                  child: _buildGrid(filtered, categoryById), ), ), ), ), ], ), ), ));
+                  child: _buildGrid(filtered, categoryById), ), ), ), ), ], ), ), );
   }
 
   Widget _buildHeader() {
