@@ -43,7 +43,7 @@ class SupabaseService {
           name: r['name'] as String,
           price: double.parse(r['price'].toString()),
           unit: (r['unit'] as String?) ?? '',
-          categoryId: (r['category_id'] ?? r['categoryId'] ?? r['category'] ?? r['category_name'] ?? '').toString(), productId: (r['product_id'] ?? r['productId'] ?? '').toString(),
+          categoryId: (r['category_id'] ?? r['categoryId'] ?? r['category'] ?? r['category_name'] ?? '').toString(),
           description: (r['description'] as String?) ?? '',
           imageUrl: r['image_url'] as String?, isOutOfStock: r['is_out_of_stock'] == true,
         ),
