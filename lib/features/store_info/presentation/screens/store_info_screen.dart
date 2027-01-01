@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/branch_service.dart';
+
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/supabase_service.dart';
@@ -21,6 +24,9 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
     super.initState();
     _infoFuture = SupabaseService.fetchStoreInfo();
   }
+
+  /// رقم للعرض بدون رمز الدولة (967) — بأمان لو كان الرقم قصيراً أو فارغاً.
+  static String _shortPhone(String p) => p.length > 3 ? p.substring(3) : p;
 
   Future<void> _openUrl(Uri uri) async {
     if (await canLaunchUrl(uri)) {
@@ -133,7 +139,8 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
           child: Image.asset(
             BranchService.selected.logoUrl,
             width: double.infinity,
-            fit: BoxFit.contain, // تم إزالة height: 180 لتظهر الصورة كاملة بدون قص
+            fit: BoxFit
+                .contain, // تم إزالة height: 180 لتظهر الصورة كاملة بدون قص
           ),
         ),
         Transform.translate(
@@ -244,11 +251,10 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _cardHeader(
-            Icons.location_on_outlined,
-            'موقعنا',
-            [AppColors.primary, AppColors.primaryDark],
-          ),
+          _cardHeader(Icons.location_on_outlined, 'موقعنا', [
+            AppColors.primary,
+            AppColors.primaryDark,
+          ]),
           SizedBox(height: 14),
           if (info.address.trim().isNotEmpty) ...[
             Text(
@@ -262,43 +268,44 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
             ),
             SizedBox(height: 14),
           ],
-          if (info.mapUrl.trim().isNotEmpty) GestureDetector(
-            onTap: () => _openUrl(Uri.parse(info.mapUrl)),
-            child: Container(
-              height: 48,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.primary, AppColors.primaryDark],
-                  begin: AlignmentDirectional.topStart,
-                  end: AlignmentDirectional.bottomEnd,
-                ),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
-                    blurRadius: 12,
-                    offset: Offset(0, 4),
+          if (info.mapUrl.trim().isNotEmpty)
+            GestureDetector(
+              onTap: () => _openUrl(Uri.parse(info.mapUrl)),
+              child: Container(
+                height: 48,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.primary, AppColors.primaryDark],
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
                   ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.map_outlined, size: 18, color: Colors.white),
-                  SizedBox(width: 8),
-                  Text(
-                    'افتح الخريطة',
-                    style: TextStyle(
-                      fontFamily: AppTextStyles.fontFamily,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: Offset(0, 4),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.map_outlined, size: 18, color: Colors.white),
+                    SizedBox(width: 8),
+                    Text(
+                      'افتح الخريطة',
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
@@ -309,66 +316,69 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _cardHeader(
-            Icons.access_time_filled,
-            'أوقات العمل',
-            const [Color(0xFFE8833A), Color(0xFFC2571B)],
-          ),
+          _cardHeader(Icons.access_time_filled, 'أوقات العمل', const [
+            Color(0xFFE8833A),
+            Color(0xFFC2571B),
+          ]),
           SizedBox(height: 14),
-          for (int i = 0; i < info.shifts.length; i++) ...[
-            Container(
-              padding: EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.divider),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: AppColors.secondary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
+          if (info.shifts.isEmpty)
+            _emptyLine('لم تُضف أوقات العمل لهذا الفرع بعد.')
+          else ...[
+            for (int i = 0; i < info.shifts.length; i++) ...[
+              Container(
+                padding: EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.divider),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: AppColors.secondary.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.schedule,
+                        size: 18,
+                        color: AppColors.secondary,
+                      ),
                     ),
-                    child: Icon(
-                      Icons.schedule,
-                      size: 18,
-                      color: AppColors.secondary,
-                    ),
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          info.shifts[i].label,
-                          style: TextStyle(
-                            fontFamily: AppTextStyles.fontFamily,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            info.shifts[i].label,
+                            style: TextStyle(
+                              fontFamily: AppTextStyles.fontFamily,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          '${info.shifts[i].openTime} — ${info.shifts[i].closeTime}',
-                          style: TextStyle(
-                            fontFamily: AppTextStyles.fontFamily,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                          SizedBox(height: 2),
+                          Text(
+                            '${info.shifts[i].openTime} — ${info.shifts[i].closeTime}',
+                            style: TextStyle(
+                              fontFamily: AppTextStyles.fontFamily,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            if (i < info.shifts.length - 1) SizedBox(height: 10),
+              if (i < info.shifts.length - 1) SizedBox(height: 10),
+            ],
           ],
           SizedBox(height: 14),
           Container(
@@ -383,11 +393,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
             ),
             child: Row(
               children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 16,
-                  color: AppColors.secondary,
-                ),
+                Icon(Icons.info_outline, size: 16, color: AppColors.secondary),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -409,25 +415,53 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
   }
 
   Widget _buildContactCard(StoreInfo info) {
+    // نعرض فقط الفترات التي لها رقم فعلي، حتى لا يظهر صف بلا رقم.
+    final shifts = info.shifts.where((s) => s.phone.trim().isNotEmpty).toList();
+    final hasShopPhone = info.shopPhone.trim().isNotEmpty;
     return _card(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _cardHeader(
-            Icons.call_outlined,
-            'تواصل معنا',
-            const [Color(0xFF2E9E63), Color(0xFF1E6E42)],
-          ),
+          _cardHeader(Icons.call_outlined, 'تواصل معنا', const [
+            Color(0xFF2E9E63),
+            Color(0xFF1E6E42),
+          ]),
           SizedBox(height: 14),
-          for (int i = 0; i < info.shifts.length; i++) ...[
-            _buildShiftContact(info.shifts[i]),
-            if (i < info.shifts.length - 1) SizedBox(height: 10),
-          ],
-          if (info.shopPhone.trim().isNotEmpty) ...[
-            SizedBox(height: 10),
-            _buildShopContact(info.shopPhone),
+          if (shifts.isEmpty && !hasShopPhone)
+            _emptyLine('لم تُضف أرقام التواصل لهذا الفرع بعد.')
+          else ...[
+            for (int i = 0; i < shifts.length; i++) ...[
+              _buildShiftContact(shifts[i]),
+              if (i < shifts.length - 1) SizedBox(height: 10),
+            ],
+            if (hasShopPhone) ...[
+              if (shifts.isNotEmpty) SizedBox(height: 10),
+              _buildShopContact(info.shopPhone),
+            ],
           ],
         ],
+      ),
+    );
+  }
+
+  /// سطر هادئ يوضح أن بيانات هذا الفرع لم تُضف بعد (بدل بيانات فرع آخر).
+  Widget _emptyLine(String text) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.divider),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: AppTextStyles.fontFamily,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textSecondary,
+        ),
       ),
     );
   }
@@ -457,7 +491,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                 ),
               ),
               Text(
-                shift.phone.substring(3),
+                _shortPhone(shift.phone),
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,
@@ -471,24 +505,28 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
           SizedBox(height: 10),
           Row(
             children: [
-              Expanded(
-                child: _ActionButton(
-                  label: 'اتصال',
-                  icon: Icons.call,
-                  gradient: [AppColors.primary, AppColors.primaryDark],
-                  onTap: () => _openUrl(Uri.parse('tel:+${shift.phone}')),
+              if (shift.phone.trim().isNotEmpty)
+                Expanded(
+                  child: _ActionButton(
+                    label: 'اتصال',
+                    icon: Icons.call,
+                    gradient: [AppColors.primary, AppColors.primaryDark],
+                    onTap: () => _openUrl(Uri.parse('tel:+${shift.phone}')),
+                  ),
                 ),
-              ),
-              SizedBox(width: 8),
-              Expanded(
-                child: _ActionButton(
-                  label: 'واتساب',
-                  icon: Icons.chat_bubble_outline,
-                  gradient: const [Color(0xFF25D366), Color(0xFF1DA851)],
-                  onTap: () =>
-                      _openUrl(Uri.parse('https://wa.me/${shift.whatsapp}')),
+              if (shift.phone.trim().isNotEmpty &&
+                  (shift.whatsapp ?? '').trim().isNotEmpty)
+                SizedBox(width: 8),
+              if ((shift.whatsapp ?? '').trim().isNotEmpty)
+                Expanded(
+                  child: _ActionButton(
+                    label: 'واتساب',
+                    icon: Icons.chat_bubble_outline,
+                    gradient: const [Color(0xFF25D366), Color(0xFF1DA851)],
+                    onTap: () =>
+                        _openUrl(Uri.parse('https://wa.me/${shift.whatsapp}')),
+                  ),
                 ),
-              ),
             ],
           ),
         ],
