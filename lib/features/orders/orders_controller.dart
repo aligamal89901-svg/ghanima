@@ -100,6 +100,10 @@ class OrdersController extends ChangeNotifier {
       longitude: longitude,
       customAddress: customAddress,
       driverId: driverId, // تمت الإضافة لدعم المندوب
+      paymentMethodId: paymentMethodId,
+      paymentCurrency: paymentCurrency,
+      receiptUrl: receiptUrl,
+      receiptName: receiptName,
     ).catchError((e) {
       debugPrint('Place order cloud error: $e');
     });
