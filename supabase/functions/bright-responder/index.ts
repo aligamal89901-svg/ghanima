@@ -171,8 +171,8 @@ function fuzzySearch(rows: any[], query: string, limit = 8): any[] {
 }
 
 // سرعة الرد: سباق متوازٍ بين أسرع نموذج من كل مزوّد (مهلة 8ث) بدل تجربة 6 نماذج بالتتابع بمهلة 15ث.
-async function tryModel(p: any, model: string, messages: any[]) { const key = p.key(); if (!key) throw new Error(p.name + " key missing"); const t0 = Date.now(); const res = await fetch(p.url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.4, max_tokens: 500, reasoning_effort: "low" }), signal: AbortSignal.timeout(6000) }); const txt = await res.text(); console.log(`${p.name}/${model} -> ${res.status} in ${Date.now() - t0}ms`); if (!res.ok) throw new Error(`${p.name}/${model}: ${res.status} ${txt.slice(0, 120)}`); const j = JSON.parse(txt); return { provider: `${p.name}/${model}`, msg: j.choices[0].message }; }
-const TOTAL_BUDGET_MS = 12000;
+async function tryModel(p: any, model: string, messages: any[]) { const key = p.key(); if (!key) throw new Error(p.name + " key missing"); const t0 = Date.now(); const res = await fetch(p.url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.4, max_tokens: 1500, reasoning_effort: "low" }), signal: AbortSignal.timeout(5000) }); const txt = await res.text(); console.log(`${p.name}/${model} -> ${res.status} in ${Date.now() - t0}ms`); if (!res.ok) throw new Error(`${p.name}/${model}: ${res.status} ${txt.slice(0, 120)}`); const j = JSON.parse(txt); return { provider: `${p.name}/${model}`, msg: j.choices[0].message }; }
+const TOTAL_BUDGET_MS = 20000;
 
 async function callLLM(messages: any[]) {
   const t0 = Date.now();
@@ -300,7 +300,7 @@ Deno.serve(async (req) => {
     const msg = String(e?.message || e);
     console.log("ERR", msg);
     // حدّ الطلبات عند المزوّد ليس خطأ عند الزبون: نرد بجملة مفهومة بدل 500.
-    const throttled = /All promises were rejected|429|quota|rate limit|RESOURCE_EXHAUSTED|too many requests/i.test(msg);
+    const throttled = /All promises were rejected|429|quota|rate limit|RESOURCE_EXHAUSTED|too many requests|TimeoutError|timed out/i.test(msg);
     if (throttled) {
       return new Response(JSON.stringify({
         reply: "المساعد عليه ضغط هاللحظة — جرّب بعد نصف دقيقة وأنا جاهز.",
