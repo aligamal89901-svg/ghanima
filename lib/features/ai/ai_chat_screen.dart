@@ -488,7 +488,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: SizedBox(
-                            height: 210,
+                            height: 186,
                             child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [for (final it in m.items) _productCard(it)]),
                           ),
                         );
