@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../firebase_boot.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_toast.dart';
 
@@ -66,6 +67,8 @@ class AuthService {
       return false;
     }
     try {
+      // قد تكون التهيئة ما زالت جارية في الخلفية؛ ننتظرها قبل فتح نافذة Google.
+      await ensureFirebase();
       final provider = GoogleAuthProvider();
       // الويب دائماً نافذة منبثقة: signInWithProvider على الويب يعمل بتحويل
       // كامل للصفحة، والتحويل هو ما كان يرجّع الصفحة ويتركها بيضاء على الجوال.
