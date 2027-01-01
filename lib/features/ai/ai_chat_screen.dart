@@ -253,15 +253,6 @@ class _AiChatScreenState extends State<AiChatScreen>
     );
   }
 
-  Widget _ring(double s, double a) => Container(
-    width: s,
-    height: s,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      border: Border.all(color: Colors.white.withValues(alpha: a), width: 16),
-    ),
-  );
-
   void _restartChat() {
     setState(() {
       _msgs.clear();
