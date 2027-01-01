@@ -38,7 +38,7 @@ class _FamilyCartScreenState extends State<FamilyCartScreen> {
     if (c == null) {
       if (mounted) {
         setState(() => _busy = false);
-        ToolsUi.toast(context, 'كود غير صحيح أو سلة مغلقة');
+        ToolsUi.toast(context, 'كود غير صحيح أو منتهي — اطلب كوداً جديداً من صاحب السلة');
       }
       return;
     }

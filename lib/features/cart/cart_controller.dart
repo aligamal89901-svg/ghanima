@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/services/app_messenger.dart';
 import '../../core/services/push_service.dart';
 import '../../core/services/supabase_service.dart';
 import '../home/data/models/product.dart';
@@ -21,6 +22,12 @@ class CartController extends ChangeNotifier {
   StreamSubscription? _famSub;
   Timer? _famPoll;
   final Map<String, Map<String, dynamic>> _famByProduct = {};
+  String? familyError;
+  void clearFamilyError() {
+    if (familyError == null) return;
+    familyError = null;
+    notifyListeners();
+  }
 
   List<CartItem> get items => List.unmodifiable(_items);
   bool get isEmpty => _items.isEmpty;
@@ -83,6 +90,23 @@ class CartController extends ChangeNotifier {
 
   Future<void> startFamily({required String id, required String code, required bool owner}) async {
     await leaveFamily(silent: true);
+    // A cart the owner closed must not come back from saved prefs.
+    try {
+      final row = await SupabaseService.client
+          .from('family_carts')
+          .select('status')
+          .eq('id', id)
+          .maybeSingle();
+      if (row == null || (row['status'] ?? '') != 'open') {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove('family_id');
+        await prefs.remove('family_code');
+        await prefs.remove('family_owner');
+        familyError = 'انتهت هذه السلة المشتركة — أنشئ سلة جديدة';
+        notifyListeners();
+        return;
+      }
+    } catch (_) {}
     _familyId = id;
     _familyCode = code;
     _familyOwner = owner;
@@ -115,6 +139,15 @@ class CartController extends ChangeNotifier {
   }
 
   Future<void> leaveFamily({bool silent = false}) async {
+    final closingId = _familyOwner ? _familyId : null;
+    if (closingId != null) {
+      // The owner leaving ends the shared cart, so its code stops working.
+      try {
+        await SupabaseService.client
+            .from('family_carts')
+            .update({'status': 'closed'}).eq('id', closingId);
+      } catch (_) {}
+    }
     _famSub?.cancel();
     _famSub = null;
     _famPoll?.cancel();
@@ -158,7 +191,7 @@ class CartController extends ChangeNotifier {
       ...(existing ?? {}),
       'product_id': product.id,
       'name': product.name,
-      'price': product.price, 'image_url': product.imageUrl,
+      'price': product.price,
       'unit': product.unit,
       'qty': newQty,
       'added_by': (existing?['added_by'] as String?) ?? me,
@@ -171,25 +204,41 @@ class CartController extends ChangeNotifier {
     }
     notifyListeners();
 
-    try {
-      if (existing != null) {
-        await c.from('family_cart_items').update({'qty': newQty}).eq('id', existing['id'] as String);
-      } else {
-        await c.from('family_cart_items').upsert(
-          {
-            'cart_id': _familyId,
-            'product_id': product.id,
-            'name': product.name,
-            'price': product.price, 'image_url': product.imageUrl,
-            'unit': product.unit,
-            'qty': newQty,
-            'added_by': me,
-          },
-          onConflict: 'cart_id,product_id',
-        );
+    var saved = false;
+    for (var attempt = 0; attempt < 2 && !saved; attempt++) {
+      try {
+        if (existing != null) {
+          await c
+              .from('family_cart_items')
+              .update({'qty': newQty}).eq('id', existing['id'] as String);
+        } else {
+          await c.from('family_cart_items').upsert(
+            {
+              'cart_id': _familyId,
+              'product_id': product.id,
+              'name': product.name,
+              'price': product.price,
+              'unit': product.unit,
+              'qty': newQty,
+              'added_by': me,
+            },
+            onConflict: 'cart_id,product_id',
+          );
+        }
+        saved = true;
+      } catch (_) {
+        if (attempt == 0) {
+          await Future.delayed(const Duration(milliseconds: 500));
+        }
       }
-    } catch (_) {
+    }
+    if (!saved) {
+      // Never leave a phantom item on screen: reload what the server really has
+      // and tell the user the add did not stick.
       await _fetchFamily();
+      familyError = 'تعذر إضافة المنتج للسلة المشتركة — جرّب مرة أخرى';
+      notifyListeners();
+      showAppMessage(familyError!);
     }
   }
 

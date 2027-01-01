@@ -112,28 +112,59 @@ class FeatureService {
     );
   }
 
+  /// A shared-cart code stays usable for this long after the cart was made.
+  /// Anything older is treated as dead and closed on the spot.
+  static const Duration familyCodeTtl = Duration(hours: 24);
+
   static Future<Map<String, dynamic>> createFamily(String name) async {
+    final owner = await me();
+    // Starting a new cart retires the old one so its code stops working.
+    try {
+      await c
+          .from('family_carts')
+          .update({'status': 'closed'})
+          .eq('owner_device', owner)
+          .eq('status', 'open');
+    } catch (_) {}
     final id = 'F-${DateTime.now().millisecondsSinceEpoch}';
     final code = (100000 + DateTime.now().millisecondsSinceEpoch % 900000)
         .toString();
     final row = {
       'id': id,
       'code': code,
-      'owner_device': await me(),
+      'owner_device': owner,
       'name': name,
     };
     await c.from('family_carts').insert(row);
     return row;
   }
 
+  /// Joins only a real, still-live cart: the code must exist, the cart must be
+  /// open, and it must have been created within [familyCodeTtl]. Stale carts are
+  /// closed here so an old code can never be reused.
   static Future<Map<String, dynamic>?> joinFamily(String code) async {
+    if (code.length < 6) return null;
     final r = await c
         .from('family_carts')
         .select()
         .eq('code', code)
         .eq('status', 'open')
         .maybeSingle();
-    return r == null ? null : Map<String, dynamic>.from(r);
+    if (r == null) return null;
+    final row = Map<String, dynamic>.from(r);
+    final createdAt = DateTime.tryParse((row['created_at'] ?? '') as String);
+    final owner = (row['owner_device'] ?? '') as String;
+    final fresh = createdAt != null &&
+        DateTime.now().toUtc().difference(createdAt.toUtc()) < familyCodeTtl;
+    if (!fresh || owner.isEmpty) {
+      try {
+        await c
+            .from('family_carts')
+            .update({'status': 'closed'}).eq('id', row['id'] as String);
+      } catch (_) {}
+      return null;
+    }
+    return row;
   }
 
   static Future<void> familyAdd(

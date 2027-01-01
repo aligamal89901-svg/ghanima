@@ -7,6 +7,7 @@ import 'core/services/push_service.dart';
 import 'core/services/ai_bridge.dart';
 import 'core/app_constants.dart';
 import 'core/services/supabase_service.dart';
+import 'core/services/app_messenger.dart';
 import 'core/theme/app_theme.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 
@@ -91,6 +92,7 @@ class MyApp extends StatelessWidget {
       listenable: ThemeController.instance,
       builder: (context, child) => MaterialApp(
         navigatorKey: AiBridge.navKey,
+        scaffoldMessengerKey: appMessengerKey,
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
