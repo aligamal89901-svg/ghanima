@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../../core/app_constants.dart';
 import '../../core/services/ai_bridge.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/widgets/ghanima_mascot.dart';
 import '../../core/widgets/app_drawer_button.dart';
+import '../../core/widgets/soft_waves.dart';
 import 'lists_screen.dart';
 import 'paste_list_screen.dart';
 import 'family_cart_screen.dart';
@@ -18,13 +18,15 @@ class FeaturesHubScreen extends StatefulWidget {
   State<FeaturesHubScreen> createState() => _FeaturesHubScreenState();
 }
 
-class _FeaturesHubScreenState extends State<FeaturesHubScreen> with SingleTickerProviderStateMixin {
+class _FeaturesHubScreenState extends State<FeaturesHubScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
 
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))
+      ..forward();
   }
 
   @override
@@ -33,116 +35,233 @@ class _FeaturesHubScreenState extends State<FeaturesHubScreen> with SingleTicker
     super.dispose();
   }
 
+  /// الأيقونة والاسم والوصف ولون البطاقة، بنفس ترتيب التصميم المرجعي.
+  List<(IconData, String, String, Widget, Color)> get _tiles => [
+        (Icons.list_alt_rounded, 'قوائمي الجاهزة', 'مقاضي الأسبوع بضغطة', const ListsScreen(), const Color(0xFF7B1FA2)),
+        (Icons.content_paste_go_rounded, 'لصق قائمة ذكي', 'من الواتساب للسلة', const PasteListScreen(), const Color(0xFF00897B)),
+        (Icons.family_restroom_rounded, 'سلة مشتركة', 'البيت يضيف وأنت تعتمد', const FamilyCartScreen(), const Color(0xFFE65100)),
+        (Icons.mic_rounded, 'الطلب الصوتي', 'تكلم ونحن نجهز', const VoiceOrderScreen(), const Color(0xFFC2185B)),
+        (Icons.account_balance_wallet_rounded, 'دفتر الحساب', 'الآجل الموثق', const LedgerScreen(), const Color(0xFF1976D2)),
+        (Icons.receipt_long_rounded, 'فواتيري', 'احفظ وشارك', const InvoicesScreen(), const Color(0xFF5D4037)),
+        (Icons.photo_camera_rounded, 'صورة الطازج', 'شوف الجودة قبل الطلب', const FreshPhotoScreen(), const Color(0xFF388E3C)),
+      ];
+
   @override
   Widget build(BuildContext context) {
-    final tiles = <(IconData, String, String, Widget, List<Color>)>[
-      (Icons.list_alt_rounded, 'قوائمي الجاهزة', 'مقاضي الأسبوع بضغطة', const ListsScreen(), [const Color(0xFF7B1FA2), const Color(0xFF4A148C)]),
-      (Icons.content_paste_go_rounded, 'لصق قائمة ذكي', 'من الواتساب للسلة', const PasteListScreen(), [const Color(0xFF00897B), const Color(0xFF004D40)]),
-      (Icons.family_restroom_rounded, 'سلة مشتركة', 'البيت يضيف وأنت تعتمد', const FamilyCartScreen(), [const Color(0xFFE65100), const Color(0xFFBF360C)]),
-      (Icons.mic_rounded, 'الطلب الصوتي', 'تكلم ونحن نجهز', const VoiceOrderScreen(), [const Color(0xFFC2185B), const Color(0xFF880E4F)]),
-      (Icons.account_balance_wallet_rounded, 'دفتر الحساب', 'الآجل الموثق', const LedgerScreen(), [const Color(0xFF1976D2), const Color(0xFF0D47A1)]),
-      (Icons.receipt_long_rounded, 'فواتيري', 'احفظ وشارك', const InvoicesScreen(), [const Color(0xFF5D4037), const Color(0xFF3E2723)]),
-      (Icons.photo_camera_rounded, 'صورة الطازج', 'شوف الجودة قبل الطلب', const FreshPhotoScreen(), [const Color(0xFF388E3C), const Color(0xFF1B5E20)]),
-    ];
+    final branch = AppColors.primary;
+    final tiles = _tiles;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+        child: Stack(
           children: [
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
-              ),
-              child: Row(
-                children: [
-                  const AppDrawerButton(light: true),
-                  const SizedBox(width: 12),
-                  const GhanimaMascot(size: 60, mood: MascotMood.happy),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('ميزات ${AppConstants.branchShortName}', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
-                        const SizedBox(height: 4),
-                        Text('أدوات تسوّق ذكية تعيش معك يومياً', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white.withValues(alpha: 0.85))),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+            PositionedDirectional(
+              top: 0,
+              start: 0,
+              end: 0,
+              child: SoftWavesBackground(color: branch),
             ),
-            const SizedBox(height: 16),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 1.02,
-              ),
-              itemCount: tiles.length,
-              itemBuilder: (c, i) {
-                final (icon, title, sub, screen, colors) = tiles[i];
-                final anim = CurvedAnimation(parent: _c, curve: Interval((i * 0.08).clamp(0.0, 0.6), ((i * 0.08) + 0.4).clamp(0.4, 1.0), curve: Curves.easeOutCubic));
-                return FadeTransition(
-                  opacity: anim,
-                  child: SlideTransition(
-                    position: Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero).animate(anim),
-                    child: GestureDetector(
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [colors[0].withValues(alpha: 0.14), colors[1].withValues(alpha: 0.06)], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: colors[0].withValues(alpha: 0.35)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(colors: colors, begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
-                                borderRadius: BorderRadius.circular(14),
-                                boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
-                              ),
-                              child: Icon(icon, color: Colors.white, size: 22),
-                            ),
-                            const Spacer(),
-                            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                            const SizedBox(height: 3),
-                            Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10.5, color: AppColors.textSecondary)),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                if (i == 2 && AiBridge.cart.isFamily)
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                    decoration: BoxDecoration(color: const Color(0xFF2E9E63).withValues(alpha: 0.15), borderRadius: BorderRadius.circular(8)),
-                                    child: const Text('نشطة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 9.5, fontWeight: FontWeight.w800, color: Color(0xFF2E9E63))),
-                                  ),
-                                const Spacer(),
-                                Icon(Icons.arrow_back_rounded, size: 14, color: colors[0]),
-                              ],
-                            ),
-                          ],
+            ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+              children: [
+                _header(branch),
+                const SizedBox(height: 22),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: 1.18,
+                  ),
+                  itemCount: tiles.length,
+                  itemBuilder: (c, i) {
+                    final (icon, title, sub, screen, color) = tiles[i];
+                    final anim = CurvedAnimation(
+                      parent: _c,
+                      curve: Interval(
+                        (i * 0.07).clamp(0.0, 0.6),
+                        ((i * 0.07) + 0.4).clamp(0.4, 1.0),
+                        curve: Curves.easeOutCubic,
+                      ),
+                    );
+                    return FadeTransition(
+                      opacity: anim,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.08),
+                          end: Offset.zero,
+                        ).animate(anim),
+                        child: _card(
+                          icon: icon,
+                          title: title,
+                          sub: sub,
+                          color: color,
+                          badge: i == 2 && AiBridge.cart.isFamily,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => screen),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _header(Color branch) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const AppDrawerButton(circle: true, size: 46),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                'ميزات ${AppConstants.branchShortName}',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  color: branch,
+                  height: 1.25,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'أدوات تسوّق ذكية تعيش معك يومياً',
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _card({
+    required IconData icon,
+    required String title,
+    required String sub,
+    required Color color,
+    required bool badge,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: Container(
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.075),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: color.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(icon, color: color, size: 22),
+                    ),
+                    const Spacer(),
+                    if (badge)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'نشطة',
+                          style: TextStyle(
+                            fontFamily: AppTextStyles.fontFamily,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      sub,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              PositionedDirectional(
+                start: 10,
+                top: 60,
+                child: Icon(
+                  Icons.chevron_left_rounded,
+                  size: 22,
+                  color: color.withValues(alpha: 0.7),
+                ),
+              ),
+              PositionedDirectional(
+                bottom: 9,
+                end: 14,
+                child: Container(
+                  width: 26,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

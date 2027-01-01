@@ -10,7 +10,15 @@ class AppDrawerButton extends StatelessWidget {
   final bool light;
   final double size;
 
-  const AppDrawerButton({super.key, this.light = false, this.size = 40});
+  /// شكل دائري بدل المربّع ذي الحواف.
+  final bool circle;
+
+  const AppDrawerButton({
+    super.key,
+    this.light = false,
+    this.size = 40,
+    this.circle = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,15 +26,18 @@ class AppDrawerButton extends StatelessWidget {
       message: 'القائمة',
       child: Material(
         color: light ? Colors.white.withValues(alpha: 0.18) : AppColors.surface,
-        borderRadius: BorderRadius.circular(13),
+        shape: circle ? const CircleBorder() : null,
+        borderRadius: circle ? null : BorderRadius.circular(13),
         child: InkWell(
-          borderRadius: BorderRadius.circular(13),
+          customBorder: circle ? const CircleBorder() : null,
+          borderRadius: circle ? null : BorderRadius.circular(13),
           onTap: () => shellScaffoldKey.currentState?.openEndDrawer(),
           child: Container(
             width: size,
             height: size,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(13),
+              shape: circle ? BoxShape.circle : BoxShape.rectangle,
+              borderRadius: circle ? null : BorderRadius.circular(13),
               border: Border.all(
                 color: light ? Colors.white.withValues(alpha: 0.35) : AppColors.divider,
               ),
