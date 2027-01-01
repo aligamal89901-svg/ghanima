@@ -370,7 +370,6 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                     if (count > 0)
                       PositionedDirectional(
-                        textDirection: Directionality.of(context),
                         top: -5,
                         end: -5,
                         child: AnimatedSwitcher(
