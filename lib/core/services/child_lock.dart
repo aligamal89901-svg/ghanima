@@ -94,6 +94,7 @@ class ChildLock {
       return true;
     }
 
+    if (!ctx.mounted) return false;
     final messenger = ScaffoldMessenger.of(ctx);
     final ok = await authenticate(ctx, reason: 'تحقق بهويتك (بصمة أو رمز الجهاز) لإتمام الطلب');
     if (!ok) {

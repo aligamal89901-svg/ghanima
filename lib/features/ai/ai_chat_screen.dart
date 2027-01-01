@@ -270,7 +270,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
           Stack(
             children: [
               SizedBox(
-                height: 88,
+                height: 84,
                 child: ProductImage(url: img, tint: _blush, fallbackIcon: Icons.shopping_bag_rounded, radius: 0, paddingFactor: 0.02),
               ),
               PositionedDirectional(
@@ -290,14 +290,13 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 7, 10, 9),
+              padding: const EdgeInsets.fromLTRB(9, 6, 9, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontWeight: FontWeight.w900, fontSize: 12.5, color: AppColors.textPrimary)),
-                  const SizedBox(height: 3),
-                  if (unit.isNotEmpty) Text(unit, style: TextStyle(fontFamily: _f, color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600)),
-                  const Spacer(),
+                  Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontWeight: FontWeight.w900, fontSize: 11.5, height: 1.25, color: AppColors.textPrimary)),
+                  if (unit.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(unit, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, color: AppColors.textSecondary, fontSize: 10, fontWeight: FontWeight.w600))),
+                  const SizedBox(height: 6),
                   GestureDetector(
                     onTap: () {
                       if (p != null) {
@@ -489,7 +488,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: SizedBox(
-                            height: 264,
+                            height: 210,
                             child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16), children: [for (final it in m.items) _productCard(it)]),
                           ),
                         );
