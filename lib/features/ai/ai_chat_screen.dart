@@ -56,13 +56,6 @@ class _AiChatScreenState extends State<AiChatScreen>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..repeat(reverse: true);
-    _msgs.add(
-      _Msg(
-        'ai',
-        'هلا والله! قل لي وش تبغى وخلّه عليّ: أدور لك منتج، أقول لك العروض، أو أتابع لك طلبك.',
-        DateTime.now(),
-      ),
-    );
   }
 
   @override
@@ -372,8 +365,8 @@ class _AiChatScreenState extends State<AiChatScreen>
                   onTap: _busy ? null : () => _send(chips[i]),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 11,
+                      horizontal: 12,
+                      vertical: 9,
                     ),
                     decoration: BoxDecoration(
                       color: _blush.withValues(alpha: 0.55),
@@ -384,17 +377,17 @@ class _AiChatScreenState extends State<AiChatScreen>
                       children: [
                         Icon(
                           icons[i % icons.length],
-                          size: 17,
+                          size: 15,
                           color: _pink,
                         ),
-                        const SizedBox(width: 7),
+                        const SizedBox(width: 6),
                         Text(
                           chips[i],
                           style: TextStyle(
                             fontFamily: _f,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
-                            fontSize: 13.5,
+                            fontSize: 13,
                           ),
                         ),
                       ],
