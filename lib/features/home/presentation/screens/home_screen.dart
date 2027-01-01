@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../../../../core/utils/arabic_search.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
@@ -48,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen>
   List<Product> _products = [];
   List<Offer> _offers = [];
   String _lastSettingsSignature = '';
+  Timer? _deltaTimer;
 
   String? _selectedCategoryId;
   String _searchQuery = '';
@@ -69,6 +71,8 @@ class _HomeScreenState extends State<HomeScreen>
     _applySeasonalOrder();
     // أول رسم فوراً من الكاش، وبعدها مزامنة صامتة للتغييرات فقط.
     WidgetsBinding.instance.addPostFrameCallback((_) => _silentSync());
+    // فحص خفيف للتغييرات (سطر واحد لو تغيّر شي) حتى يوصل السعر/الحالة بسرعة.
+    _deltaTimer = Timer.periodic(const Duration(seconds: 90), (_) => _deltaTick());
   }
 
   Future<void> _applySeasonalOrder() async {
@@ -124,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void dispose() {
+    _deltaTimer?.cancel();
     _repository.stopAutoRefresh();
     widget.externalCategoryFilter?.removeListener(_onExternalFilter);
     _searchController.dispose();
@@ -152,6 +157,17 @@ class _HomeScreenState extends State<HomeScreen>
       });
     }
     await _applySeasonalOrder();
+  }
+
+  /// نبضة المزامنة الدورية: ما تعيد رسم أي شي إلا لو وصل تغيير حقيقي.
+  Future<void> _deltaTick() async {
+    if (!mounted) return;
+    final changed = await SupabaseService.syncAll();
+    if (!mounted || !changed) return;
+    setState(() {
+      _products = _repository.getProducts();
+      _offers = _repository.getOffers();
+    });
   }
 
   Future<void> _refreshNow() async {
