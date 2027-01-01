@@ -141,15 +141,10 @@ class _AuthScreenState extends State<AuthScreen> {
                               color: AppColors.textSecondary,
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          const _BuildingsBand(),
-                          Transform.translate(
-                            offset: const Offset(0, -26),
-                            child: _buildCard(primary, primaryDark),
-                          ),
-                          Transform.translate(
-                            offset: const Offset(0, -12),
-                            child: Text(
+                          const SizedBox(height: 18),
+                          _buildCard(primary, primaryDark),
+                          const SizedBox(height: 12),
+                          Text(
                               'توصيل سريع  •  جودة مضمونة  •  دعم متواصل',
                               textAlign: TextAlign.center,
                               style: TextStyle(
@@ -158,7 +153,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textSecondary,
                               ),
-                            ),
                           ),
                           const SizedBox(height: 12),
                         ],
@@ -424,73 +418,6 @@ class _AppBadge extends StatelessWidget {
       ),
     );
   }
-}
-
-/// شريط صورة أبراج شبام بحواف موجية.
-class _BuildingsBand extends StatelessWidget {
-  const _BuildingsBand();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 198,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ClipPath(
-              clipper: _BandClipper(),
-              child: Image.asset(
-                'assets/images/shibam.webp',
-                fit: BoxFit.cover,
-                alignment: Alignment.bottomCenter,
-                filterQuality: FilterQuality.medium,
-              ),
-            ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 56,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      AppColors.surface.withValues(alpha: 0.0),
-                      AppColors.surface.withValues(alpha: 0.45),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BandClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size size) {
-    final w = size.width;
-    final h = size.height;
-    final p = Path();
-    p.moveTo(0, h * 0.15);
-    p.quadraticBezierTo(w * 0.30, h * 0.02, w * 0.58, h * 0.10);
-    p.quadraticBezierTo(w * 0.83, h * 0.18, w, h * 0.05);
-    p.lineTo(w, h * 0.88);
-    p.quadraticBezierTo(w * 0.55, h * 1.03, w * 0.22, h * 0.93);
-    p.quadraticBezierTo(w * 0.07, h * 0.88, 0, h * 0.97);
-    p.close();
-    return p;
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
 /// خلفية موجات ناعمة بلون الفرع.

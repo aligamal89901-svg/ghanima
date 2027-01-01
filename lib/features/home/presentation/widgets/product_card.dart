@@ -112,19 +112,11 @@ class ProductCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      text: AppConstants.convert(product.price).toStringAsFixed(2),
-                      style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary),
-                      children: [
-                        TextSpan(
-                          text: ' ${AppConstants.currency}',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
-                        ),
-                      ],
-                    ),
+                  child: Text(
+                    AppConstants.formatMoney(product.price),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary),
                   ),
                 ),
                 if (product.isOutOfStock) const Text('نفدت الكمية', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFD32F2F))), _AddControl(

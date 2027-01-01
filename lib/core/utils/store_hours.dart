@@ -11,7 +11,9 @@ class StoreHours {
   static const int eveningEnd = 21 * 60;
 
   static String shiftHoursLabel(PickupShift shift) {
-    return shift == PickupShift.morning ? '7:20 ص – 1:15 ظ' : '3:30 ع – 9:00 م';
+    return shift == PickupShift.morning
+        ? 'من 7:20 صباحاً إلى 1:15 ظهراً'
+        : 'من 3:30 عصراً إلى 9:00 مساءً';
   }
 
   static int _minutes(DateTime time) => time.hour * 60 + time.minute;

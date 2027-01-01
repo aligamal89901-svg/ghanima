@@ -153,18 +153,44 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
                 else
                   ...BranchService.branches.map(
                     (b) => Card(
+                      elevation: 0,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        side: BorderSide(
+                          color: b.id == BranchService.selectedId
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).dividerColor,
+                          width: b.id == BranchService.selectedId ? 1.6 : 1,
+                        ),
+                      ),
                       child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                         leading: b.logoUrl.isEmpty
                             ? const Icon(Icons.store, size: 36)
-                            : ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
-                                child: Image.asset(
-                                  b.logoUrl,
-                                  width: 44,
-                                  height: 44,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) =>
-                                      const Icon(Icons.store, size: 36),
+                            : Container(
+                                width: 58,
+                                height: 58,
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Theme.of(context).dividerColor,
+                                  ),
+                                ),
+                                child: ClipOval(
+                                  child: Image.asset(
+                                    b.logoUrl,
+                                    width: 52,
+                                    height: 52,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) =>
+                                        const Icon(Icons.store, size: 30),
+                                  ),
                                 ),
                               ),
                         title: Text(
@@ -180,9 +206,15 @@ class _BranchPickerScreenState extends State<BranchPickerScreen> {
                             if (b.phone.isNotEmpty) b.phone,
                           ].join(' • '),
                         ),
-                        trailing: b.id == BranchService.selectedId
-                            ? const Icon(Icons.check_circle)
-                            : const Icon(Icons.arrow_forward_ios),
+                        trailing: Icon(
+                          b.id == BranchService.selectedId
+                              ? Icons.check_circle
+                              : Icons.arrow_forward_ios,
+                          size: b.id == BranchService.selectedId ? 24 : 16,
+                          color: b.id == BranchService.selectedId
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                         onTap: () => _choose(b),
                       ),
                     ),

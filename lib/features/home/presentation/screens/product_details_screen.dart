@@ -248,25 +248,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 children: [
                   Icon(Icons.payments_outlined, size: 20, color: AppColors.primary),
                   SizedBox(width: 10),
-                  Text.rich(
-                    TextSpan(
-                      text: AppConstants.convert(widget.product.price).toStringAsFixed(2),
-                      style: TextStyle(
-                        fontFamily: AppTextStyles.fontFamily,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: ' ${AppConstants.currency}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
+                  Text(
+                    AppConstants.formatMoney(widget.product.price),
+                    style: TextStyle(
+                      fontFamily: AppTextStyles.fontFamily,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
                     ),
                   ),
                 ],

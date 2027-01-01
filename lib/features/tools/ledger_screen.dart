@@ -40,8 +40,8 @@ class _LedgerScreenState extends State<LedgerScreen> {
           decoration: BoxDecoration(gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]), borderRadius: BorderRadius.circular(20)),
           child: Column(children: [
             Text('الرصيد المستحق عليك', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 12)),
-            Text('${balance.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)),
-            Text('حدك الشهري: ${_acc!['monthly_limit']} ر.ي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 11)),
+            Text('${balance.toStringAsFixed(0)} ريال', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)),
+            Text('حدك الشهري: ${_acc!['monthly_limit']} ريال', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white70, fontSize: 11)),
           ]),
         ),
         Expanded(child: ListView.builder(itemCount: _entries.length, itemBuilder: (c, i) {
@@ -57,7 +57,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
                 Text(settle ? 'تصفية حساب' : 'طلب ${e['order_id'] ?? ''}', style: ToolsUi.body),
                 Text('${dt.year}/${dt.month}/${dt.day} — ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}', style: ToolsUi.sub),
               ])),
-              Text('${settle ? '-' : '+'}${e['amount']} ر.ي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w800, color: settle ? AppColors.primary : AppColors.textPrimary)),
+              Text('${settle ? '-' : '+'}${e['amount']} ريال', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w800, color: settle ? AppColors.primary : AppColors.textPrimary)),
             ])),
           );
         })),

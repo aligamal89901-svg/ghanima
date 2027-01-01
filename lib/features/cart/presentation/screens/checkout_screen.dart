@@ -53,11 +53,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   double? _latitude;
   double? _longitude;
-  bool _isFetchingLocation = false; String _payCurrency = 'YER'; List<Map<String, dynamic>> _payMethods = []; Map<String, dynamic>? _payMethod; Uint8List? _receiptBytes; String? _receiptName; double _sarRate = 415;
+  bool _isFetchingLocation = false; const String _payCurrency = 'YER'; List<Map<String, dynamic>> _payMethods = []; Map<String, dynamic>? _payMethod; Uint8List? _receiptBytes; String? _receiptName; 
 
   @override
   void initState() {
-    super.initState(); PaymentService.fetchMethods().then((m){ if(mounted) setState(()=>_payMethods=m); }); PaymentService.fetchRate().then((r){ if(mounted) setState(()=>_sarRate=r); });
+    super.initState(); PaymentService.fetchMethods().then((m){ if(mounted) setState(()=>_payMethods=m); });
     final now = DateTime.now();
     final current = StoreHours.currentShift(now);
     _isOpen = current != null;
@@ -170,7 +170,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         return;
       }
       if (widget.cart.totalPrice < _selectedDriver!.minOrder) {
-        setState(() => _errorText = 'مبلغ الطلب أقل من الحد الأدنى للمندوب المختار (${_selectedDriver!.minOrder.toStringAsFixed(0)} ر.ي).');
+        setState(() => _errorText = 'مبلغ الطلب أقل من الحد الأدنى للمندوب المختار (${_selectedDriver!.minOrder.toStringAsFixed(0)} ريال).');
         return;
       }
       if (_latitude == null || _longitude == null) {
@@ -378,8 +378,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             
               _sectionTitle('طريقة الدفع', Icons.payments_outlined),
               const SizedBox(height: 8),
-              Wrap(spacing: 8, children: [ChoiceChip(label: const Text('ريال يمني'), selected: _payCurrency=='YER', onSelected: (_)=>setState((){_payCurrency='YER';_payMethod=null;})), ChoiceChip(label: const Text('ريال سعودي'), selected: _payCurrency=='SAR', onSelected: (_)=>setState((){_payCurrency='SAR';_payMethod=null;}))]),
-              if (_payCurrency=='SAR') Padding(padding: const EdgeInsets.only(top:8), child: Text('الإجمالي بالسعودي: ${(_finalTotal/_sarRate).toStringAsFixed(2)} ر.س (الصرف $_sarRate)')),
               ..._payMethods.where((m)=>m['currency']==_payCurrency).map((m)=>RadioListTile<Map<String,dynamic>>(value:m, groupValue:_payMethod, onChanged:(v)=>setState(()=>_payMethod=v), title:Text('${m['bank_name'] ?? ''} - ${m['account_name'] ?? ''}'), subtitle:Text('${m['account_number'] ?? ''} ${m['instructions'] ?? ''}'))),
               if (_payMethods.where((m)=>m['currency']==_payCurrency).isEmpty) const Padding(padding: EdgeInsets.all(8), child: Text('الدفع عند الاستلام/التوصيل متاح')),
               if (_payMethod != null) OutlinedButton.icon(onPressed: () async { final r = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf','jpg','jpeg','png','webp']); if (r.isNotEmpty) { final b = await r.single.readAsBytes(); setState((){ _receiptBytes = b; _receiptName = r.single.name; }); } }, icon: const Icon(Icons.attach_file), label: Text(_receiptName ?? 'إرفاق سند التحويل (PDF/صورة)')),
@@ -450,7 +448,32 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             ),
           ],
         ),
-        child: GestureDetector(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // سبب المنع يظهر عند الزر نفسه، ما يضيع فوق في أعلى النموذج.
+            if (_errorText != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline, size: 16, color: Color(0xFFD32F2F)),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        _errorText!,
+                        style: TextStyle(
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFFD32F2F),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            GestureDetector(
           onTap: _review,
           child: Container(
             height: 52,
@@ -473,6 +496,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
           ),
+        ),
+          ],
         ),
       ),
     );
@@ -606,7 +631,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return GestureDetector(
       onTap: () {
         if (!isSelectable) {
-          setState(() => _driverErrorText = 'الحد الأدنى لطلب هذا المندوب ${driver.minOrder.toStringAsFixed(0)} ر.ي، ومبلغ طلبك الحالي ${widget.cart.totalPrice.toStringAsFixed(0)} ر.ي.');
+          setState(() => _driverErrorText = 'الحد الأدنى لطلب هذا المندوب ${driver.minOrder.toStringAsFixed(0)} ريال، ومبلغ طلبك الحالي ${widget.cart.totalPrice.toStringAsFixed(0)} ريال.');
           return;
         }
         setState(() {
@@ -686,7 +711,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                         SizedBox(width: 4),
                         Text(
-                          'أدنى طلب ${driver.minOrder.toStringAsFixed(0)} ر.ي',
+                          'أدنى طلب ${driver.minOrder.toStringAsFixed(0)} ريال',
                           style: TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
                             fontSize: 10,
@@ -1156,7 +1181,7 @@ class _ConfirmSheet extends StatelessWidget {
                 ],
                 if (deliveryFee > 0) ...[
                   _divider(),
-                  _row('رسوم التوصيل', '+ ${deliveryFee.toStringAsFixed(2)} ر.ي', color: AppColors.primary),
+                  _row('رسوم التوصيل', '+ ${deliveryFee.toStringAsFixed(2)} ريال', color: AppColors.primary),
                 ],
                 _divider(),
                 Row(

@@ -72,7 +72,7 @@ class _PasteListScreenState extends State<PasteListScreen> {
                 Text(m['name'] as String, style: ToolsUi.body),
                 Text('طابق: "${m['line']}" × ${m['qty']}', style: ToolsUi.sub),
               ])),
-              Text('${m['price']} ر.ي', style: ToolsUi.price),
+              Text('${m['price']} ريال', style: ToolsUi.price),
             ]))),
           for (final m in _missing)
             Padding(padding: const EdgeInsets.only(bottom: 8), child: ToolsUi.card(tint: AppColors.secondary.withValues(alpha: 0.06), child: Row(children: [

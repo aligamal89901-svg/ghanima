@@ -323,7 +323,7 @@ class _AiChatScreenState extends State<AiChatScreen>
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              'يتمايل مرحّباً بك • متصل الآن • يبحث ويتابع طلباتك',
+                              'متصل الآن • أبحث وأتابع طلباتك',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -383,84 +383,66 @@ class _AiChatScreenState extends State<AiChatScreen>
       Icons.favorite_rounded,
       Icons.receipt_long_rounded,
     ];
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _blush, width: 1.4),
-        boxShadow: [
-          BoxShadow(
-            color: _pink.withValues(alpha: 0.09),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.56,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Lottie.asset(
-                'assets/animations/Welcome_Animation.json',
-                width: 64,
-                height: 64,
-                repeat: true,
-                fit: BoxFit.contain,
-                errorBuilder: (c, e, s) =>
-                    Icon(Icons.waving_hand_rounded, color: _pink, size: 20),
-              ),
-              const SizedBox(width: 8),
               Text(
-                'أنا غنّوم، كيف أخدمك؟',
+                'كيف أقدر أساعدك اليوم؟',
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: _f,
-                  fontSize: 16,
+                  fontSize: 26,
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
+                  height: 1.25,
                 ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'اسألني عن أي منتج أو عرض، أو خلّني أجهز لك طلبك كامل.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: _f,
+                  color: AppColors.textSecondary,
+                  fontSize: 13.5,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 22),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 10,
+                children: [
+                  for (var i = 0; i < chips.length; i++)
+                    ActionChip(
+                      avatar: Icon(icons[i % icons.length], size: 17, color: _pink),
+                      label: Text(
+                        chips[i],
+                        style: TextStyle(
+                          fontFamily: _f,
+                          fontWeight: FontWeight.w700,
+                          color: _pink,
+                          fontSize: 13,
+                        ),
+                      ),
+                      backgroundColor: _pink.withValues(alpha: 0.06),
+                      side: BorderSide(color: _pink.withValues(alpha: 0.28)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      onPressed: _busy ? null : () => _send(chips[i]),
+                    ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            'اسألني عن أي منتج أو عرض، أو خلّني أجهز لك طلبك كامل.',
-            style: TextStyle(
-              fontFamily: _f,
-              color: AppColors.textSecondary,
-              fontSize: 13,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 13),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var i = 0; i < chips.length; i++)
-                ActionChip(
-                  avatar: Icon(icons[i % icons.length], size: 17, color: _pink),
-                  label: Text(
-                    chips[i],
-                    style: TextStyle(
-                      fontFamily: _f,
-                      fontWeight: FontWeight.w700,
-                      color: _burgundy,
-                      fontSize: 13,
-                    ),
-                  ),
-                  backgroundColor: const Color(0xFFFFF1F6),
-                  side: BorderSide(color: _blush),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(99),
-                  ),
-                  onPressed: _busy ? null : () => _send(chips[i]),
-                ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -523,7 +505,7 @@ class _AiChatScreenState extends State<AiChatScreen>
                     ],
                   ),
                   child: Text(
-                    '${price.toStringAsFixed(0)} ر.ي',
+                    '${price.toStringAsFixed(0)} ريال',
                     style: TextStyle(
                       fontFamily: _f,
                       color: Colors.white,
@@ -626,7 +608,7 @@ class _AiChatScreenState extends State<AiChatScreen>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFFFF1F6), Colors.white],
+          colors: [_pink.withValues(alpha: 0.06), Colors.white],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
@@ -680,7 +662,7 @@ class _AiChatScreenState extends State<AiChatScreen>
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: Text(
-                  '${cart.totalPrice.toStringAsFixed(0)} ر.ي',
+                  '${cart.totalPrice.toStringAsFixed(0)} ريال',
                   style: TextStyle(
                     fontFamily: _f,
                     color: _burgundy,

@@ -16,29 +16,31 @@ class CategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 42,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: [
-          _Chip(
-            label: 'الكل',
-            icon: Icons.storefront_outlined,
-            isSelected: selectedCategoryId == null,
-            onTap: () => onSelected(null),
-          ),
-          ...categories.map(
-            (category) => _Chip(
-              label: category.name,
-              icon: category.icon,
-              isSelected: selectedCategoryId == category.id,
-              onTap: () => onSelected(
-                selectedCategoryId == category.id ? null : category.id,
-              ),
-            ),
-          ),
-        ],
+    final chips = <Widget>[
+      _Chip(
+        label: 'الكل',
+        icon: Icons.storefront_outlined,
+        isSelected: selectedCategoryId == null,
+        onTap: () => onSelected(null),
       ),
+      ...categories.map(
+        (category) => _Chip(
+          label: category.name,
+          icon: category.icon,
+          isSelected: selectedCategoryId == category.id,
+          onTap: () => onSelected(
+            selectedCategoryId == category.id ? null : category.id,
+          ),
+        ),
+      ),
+    ];
+    // الأصناف القليلة تُعرض كاملة في سطرين بدل قص الأسماء عند حافة الشاشة.
+    if (chips.length <= 6) {
+      return Wrap(spacing: 0, runSpacing: 8, children: chips);
+    }
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(children: chips),
     );
   }
 }
@@ -64,7 +66,7 @@ class _Chip extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(12),
@@ -73,6 +75,7 @@ class _Chip extends StatelessWidget {
             ),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 icon,

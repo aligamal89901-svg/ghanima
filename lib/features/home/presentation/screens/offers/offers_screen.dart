@@ -150,6 +150,39 @@ class _OffersScreenState extends State<OffersScreen> {
                       ),
                     ),
                   ),
+              SizedBox(height: 6),
+              Container(
+                padding: EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.divider),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(Icons.local_fire_department_rounded, color: AppColors.primary, size: 24),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('عروض جديدة كل أسبوع', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                          SizedBox(height: 3),
+                          Text('نضيف عروضًا باستمرار على أصناف مختلفة — تابع هذه الصفحة.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, height: 1.5, color: AppColors.textSecondary)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

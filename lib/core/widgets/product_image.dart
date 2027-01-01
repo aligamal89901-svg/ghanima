@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -72,32 +71,20 @@ class ProductImage extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [tint, tint.withValues(alpha: 0.45)],
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-          ),
+          // الصورة تُعرض على خلفية بيضاء نظيفة (بدون غبش ولا تدرّج رمادي).
+          color: hasImage ? Colors.white : null,
+          gradient: hasImage
+              ? null
+              : LinearGradient(
+                  colors: [tint, tint.withValues(alpha: 0.45)],
+                  begin: AlignmentDirectional.topStart,
+                  end: AlignmentDirectional.bottomEnd,
+                ),
         ),
         child: hasImage
-            ? Stack(
-                fit: StackFit.expand,
-                children: [
-                  Transform.scale(
-                    scale: 1.15,
-                    child: ImageFiltered(
-                      imageFilter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                      child: _raw(fit: BoxFit.cover),
-                    ),
-                  ),
-                  Container(color: AppColors.surface.withValues(alpha: 0.62)),
-                  Padding(
-                    padding: EdgeInsets.all(paddingFactor * 100),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(radius * 0.8),
-                      child: _raw(fit: BoxFit.contain),
-                    ),
-                  ),
-                ],
+            ? Padding(
+                padding: EdgeInsets.all(paddingFactor * 100),
+                child: _raw(fit: BoxFit.contain),
               )
             : _fallback(),
       ),

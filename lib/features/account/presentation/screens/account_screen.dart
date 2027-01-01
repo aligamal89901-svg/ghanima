@@ -1,6 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -44,6 +47,7 @@ class AccountScreen extends StatefulWidget {
 
 class _AccountScreenState extends State<AccountScreen> {
   String? _avatarPath;
+  Uint8List? _avatarBytes;
 
   @override
   void initState() {
@@ -53,12 +57,27 @@ class _AccountScreenState extends State<AccountScreen> {
 
   Future<void> _loadAvatar() async {
     final prefs = await SharedPreferences.getInstance();
+    if (kIsWeb) {
+      // الويب: الصورة تُحفظ كـ base64 (لا يوجد نظام ملفات ولا path_provider).
+      final saved = prefs.getString('profile_avatar_b64');
+      if (!mounted) return;
+      Uint8List? bytes;
+      if (saved != null) {
+        try {
+          bytes = base64Decode(saved);
+        } catch (_) {
+          bytes = null;
+        }
+      }
+      setState(() => _avatarBytes = bytes);
+      return;
+    }
     final path = prefs.getString('profile_avatar_path');
     if (!mounted) return;
     setState(() => _avatarPath = (path != null && File(path).existsSync()) ? path : null);
   }
 
-  Future<String> _cropSquare(Uint8List bytes) async {
+  Future<Uint8List> _cropSquare(Uint8List bytes) async {
     final codec = await ui.instantiateImageCodec(bytes);
     final frame = await codec.getNextFrame();
     final src = frame.image;
@@ -77,21 +96,27 @@ class _AccountScreenState extends State<AccountScreen> {
     final picture = recorder.endRecording();
     final img = await picture.toImage(out, out);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File('${dir.path}/profile_avatar.png');
-    await file.writeAsBytes(data!.buffer.asUint8List());
-    return file.path;
+    return data!.buffer.asUint8List();
   }
 
   Future<void> _pickAvatar() async {
     final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
     if (picked == null) return;
     try {
-      final path = await _cropSquare(await picked.readAsBytes());
+      final bytes = await _cropSquare(await picked.readAsBytes());
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('profile_avatar_path', path);
-      if (!mounted) return;
-      setState(() => _avatarPath = path);
+      if (kIsWeb) {
+        await prefs.setString('profile_avatar_b64', base64Encode(bytes));
+        if (!mounted) return;
+        setState(() => _avatarBytes = bytes);
+      } else {
+        final dir = await getApplicationDocumentsDirectory();
+        final file = File('${dir.path}/profile_avatar.png');
+        await file.writeAsBytes(bytes);
+        await prefs.setString('profile_avatar_path', file.path);
+        if (!mounted) return;
+        setState(() => _avatarPath = file.path);
+      }
     } catch (e) {
       if (mounted) {
         AppToast.show(context, 'تعذر حفظ الصورة: $e', kind: ToastKind.error);
@@ -182,19 +207,25 @@ class _AccountScreenState extends State<AccountScreen> {
     if (ok != true) return;
     widget.favorites.clear();
     final prefs = await SharedPreferences.getInstance();
-    final path = prefs.getString('profile_avatar_path');
-    if (path != null) {
-      final f = File(path);
-      if (f.existsSync()) await f.delete();
+    if (!kIsWeb) {
+      final path = prefs.getString('profile_avatar_path');
+      if (path != null) {
+        final f = File(path);
+        if (f.existsSync()) await f.delete();
+      }
     }
     await prefs.remove('profile_avatar_path');
+    await prefs.remove('profile_avatar_b64');
     await prefs.remove('saved_address_enabled');
     await prefs.remove('saved_address');
     await prefs.remove('quotes_tour_seen_v1');
     await prefs.remove('quotes_tour_seen_v2');
     await prefs.remove('quotes_tour_seen_v3');
     if (!mounted) return;
-    setState(() => _avatarPath = null);
+    setState(() {
+      _avatarPath = null;
+      _avatarBytes = null;
+    });
     AppToast.show(context, 'تم مسح البيانات المحلية.', kind: ToastKind.success);
   }
 
@@ -243,9 +274,11 @@ class _AccountScreenState extends State<AccountScreen> {
                           border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 2),
                         ),
                         child: ClipOval(
-                          child: _avatarPath != null
-                              ? Image.file(File(_avatarPath!), fit: BoxFit.cover, width: 64, height: 64)
-                              : const Icon(Icons.person_outline, color: Colors.white, size: 30),
+                          child: _avatarBytes != null
+                              ? Image.memory(_avatarBytes!, fit: BoxFit.cover, width: 64, height: 64)
+                              : (_avatarPath != null
+                                  ? Image.file(File(_avatarPath!), fit: BoxFit.cover, width: 64, height: 64)
+                                  : const Icon(Icons.person_outline, color: Colors.white, size: 30)),
                         ),
                       ),
                     ),

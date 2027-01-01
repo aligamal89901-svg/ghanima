@@ -154,7 +154,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                 const Spacer(),
-                Text('${p.price} ر.ي', style: ToolsUi.price),
+                Text('${p.price} ريال', style: ToolsUi.price),
               ]),
             ),
           );
@@ -165,7 +165,7 @@ class _ListDetailScreenState extends State<ListDetailScreen> {
           return ListTile(
             dense: true,
             title: Text(it['name'] as String, style: ToolsUi.body),
-            subtitle: Text('${it['price']} ر.ي × ${it['qty']}', style: ToolsUi.sub),
+            subtitle: Text('${it['price']} ريال × ${it['qty']}', style: ToolsUi.sub),
             trailing: IconButton(icon: Icon(Icons.close_rounded, size: 18, color: AppColors.textSecondary), onPressed: () async { await FeatureService.deleteListItem(it['id'] as String); _load(); }),
           );
         })),

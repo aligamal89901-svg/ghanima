@@ -103,7 +103,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen> with TickerProv
                 AnimatedCounter(
                   value: widget.order.total,
                   decimals: 2,
-                  suffix: ' ر.ي',
+                  suffix: ' ريال',
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.primary),
                 ),
                 const SizedBox(height: 10),

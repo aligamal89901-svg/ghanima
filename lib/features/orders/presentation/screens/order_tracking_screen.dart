@@ -754,7 +754,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             ),
           ),
           Text(
-            '${lineTotal.toStringAsFixed(2)} ر.ي',
+            '${lineTotal.toStringAsFixed(2)} ريال',
             style: TextStyle(
               fontFamily: AppTextStyles.fontFamily,
               fontSize: 13,
