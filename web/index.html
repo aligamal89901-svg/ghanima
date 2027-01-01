@@ -134,18 +134,25 @@
         fail('حدث خطأ أثناء التشغيل', r && r.message ? r.message : String(r || ''));
       });
 
-      // إذا تأخر التحميل أكثر من 20 ثانية، أظهر حالة واضحة بدل صفحة بيضاء
+      // لا نعلن فشلاً أبداً أثناء تنزيل جارٍ: على الشبكات البطيئة قد يستغرق
+      // التحميل دقائق، وإظهار «فشل» وقتها يضلّل المستخدم ويجعله يغلق التطبيق.
       setTimeout(function () {
         if (!failed && !painted) {
-          sub.textContent = 'الاتصال بطيء… ما زلنا نحاول';
-        }
-      }, 20000);
-
-      setTimeout(function () {
-        if (!failed && !painted) {
-          fail('لم يكتمل التحميل', 'انتهت مهلة الانتظار قبل جهوز التطبيق');
+          msg.textContent = 'ما زلنا نحمّل حاضر…';
+          sub.textContent = 'أول تحميل يأخذ وقتاً على الشبكة البطيئة، وبعدها يفتح أسرع';
+          retry.textContent = 'إعادة المحاولة';
+          retry.style.display = 'inline-block';
         }
       }, 60000);
+
+      var startedAt = Date.now();
+      var tick = setInterval(function () {
+        if (painted) { clearInterval(tick); return; }
+        var secs = Math.round((Date.now() - startedAt) / 1000);
+        if (secs >= 8 && secs < 60 && !failed) {
+          sub.textContent = 'جارٍ التنزيل… ' + secs + ' ثانية';
+        }
+      }, 1000);
 
       // أخفِ الشاشة أول ما يرسم Flutter أول إطار
       var ticks = 0;
@@ -156,8 +163,6 @@
           painted = true;
           clearInterval(timer);
           boot.style.display = 'none';
-        } else if (ticks > 600) {
-          clearInterval(timer);
         }
       }, 100);
     })();
