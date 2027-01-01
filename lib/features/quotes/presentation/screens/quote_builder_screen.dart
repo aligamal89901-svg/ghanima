@@ -106,7 +106,8 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
     );
     if (!mounted) return;
     if (quote == null) {
-      AppToast.show(context, 'فشل حفظ العرض، حاول مجددًا.', kind: ToastKind.error);
+      AppToast.show(context, 'فشل حفظ العرض، حاول مجددًا.',
+        kind: ToastKind.error, bottomInset: 100);
       return;
     }
     Navigator.of(context).pushReplacement(

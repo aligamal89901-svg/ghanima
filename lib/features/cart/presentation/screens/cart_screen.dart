@@ -156,7 +156,8 @@ class _CartScreenState extends State<CartScreen> {
             icon: const Icon(Icons.copy_rounded, color: Colors.white, size: 18),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: cart.familyCode ?? ''));
-              AppToast.show(context, 'تم نسخ الكود', kind: ToastKind.success);
+              AppToast.show(context, 'تم نسخ الكود',
+                  kind: ToastKind.success, bottomInset: 110);
             },
           ),
           IconButton(

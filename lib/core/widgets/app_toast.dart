@@ -10,7 +10,6 @@ enum ToastKind { success, error, info }
 /// بدل الشريط الأسود الممتد على عرض الشاشة.
 class AppToast {
   static const Duration _defaultDuration = Duration(milliseconds: 3400);
-  static const EdgeInsets _inset = EdgeInsets.fromLTRB(14, 0, 14, 14);
 
   static Color _bg(ToastKind kind) {
     switch (kind) {
@@ -37,11 +36,13 @@ class AppToast {
     }
   }
 
+  /// [bottomInset] يرفع البطاقة فوق شريط سفلي ثابت (سلة، زر شراء...) حتى لا تغطيه.
   static SnackBar build(
     String message, {
     ToastKind kind = ToastKind.info,
     Duration? duration,
     SnackBarAction? action,
+    double bottomInset = 14,
   }) {
     final bg = _bg(kind);
     final fg = _fg(kind);
@@ -54,7 +55,7 @@ class AppToast {
       behavior: SnackBarBehavior.floating,
       backgroundColor: bg,
       elevation: 8,
-      margin: _inset,
+      margin: EdgeInsets.fromLTRB(14, 0, 14, bottomInset),
       padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
       duration: duration ?? _defaultDuration,
       dismissDirection: DismissDirection.horizontal,
@@ -102,13 +103,19 @@ class AppToast {
     ToastKind kind = ToastKind.info,
     Duration? duration,
     SnackBarAction? action,
+    double bottomInset = 14,
   }) {
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(build(message,
-          kind: kind, duration: duration, action: action));
+      ..showSnackBar(build(
+        message,
+        kind: kind,
+        duration: duration,
+        action: action,
+        bottomInset: bottomInset,
+      ));
   }
 
   /// نفس التوست لكن من خارج الشجرة (عمل بالخلفية بلا BuildContext).

@@ -52,7 +52,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     super.dispose();
   }
 
-  void _addToCart() { if (widget.product.isOutOfStock) { AppToast.show(context, 'نفدت الكمية — لا يمكن طلب هذا المنتج حالياً', kind: ToastKind.error); return; }
+  void _addToCart() { if (widget.product.isOutOfStock) { AppToast.show(context, 'نفدت الكمية — لا يمكن طلب هذا المنتج حالياً',
+        kind: ToastKind.error, bottomInset: 100); return; }
     widget.cart.addQuantity(widget.product, _quantity);
     setState(() {
       _justAdded = true;
