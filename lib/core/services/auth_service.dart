@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -66,11 +67,20 @@ class AuthService {
     }
     try {
       final provider = GoogleAuthProvider();
-      if (Theme.of(context).platform == TargetPlatform.android ||
-          Theme.of(context).platform == TargetPlatform.iOS) {
-        await FirebaseAuth.instance.signInWithProvider(provider);
+      // الويب دائماً نافذة منبثقة: signInWithProvider على الويب يعمل بتحويل
+      // كامل للصفحة، والتحويل هو ما كان يرجّع الصفحة ويتركها بيضاء على الجوال.
+      if (kIsWeb) {
+        try {
+          await FirebaseAuth.instance.signInWithPopup(provider);
+        } on FirebaseAuthException catch (e) {
+          if (e.code == 'popup-blocked' || e.code == 'cancelled-popup-request') {
+            await FirebaseAuth.instance.signInWithRedirect(provider);
+          } else {
+            rethrow;
+          }
+        }
       } else {
-        await FirebaseAuth.instance.signInWithPopup(provider);
+        await FirebaseAuth.instance.signInWithProvider(provider);
       }
       return FirebaseAuth.instance.currentUser != null;
     } catch (_) {

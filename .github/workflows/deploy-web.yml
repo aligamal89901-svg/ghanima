@@ -34,7 +34,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Flutter web
-        run: flutter build web --base-href /ghanima/
+        run: flutter build web --base-href /ghanima/ --pwa-strategy=none
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -52,7 +52,7 @@ jobs:
       # نفس البناء بقاعدة jsDelivr ويُنشر إلى فرع gh-pages،
       # وتقدّمه دالة Supabase ghanima-web على نطاق supabase.co
       - name: Build mirror web
-        run: flutter build web --base-href / --output build/web-mirror && sed -i 's|<base href="/">|<base href="https://cdn.jsdelivr.net/gh/aligamal89901-svg/ghanima@gh-pages/">|' build/web-mirror/index.html && grep -o '<base href="[^"]*">' build/web-mirror/index.html
+        run: flutter build web --base-href / --pwa-strategy=none --output build/web-mirror && sed -i 's|<base href="/">|<base href="https://cdn.jsdelivr.net/gh/aligamal89901-svg/ghanima@gh-pages/">|' build/web-mirror/index.html && grep -o '<base href="[^"]*">' build/web-mirror/index.html
 
       - name: Publish mirror to gh-pages branch
         uses: peaceiris/actions-gh-pages@v4
