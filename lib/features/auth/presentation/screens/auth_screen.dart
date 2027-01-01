@@ -35,6 +35,19 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _busy = false;
 
   @override
+  void initState() {
+    super.initState();
+    _resumeIfSignedIn();
+  }
+
+  /// جلسة Google محفوظة؟ نتجاوز شاشة الدخول مباشرة.
+  Future<void> _resumeIfSignedIn() async {
+    final user = await AuthService.restoreSession();
+    if (!mounted || user == null) return;
+    _enterApp(saveName: AuthService.displayNameOrNull);
+  }
+
+  @override
   void dispose() {
     _name.dispose();
     _nameFocus.dispose();

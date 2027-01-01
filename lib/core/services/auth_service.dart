@@ -36,10 +36,43 @@ class AuthService {
 
   static bool get signedIn => user != null;
 
+  /// الاسم المعروض للحساب، أو null للزائر.
+  static String? get displayNameOrNull {
+    final u = user;
+    if (u == null) return null;
+    final n = (u.displayName ?? '').trim();
+    if (n.isNotEmpty) return n;
+    final e = (u.email ?? '').trim();
+    if (e.isNotEmpty) return e.split('@').first;
+    return 'حسابي';
+  }
+
+  /// الجلسة على الويب محفوظة محلياً (Persistence.LOCAL افتراضياً في Firebase)،
+  /// لكن currentUser قد يكون فارغاً لحظة الإقلاع حتى تنتهي استعادة الجلسة.
+  /// ننتظر تغيّر حالة المصادقة لثوانٍ محدودة ثم نرجع ما لدينا.
+  static Future<User?> restoreSession() async {
+    try {
+      await ensureFirebase().timeout(const Duration(seconds: 6));
+    } catch (_) {}
+    if (!available) return null;
+    try {
+      final auth = FirebaseAuth.instance;
+      final now = auth.currentUser;
+      if (now != null) return now;
+      return await auth.authStateChanges().first.timeout(const Duration(seconds: 4));
+    } catch (_) {
+      try {
+        return FirebaseAuth.instance.currentUser;
+      } catch (_) {
+        return null;
+      }
+    }
+  }
+
   /// مفتاح الإطلاق: يبقى مطفأً حتى نتأكد أن دخول Google يعمل فعلاً على الموقع،
   /// ثم يُشعل في كوميت مستقل. بدونه قد يُقفل الطلب على الجميع لو كان المزوّد
   /// لسه غير مفعّل في لوحة فايربيس.
-  static const bool requireAccount = false;
+  static const bool requireAccount = true;
 
   /// هل القيود مفعّلة فعلاً الآن؟
   static bool get gateActive => available && requireAccount;

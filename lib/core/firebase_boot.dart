@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
@@ -27,6 +28,14 @@ Future<void> _boot0() async {
     }
   } catch (_) {
     return;
+  }
+  if (kIsWeb) {
+    // جلسة Google تبقى محفوظة بين الزيارات، فلا يعيد تسجيل الدخول كل مرة.
+    try {
+      await FirebaseAuth.instance
+          .setPersistence(Persistence.LOCAL)
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {}
   }
   // الإشعارات والدفع غير مفعّلة على الويب: تحتاج service worker ولا نستخدمه.
   if (kIsWeb) return;

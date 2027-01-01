@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/branch_service.dart';
+import '../../../../core/services/auth_service.dart';
 import '../../../../core/services/child_lock.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -47,11 +48,177 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   String? _avatarPath;
   Uint8List? _avatarBytes;
+  bool _signedIn = AuthService.signedIn;
+  String? _who;
 
   @override
   void initState() {
     super.initState();
     _loadAvatar();
+    _loadIdentity();
+  }
+
+  Future<void> _loadIdentity() async {
+    final user = await AuthService.restoreSession();
+    if (!mounted) return;
+    setState(() {
+      _signedIn = user != null;
+      _who = AuthService.displayNameOrNull;
+    });
+  }
+
+  Future<void> _signIn() async {
+    final ok = await AuthService.signInWithGoogle(context);
+    if (!mounted || !ok) return;
+    setState(() {
+      _signedIn = AuthService.signedIn;
+      _who = AuthService.displayNameOrNull;
+    });
+    AppToast.show(context, 'تم تسجيل الدخول ✓', kind: ToastKind.success);
+  }
+
+  Future<void> _signOut() async {
+    await AuthService.signOut();
+    if (!mounted) return;
+    setState(() {
+      _signedIn = false;
+      _who = null;
+    });
+    AppToast.show(context, 'تم تسجيل الخروج', kind: ToastKind.info);
+  }
+
+  /// بطاقة الهوية: واضحة دائماً — إما حساب Google بالاسم والبريد، أو «ضيف».
+  Widget _identityCard() {
+    final email = AuthService.user?.email ?? '';
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: _signedIn
+              ? [AppColors.primary, AppColors.primaryDark]
+              : [AppColors.textSecondary.withValues(alpha: 0.85), AppColors.textSecondary],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.25),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              GestureDetector(
+                onTap: _pickAvatar,
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 2),
+                  ),
+                  child: ClipOval(
+                    child: _avatarBytes != null
+                        ? Image.memory(_avatarBytes!, fit: BoxFit.cover, width: 64, height: 64)
+                        : (_avatarPath != null
+                            ? Image.file(File(_avatarPath!), fit: BoxFit.cover, width: 64, height: 64)
+                            : Icon(
+                                _signedIn ? Icons.person : Icons.person_outline,
+                                color: Colors.white,
+                                size: 30,
+                              )),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _signedIn ? (_who ?? 'حسابي') : 'أنت الآن ضيف',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _signedIn
+                          ? (email.isNotEmpty ? email : 'مسجّل الدخول بحساب Google')
+                          : 'تصفّح وجهّز سلتك، والطلب والمفضلة تحتاج حساب Google',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontSize: 12,
+                        height: 1.4,
+                        color: Colors.white.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              GestureDetector(
+                onTap: _pickAvatar,
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.photo_camera_outlined, size: 18, color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: _signedIn
+                ? OutlinedButton.icon(
+                    onPressed: _signOut,
+                    icon: const Icon(Icons.logout_rounded, size: 18),
+                    label: const Text('تسجيل الخروج'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(color: Colors.white.withValues(alpha: 0.6)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      textStyle: const TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  )
+                : FilledButton.icon(
+                    onPressed: _signIn,
+                    icon: const Icon(Icons.login_rounded, size: 18),
+                    label: const Text('تسجيل الدخول بحساب Google'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      textStyle: const TextStyle(
+                        fontFamily: AppTextStyles.fontFamily,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _loadAvatar() async {
@@ -253,57 +420,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 ],
               ),
               const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
-                ),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: _pickAvatar,
-                      child: Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.4), width: 2),
-                        ),
-                        child: ClipOval(
-                          child: _avatarBytes != null
-                              ? Image.memory(_avatarBytes!, fit: BoxFit.cover, width: 64, height: 64)
-                              : (_avatarPath != null
-                                  ? Image.file(File(_avatarPath!), fit: BoxFit.cover, width: 64, height: 64)
-                                  : const Icon(Icons.person_outline, color: Colors.white, size: 30)),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('مرحبًا بك في ضيافتنا', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
-                          const SizedBox(height: 4),
-                          Text('تسوّق كضيف · اضغط الصورة لتخصيصها', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: Colors.white.withValues(alpha: 0.75))),
-                        ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: _pickAvatar,
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
-                        child: const Icon(Icons.photo_camera_outlined, size: 18, color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              _identityCard(),
               const SizedBox(height: 16),
               Row(
                 children: [
