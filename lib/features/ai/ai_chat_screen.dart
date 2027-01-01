@@ -153,12 +153,15 @@ class _AiChatScreenState extends State<AiChatScreen>
         });
       }
     } catch (e) {
+      final busy = e is AiBusyException;
       if (mounted)
         setState(() {
           _msgs.add(
             _Msg(
               'ai',
-              'معذرة، الاتصال انقطع للحظة. جرب مرة ثانية وأنا معك.',
+              busy
+                  ? 'المساعد عليه ضغط هاللحظة — جرّب بعد نصف دقيقة وأنا جاهز.'
+                  : 'معذرة، الاتصال انقطع للحظة. جرب مرة ثانية وأنا معك.',
               DateTime.now(),
             ),
           );
