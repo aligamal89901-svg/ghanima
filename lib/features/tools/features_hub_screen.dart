@@ -240,17 +240,17 @@ class _FeaturesHubScreenState extends State<FeaturesHubScreen>
                 ),
               ),
               PositionedDirectional(
-                start: 10,
-                top: 60,
+                end: 12,
+                top: 54,
                 child: Icon(
                   Icons.chevron_left_rounded,
-                  size: 22,
-                  color: color.withValues(alpha: 0.7),
+                  size: 24,
+                  color: color.withValues(alpha: 0.75),
                 ),
               ),
               PositionedDirectional(
                 bottom: 9,
-                end: 14,
+                start: 14,
                 child: Container(
                   width: 26,
                   height: 3,
