@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
-import 'app_toast.dart';
+import '../widgets/app_toast.dart';
 
 /// هوية العميل.
 ///
