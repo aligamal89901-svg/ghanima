@@ -58,19 +58,40 @@ function buildSystem(branchId: number): string {
 الأدوات: استخدمها قبل الجواب إذا احتاج السؤال بيانات. سلة الزبون ومفضلته مرفقة في رسالة سياق: جاوب منها حرفياً، وإذا كانت فاضية قل فاضية. عند الإضافة استخدم add_to_cart بالكمية المطلوبة بالضبط، وخذ product_id من البطاقات المعروضة إن وُجدت، ولا تدّعِ إضافة إلا بعد استدعاء الأداة. إذا لم يرجع البحث شيئاً قل إنه غير متوفر واقترح بديلاً. عند عرض منتجات استخدم search_products أو find_alternatives لتظهر بطاقات بالصورة والسعر. لا تذكر الأدوات ولا تقل "استخدمت أداة". الأسعار بالريال اليمني وببساطة: "بـ 2500 ريال". إذا حيّاك الزبون رد بتحية قصيرة: "هلا والله! قل لي وش تبغى وخلّه عليّ."`;
 }
 
-const PROVIDERS = [
-  {
+// كل نموذج مجاني له حدّه الخاص بالدقيقة، فنمرّ عليها بالتسلسل: إذا ردّ واحد
+// بحد الطلبات (429) ننتقل للتالي فوراً، وآخر الحلقة Groq.
+const GEMINI_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-helium",
+  "gemini-4-hydrogen",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash-lite",
+];
+const GROQ_MODELS = [
+  "openai/gpt-oss-120b",
+  "llama-3.3-70b-versatile",
+  "llama-3.1-8b-instant",
+];
+
+const PROVIDERS: Record<string, { name: string; url: string; key: () => string | undefined }> = {
+  gemini: {
     name: "Gemini",
     url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
     key: () => Deno.env.get("GEMINI_API_KEY"),
-    models: ["gemini-2.5-flash"],
   },
-  {
+  groq: {
     name: "Groq",
     url: "https://api.groq.com/openai/v1/chat/completions",
     key: () => Deno.env.get("GROQ_API_KEY"),
-    models: ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
   },
+};
+
+// سلسلة المحاولة بالترتيب: كل نماذج Gemini المجانية ثم Groq.
+const CHAIN: { provider: string; model: string }[] = [
+  ...GEMINI_MODELS.map((m) => ({ provider: "gemini", model: m })),
+  ...GROQ_MODELS.map((m) => ({ provider: "groq", model: m })),
 ];
 
 let lastErr = "";
@@ -150,33 +171,31 @@ function fuzzySearch(rows: any[], query: string, limit = 8): any[] {
 }
 
 // سرعة الرد: سباق متوازٍ بين أسرع نموذج من كل مزوّد (مهلة 8ث) بدل تجربة 6 نماذج بالتتابع بمهلة 15ث.
-async function tryModel(p: any, model: string, messages: any[]) { const key = p.key(); if (!key) throw new Error(p.name + " key missing"); const t0 = Date.now(); const res = await fetch(p.url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.4, max_tokens: 500, reasoning_effort: "low" }), signal: AbortSignal.timeout(8000) }); const txt = await res.text(); console.log(`${p.name}/${model} -> ${res.status} in ${Date.now() - t0}ms`); if (!res.ok) throw new Error(`${p.name}/${model}: ${res.status} ${txt.slice(0, 120)}`); const j = JSON.parse(txt); return { provider: `${p.name}/${model}`, msg: j.choices[0].message }; }
-async function callLLM(messages: any[]) { try { return await Promise.any(PROVIDERS.map((p) => tryModel(p, p.models[0], messages))); } catch (e) { lastErr = String(e); console.log("first round failed: " + String(e).slice(0, 160)); await new Promise((r) => setTimeout(r, 600)); return await Promise.any(PROVIDERS.flatMap((p) => p.models.slice(1).map((m) => tryModel(p, m, messages)))); } }
-async function callLLMSequentialUnused(messages: any[]) {
-  for (const p of PROVIDERS) {
-    const key = p.key();
-    if (!key) { lastErr = `${p.name}: key missing`; console.log(lastErr); continue; }
-    for (const model of p.models) {
-      const t0 = Date.now();
-      try {
-        console.log(`try ${p.name}/${model}`);
-        const res = await fetch(p.url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-          body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.4 }),
-          signal: AbortSignal.timeout(15000),
-        });
-        const txt = await res.text();
-        console.log(`${p.name}/${model} -> ${res.status} in ${Date.now() - t0}ms`);
-        if (!res.ok) { lastErr = `${p.name}/${model}: ${res.status} ${txt.slice(0, 150)}`; continue; }
-        const j = JSON.parse(txt);
-        return { provider: `${p.name}/${model}`, msg: j.choices[0].message };
-      } catch (e) {
-        lastErr = `${p.name}/${model}: ${String(e).slice(0, 120)} (${Date.now() - t0}ms)`;
-        console.log(lastErr);
-      }
+async function tryModel(p: any, model: string, messages: any[]) { const key = p.key(); if (!key) throw new Error(p.name + " key missing"); const t0 = Date.now(); const res = await fetch(p.url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` }, body: JSON.stringify({ model, messages, tools: TOOLS, tool_choice: "auto", temperature: 0.4, max_tokens: 500, reasoning_effort: "low" }), signal: AbortSignal.timeout(6000) }); const txt = await res.text(); console.log(`${p.name}/${model} -> ${res.status} in ${Date.now() - t0}ms`); if (!res.ok) throw new Error(`${p.name}/${model}: ${res.status} ${txt.slice(0, 120)}`); const j = JSON.parse(txt); return { provider: `${p.name}/${model}`, msg: j.choices[0].message }; }
+const TOTAL_BUDGET_MS = 12000;
+
+async function callLLM(messages: any[]) {
+  const t0 = Date.now();
+  const failures: string[] = [];
+  const deadKeys = new Set<string>();
+  for (const step of CHAIN) {
+    if (deadKeys.has(step.provider)) continue;
+    if (Date.now() - t0 > TOTAL_BUDGET_MS) { failures.push("budget exhausted"); break; }
+    const p = PROVIDERS[step.provider];
+    if (!p) continue;
+    if (!p.key()) { deadKeys.add(step.provider); failures.push(step.provider + ": key missing"); continue; }
+    try {
+      const r = await tryModel(p, step.model, messages);
+      if (failures.length) console.log("fell through: " + failures.join(" ; "));
+      return r;
+    } catch (e) {
+      const msg = String(e).slice(0, 90);
+      failures.push(msg);
+      console.log("skip " + step.model + " -> " + msg);
+      if (msg.includes("401") || msg.includes("403")) deadKeys.add(step.provider);
     }
   }
+  lastErr = failures.join(" ; ");
   throw new Error("All AI providers failed | " + lastErr);
 }
 
