@@ -1,6 +1,7 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'supabase_service.dart';
+import '../branch_service.dart';
 
 class PushService {
   static Future<String> deviceId() async {
@@ -29,6 +30,7 @@ class PushService {
           'role': role,
           'driver_id': driverId,
           'token': token,
+          'branch_id': BranchService.selectedId,
           'updated_at': DateTime.now().toIso8601String(),
         },
         onConflict: 'device_id',
