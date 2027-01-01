@@ -46,7 +46,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       final ticket = await SupabaseService.supportTicket();
       _ticketId = ticket['id'] as String;
       await _load();
-      _poll = Timer.periodic(const Duration(seconds: 4), (_) => _load());
+      _poll = Timer.periodic(const Duration(seconds: 15), (_) => _load());
       _channel = SupabaseService.client
           .channel('support_$_ticketId')
           .onPostgresChanges(

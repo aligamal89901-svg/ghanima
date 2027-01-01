@@ -26,7 +26,7 @@ class OrdersController extends ChangeNotifier {
   }
 
   void _startPolling() {
-    _pollTimer = Timer.periodic(Duration(seconds: 4), (_) async {
+    _pollTimer = Timer.periodic(Duration(seconds: 20), (_) async {
       try {
         final fresh = await SupabaseService.fetchMyOrders();
         final filtered = fresh.where((o) => !_dismissedIds.contains(o.id)).toList();

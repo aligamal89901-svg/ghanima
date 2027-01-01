@@ -98,7 +98,7 @@ class CartController extends ChangeNotifier {
       if (_familyId != id) return;
       _rebuildFromRows(List<Map<String, dynamic>>.from(rows));
     });
-    _famPoll = Timer.periodic(const Duration(seconds: 5), (_) => _fetchFamily());
+    _famPoll = Timer.periodic(const Duration(seconds: 20), (_) => _fetchFamily());
     await _fetchFamily();
     notifyListeners();
   }

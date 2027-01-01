@@ -39,7 +39,7 @@ class _ChatScreenState extends State<ChatScreen> {
     _chat = ChatController();
     _chat.open(widget.deliveryId);
     _loadMeta();
-    _poll = Timer.periodic(Duration(seconds: 5), (_) => _loadMeta());
+    _poll = Timer.periodic(Duration(seconds: 15), (_) => _loadMeta());
   }
 
   @override

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -32,25 +33,38 @@ class SupabaseService {
     homeLoaded = true;
   }
 
-  static Future<List<Product>> fetchProducts({bool forceRefresh = false}) async { if (!forceRefresh && cachedProducts.isNotEmpty && _productsCacheBranch == BranchService.selectedId && _productsCacheAt != null) { final age = DateTime.now().difference(_productsCacheAt!); if (age < const Duration(minutes: 5)) { if (age > const Duration(seconds: 45) && !_productsRefreshing) { _productsRefreshing = true; fetchProducts(forceRefresh: true).then((_) {}, onError: (_) {}).whenComplete(() => _productsRefreshing = false); } return cachedProducts; } }
-    final rowsAll = <dynamic>[]; for (var from = 0; ; from += 1000) { final page = await client.from('products').select().or('branch_id.eq.${BranchService.selectedId},branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').eq('is_hidden', false).order('created_at', ascending: false).range(from, from + 999); rowsAll.addAll(page as List); if ((page as List).length < 1000) break; } final response = rowsAll;
-      final rows = List<Map<String, dynamic>>.from(response);
-    return [
-      for (final r in rows)
-        Product(
-          id: r['id'] as String,
-          name: r['name'] as String,
-          price: double.parse(r['price'].toString()),
-          unit: (r['unit'] as String?) ?? '',
-          categoryId: r['category_id'] as String,
-          description: (r['description'] as String?) ?? '',
-          imageUrl: r['image_url'] as String?, isOutOfStock: r['is_out_of_stock'] == true,
-        ),
-    ];
+  static Product _productFromRow(Map<String, dynamic> r) => Product(id: r['id'] as String, name: r['name'] as String, price: double.parse(r['price'].toString()), unit: (r['unit'] as String?) ?? '', categoryId: (r['category_id'] as String?) ?? '', description: (r['description'] as String?) ?? '', imageUrl: r['image_url'] as String?, isOutOfStock: r['is_out_of_stock'] == true);
+  static Future<List<Product>> fetchProducts({bool forceRefresh = false}) async {
+    final branch = BranchService.selectedId;
+    bool fresh(DateTime? t) => t != null && DateTime.now().difference(t) < const Duration(hours: 1);
+    if (!forceRefresh && cachedProducts.isNotEmpty && _productsCacheBranch == branch && fresh(_productsCacheAt)) return cachedProducts;
+    if (!forceRefresh && cachedProducts.isEmpty) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final at = prefs.getInt('products_cache_at_$branch');
+        final raw = prefs.getString('products_cache_v2_$branch');
+        if (at != null && raw != null && fresh(DateTime.fromMillisecondsSinceEpoch(at))) {
+          final rows = List<Map<String, dynamic>>.from((jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e as Map)));
+          cachedProducts = rows.map(_productFromRow).toList();
+          _productsCacheBranch = branch; _productsCacheAt = DateTime.fromMillisecondsSinceEpoch(at);
+          return cachedProducts;
+        }
+      } catch (e) { debugPrint('Products cache read error: $e'); }
+    }
+    final rowsAll = <Map<String, dynamic>>[];
+    for (var from = 0; ; from += 1000) {
+      final page = await client.from('products').select('id,name,price,unit,category_id,description,image_url,is_out_of_stock,branch_id').or('branch_id.eq.$branch,branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').eq('is_hidden', false).order('created_at', ascending: false).range(from, from + 999);
+      final rows = List<Map<String, dynamic>>.from(page);
+      rowsAll.addAll(rows);
+      if (rows.length < 1000) break;
+    }
+    cachedProducts = rowsAll.map(_productFromRow).toList();
+    _productsCacheBranch = branch; _productsCacheAt = DateTime.now();
+    try { final prefs = await SharedPreferences.getInstance(); await prefs.setString('products_cache_v2_$branch', jsonEncode(rowsAll)); await prefs.setInt('products_cache_at_$branch', _productsCacheAt!.millisecondsSinceEpoch); } catch (_) {}
+    return cachedProducts;
   }
-
   static Future<List<Offer>> fetchOffers() async {
-    final response = await client.from('offers').select().eq('branch_id', BranchService.selectedId).order('created_at', ascending: false);
+    final response = await client.from('offers').select('id,title,subtitle,badge,discount_percent,category_id,color_start,color_end,end_at,card_type,branch_id,image_url').eq('branch_id', BranchService.selectedId).order('created_at', ascending: false);
     final rows = List<Map<String, dynamic>>.from(response);
     final now = DateTime.now();
     return [
@@ -183,7 +197,7 @@ class SupabaseService {
     final itemRows = myIds.isEmpty
         ? <Map<String, dynamic>>[]
         : List<Map<String, dynamic>>.from(
-            await client.from('order_items').select().inFilter('order_id', myIds));
+            await client.from('order_items').select('id,order_id,product_id,product_name,product_price,quantity').inFilter('order_id', myIds));
     final byOrder = <String, List<Map<String, dynamic>>>{};
     for (final r in itemRows) {
       final key = r['order_id'] as String;

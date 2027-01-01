@@ -46,7 +46,7 @@ class MockHomeRepository implements HomeRepository {
   void startAutoRefresh(void Function() callback) {
     _signature = _currentSignature();
     _refreshTimer?.cancel();
-    _refreshTimer = Timer.periodic(Duration(seconds: 60), (_) async {
+    _refreshTimer = Timer.periodic(Duration(hours: 6), (_) async {
       try {
         final products = await SupabaseService.fetchProducts();
         final offers = await SupabaseService.fetchOffers();
