@@ -1,7 +1,6 @@
 import '../../core/branch_service.dart';
 
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../core/app_constants.dart';
 import '../../core/theme/app_theme.dart';
@@ -155,7 +154,8 @@ class _AiChatScreenState extends State<AiChatScreen>
         });
       }
     } catch (e) {
-      final busy = e is AiBusyException;
+      final busy = e.toString().toLowerCase().contains('busy') ||
+          e.toString().contains('429');
       if (mounted)
         setState(() {
           _msgs.add(

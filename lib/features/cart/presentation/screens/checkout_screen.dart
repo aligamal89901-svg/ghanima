@@ -54,7 +54,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   double? _latitude;
   double? _longitude;
-  bool _isFetchingLocation = false; const String _payCurrency = 'YER'; List<Map<String, dynamic>> _payMethods = []; Map<String, dynamic>? _payMethod; Uint8List? _receiptBytes; String? _receiptName; 
+  bool _isFetchingLocation = false; final String _payCurrency = 'YER'; List<Map<String, dynamic>> _payMethods = []; Map<String, dynamic>? _payMethod; Uint8List? _receiptBytes; String? _receiptName; 
 
   @override
   void initState() {
