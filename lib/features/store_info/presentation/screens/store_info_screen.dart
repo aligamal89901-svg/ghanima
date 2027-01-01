@@ -250,17 +250,19 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
             [AppColors.primary, AppColors.primaryDark],
           ),
           SizedBox(height: 14),
-          Text(
-            info.address,
-            style: TextStyle(
-              fontFamily: AppTextStyles.fontFamily,
-              fontSize: 13,
-              height: 1.7,
-              color: AppColors.textSecondary,
+          if (info.address.trim().isNotEmpty) ...[
+            Text(
+              info.address,
+              style: TextStyle(
+                fontFamily: AppTextStyles.fontFamily,
+                fontSize: 13,
+                height: 1.7,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
-          SizedBox(height: 14),
-          GestureDetector(
+            SizedBox(height: 14),
+          ],
+          if (info.mapUrl.trim().isNotEmpty) GestureDetector(
             onTap: () => _openUrl(Uri.parse(info.mapUrl)),
             child: Container(
               height: 48,
@@ -421,8 +423,10 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
             _buildShiftContact(info.shifts[i]),
             if (i < info.shifts.length - 1) SizedBox(height: 10),
           ],
-          SizedBox(height: 10),
-          _buildShopContact(info.shopPhone),
+          if (info.shopPhone.trim().isNotEmpty) ...[
+            SizedBox(height: 10),
+            _buildShopContact(info.shopPhone),
+          ],
         ],
       ),
     );
@@ -517,7 +521,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                 ),
               ),
               Text(
-                phone.substring(3),
+                phone.length > 3 ? phone.substring(3) : phone,
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   fontFamily: AppTextStyles.fontFamily,

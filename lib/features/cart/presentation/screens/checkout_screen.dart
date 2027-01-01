@@ -41,6 +41,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _noteController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
+  final TextEditingController _manualAddressController = TextEditingController();
 
   late final bool _isOpen;
   late PickupShift _selectedShift;
@@ -82,6 +83,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _phoneController.dispose();
     _noteController.dispose();
     _addressController.dispose();
+    _manualAddressController.dispose();
     super.dispose();
   }
 
@@ -132,6 +134,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
+  /// عنوان التوصيل النهائي: العنوان المكتوب يدوياً + أي تفاصيل إضافية.
+  String get _deliveryAddressText {
+    final manual = _manualAddressController.text.trim();
+    final details = _addressController.text.trim();
+    if (manual.isEmpty) return details;
+    if (details.isEmpty || details == manual) return manual;
+    return '$manual — $details';
+  }
+
+  bool get _hasManualAddress => _manualAddressController.text.trim().length >= 8;
+  bool get _locationReady => _latitude != null || _hasManualAddress;
+
   Future<void> _review() async {
     // قفل الأطفال لحظة الضغط — قبل أي تحقق
     if (!await ChildLock.guard()) {
@@ -160,8 +174,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         return;
       }
       if (_latitude == null || _longitude == null) {
-        setState(() => _errorText = 'يرجى تحديد موقع التوصيل عبر زر "موقعي الحالي".');
-        return;
+        if (!_hasManualAddress) {
+          setState(() => _errorText = 'حدد موقعك بزر «موقعي الحالي» أو اكتب عنوانك يدوياً (الحي والشارع).');
+          return;
+        }
       }
     }
 
@@ -171,7 +187,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   void _showConfirmSheet(String name, String digits) {
     final note = _noteController.text.trim();
-    final address = _addressController.text.trim();
+    final address = _deliveryAddressText;
 
     showModalBottomSheet<void>(
       context: context,
@@ -753,8 +769,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: _latitude != null ? Color(0xFF2E9E63) : AppColors.divider,
-          width: _latitude != null ? 2 : 1,
+          color: _locationReady ? Color(0xFF2E9E63) : AppColors.divider,
+          width: _locationReady ? 2 : 1,
         ),
       ),
       child: Column(
@@ -765,24 +781,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               Container(
                 padding: EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: (_latitude != null ? Color(0xFF2E9E63) : AppColors.primary).withValues(alpha: 0.1),
+                  color: (_locationReady ? Color(0xFF2E9E63) : AppColors.primary).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   Icons.location_on_outlined,
-                  color: _latitude != null ? Color(0xFF2E9E63) : AppColors.primary,
+                  color: _locationReady ? Color(0xFF2E9E63) : AppColors.primary,
                   size: 18,
                 ),
               ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  _latitude != null ? 'تم تحديد الموقع بنجاح' : 'موقع التوصيل',
+                  _locationReady
+                      ? (_latitude != null ? 'تم تحديد الموقع بنجاح' : 'عنوان التوصيل مكتوب')
+                      : 'موقع التوصيل',
                   style: TextStyle(
                     fontFamily: AppTextStyles.fontFamily,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: _latitude != null ? Color(0xFF2E9E63) : AppColors.textPrimary,
+                    color: _locationReady ? Color(0xFF2E9E63) : AppColors.textPrimary,
                   ),
                 ),
               ),
@@ -853,6 +871,51 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
           ],
+          SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(child: Divider(color: AppColors.divider)),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                child: Text(
+                  'أو اكتب عنوانك يدوياً',
+                  style: TextStyle(
+                    fontFamily: AppTextStyles.fontFamily,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              Expanded(child: Divider(color: AppColors.divider)),
+            ],
+          ),
+          SizedBox(height: 10),
+          TextField(
+            controller: _manualAddressController,
+            onChanged: (_) => setState(() {}),
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              hintText: 'الحي، الشارع، أقرب معلم',
+              hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary),
+              prefixIcon: Icon(Icons.edit_location_alt_outlined, size: 20, color: AppColors.textSecondary),
+              filled: true,
+              fillColor: AppColors.background,
+              contentPadding: EdgeInsets.symmetric(vertical: 14),
+              border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide.none),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: AppColors.divider)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(12)), borderSide: BorderSide(color: AppColors.primary)),
+            ),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'لو ما قدرت تحدد موقعك، اكتب عنوانك هنا ونوصلك عليه.',
+            style: TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -1085,7 +1148,7 @@ class _ConfirmSheet extends StatelessWidget {
                 ],
                 if (customAddress != null) ...[
                   _divider(),
-                  _row('تفاصيل العنوان', customAddress!),
+                  _row(hasLocation ? 'تفاصيل العنوان' : 'عنوان التوصيل', customAddress!),
                 ],
                 if (note != null) ...[
                   _divider(),

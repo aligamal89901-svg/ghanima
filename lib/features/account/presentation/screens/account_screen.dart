@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/app_constants.dart';
+import '../../../../core/branch_service.dart';
 import '../../../../core/services/child_lock.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -378,7 +379,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 12),
               _SectionTitle('المتجر'),
-              _MenuTile(icon: Icons.storefront_outlined, label: 'معلومات المتجر', note: 'القطن', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => StoreInfoScreen()))),
+              _MenuTile(icon: Icons.storefront_outlined, label: 'معلومات المتجر', note: BranchService.selected.displayName, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => StoreInfoScreen()))),
               _MenuTile(icon: Icons.language_outlined, label: 'اللغة', note: 'العربية'),
               _MenuTile(icon: Icons.help_outline, label: 'المساعدة والدعم', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => HelpSupportScreen()))),
               const SizedBox(height: 12),

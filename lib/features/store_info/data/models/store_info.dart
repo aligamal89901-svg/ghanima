@@ -1,5 +1,5 @@
 import 'dart:convert';
-import '../../../../core/app_constants.dart';
+import '../../../../core/branch_service.dart';
 
 class StoreShift {
   final String label;
@@ -46,6 +46,12 @@ class StoreInfo {
     required this.shifts,
   });
 
+  /// قيمة نصية آمنة: لو الحقل فاضي أو غير موجود نرجع للخطة البديلة.
+  static String _text(dynamic value, String fallback) {
+    final s = (value ?? '').toString().trim();
+    return s.isEmpty ? fallback : s;
+  }
+
   /// قراءة البيانات من صف قاعدة البيانات (مع خطة بديلة آمنة)
   factory StoreInfo.fromRow(Map<String, dynamic> row) {
     List<StoreShift> parsedShifts = [];
@@ -61,30 +67,31 @@ class StoreInfo {
         // في حال فشل تحليل JSON، نستخدم الفترات الافتراضية
       }
     }
-    
+
     // إذا لم توجد فترات في السحابة، نستخدم الافتراضية
     if (parsedShifts.isEmpty) {
       parsedShifts = current.shifts;
     }
 
+    // كل معلومات المتجر تجي من إعدادات الفرع، وأي حقل فاضي يرجع لبيانات الفرع نفسه.
     return StoreInfo(
-      name: row['name'] ?? current.name,
-      tagline: row['tagline'] ?? current.tagline,
-      address: row['address'] ?? current.address,
-      mapUrl: row['map_url'] ?? current.mapUrl,
-      shopPhone: row['shop_phone'] ?? current.shopPhone,
-      politeNote: row['polite_note'] ?? current.politeNote,
+      name: _text(row['name'], BranchService.selected.displayName),
+      tagline: _text(row['tagline'], 'كل ما تحتاجه في مكان واحد'),
+      address: _text(row['address'], BranchService.selected.address),
+      mapUrl: _text(row['map_url'], ''),
+      shopPhone: _text(row['shop_phone'], BranchService.selected.phone),
+      politeNote: _text(row['polite_note'], 'يرجى عدم الإزعاج خارج أوقات العمل.'),
       shifts: parsedShifts,
     );
   }
 
-  /// البيانات الافتراضية (تُستخدم كخطة بديلة عند انقطاع الإنترنت)
-  static StoreInfo current = StoreInfo(
-    name: AppConstants.storeName,
-    tagline: 'كل اللي تحتاجه، أقرب لك.',
-    address: 'حضرموت - مديرية القطن - ${AppConstants.branchShortName} - عرض الشارع العام',
-    mapUrl: 'https://maps.app.goo.gl/fzFHnoFKUYU21r6F9',
-    shopPhone: '967776085405',
+  /// البيانات الافتراضية (تُستخدم كخطة بديلة عند انقطاع الإنترنت أو نقص الإعدادات)
+  static StoreInfo get current => StoreInfo(
+    name: BranchService.selected.displayName,
+    tagline: 'كل ما تحتاجه في مكان واحد',
+    address: BranchService.selected.address,
+    mapUrl: '',
+    shopPhone: BranchService.selected.phone,
     politeNote: 'يرجى عدم الإزعاج خارج أوقات العمل.',
     shifts: [
       StoreShift(

@@ -75,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   Future<void> _applySeasonalOrder() async {
     try {
-      final row = await SupabaseService.client.from('store_settings').select('category_order,category_names').maybeSingle();
+      final row = await SupabaseService.client.from('store_settings').select('category_order,category_names').eq('branch_id', BranchService.selectedId).maybeSingle();
       final order = List<String>.from((row?['category_order'] as List?) ?? []);
       final names = Map<String, dynamic>.from((row?['category_names'] as Map?) ?? {});
       final signature = '${order.join('|')}::${names.entries.map((e) => '${e.key}=${e.value}').join('|')}';
@@ -83,19 +83,41 @@ class _HomeScreenState extends State<HomeScreen>
       _lastSettingsSignature = signature;
       final base = _repository.getCategories();
       final byId = {for (final c in base) c.id: c};
-      final next = <Category>[];
-      for (final id in order) {
-        final orig = byId[id];
-        next.add(Category(
-          id: id,
-          name: (names[id] as String?) ?? orig?.name ?? id,
-          icon: orig?.icon ?? Icons.category_outlined,
-          color: orig?.color ?? AppColors.primary.withValues(alpha: 0.08),
-        ));
-      }
       setState(() {
-        for (final c in base) { if (!next.any((e) => e.id == c.id)) next.add(Category(id: c.id, name: (names[c.id] as String?) ?? c.name, icon: c.icon, color: c.color)); } for (final e in names.entries) { if (!next.any((c) => c.id == e.key)) next.add(Category(id: e.key, name: (e.value as String?) ?? e.key, icon: Icons.category_outlined, color: AppColors.primary.withValues(alpha: 0.08))); } for (final p in _products) { final id = p.categoryId.trim(); if (id.isNotEmpty && !next.any((c) => c.id == id)) next.add(Category(id: id, name: (names[id] as String?) ?? byId[id]?.name ?? id, icon: byId[id]?.icon ?? Icons.category_outlined, color: byId[id]?.color ?? AppColors.primary.withValues(alpha: 0.08))); } _categories = next;
-        if (_selectedCategoryId != null && !next.any((c) => c.id == _selectedCategoryId)) {
+        // الأصناف المعروضة = أصناف إعدادات الفرع اللي عندها منتجات ظاهرة فعلاً،
+        // بترتيب الإعدادات، وأي صنف ما فيه منتج ما يطلع (ما نعرض صنف فاضي).
+        final visibleIds = <String>{
+          for (final p in _products)
+            if (p.categoryId.trim().isNotEmpty) p.categoryId.trim(),
+        };
+        final merged = <Category>[];
+        void addIfVisible(Category c) {
+          if (!visibleIds.contains(c.id)) return;
+          if (merged.any((e) => e.id == c.id)) return;
+          merged.add(c);
+        }
+        for (final id in order) {
+          final orig = byId[id];
+          addIfVisible(Category(
+            id: id,
+            name: (names[id] as String?) ?? orig?.name ?? id,
+            icon: orig?.icon ?? Icons.category_outlined,
+            color: orig?.color ?? AppColors.primary.withValues(alpha: 0.08),
+          ));
+        }
+        for (final c in base) {
+          addIfVisible(Category(id: c.id, name: (names[c.id] as String?) ?? c.name, icon: c.icon, color: c.color));
+        }
+        for (final id in visibleIds) {
+          addIfVisible(Category(
+            id: id,
+            name: (names[id] as String?) ?? byId[id]?.name ?? id,
+            icon: byId[id]?.icon ?? Icons.category_outlined,
+            color: byId[id]?.color ?? AppColors.primary.withValues(alpha: 0.08),
+          ));
+        }
+        _categories = merged;
+        if (_selectedCategoryId != null && !merged.any((c) => c.id == _selectedCategoryId)) {
           _selectedCategoryId = null;
         }
       });
