@@ -173,7 +173,7 @@ class SupabaseService {
             .from('products')
             .select(_productColumns)
             .or('branch_id.eq.$branch,branch_id.eq.0');
-        if (!needFull) query = query.gt('updated_at', token!);
+        if (!needFull) query = query.gt('updated_at', token);
         final page = await query.order('updated_at', ascending: true).range(from, from + 999);
         final rows = List<Map<String, dynamic>>.from(page);
         fetched.addAll(rows);
@@ -218,7 +218,7 @@ class SupabaseService {
     try {
       final List<Map<String, dynamic>> fetched;
       var query = client.from('offers').select(_offerColumns).eq('branch_id', branch);
-      if (!needFull) query = query.gt('updated_at', token!);
+      if (!needFull) query = query.gt('updated_at', token);
       fetched = List<Map<String, dynamic>>.from(await query);
       if (needFull) {
         _offerRows = fetched;

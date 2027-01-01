@@ -2,7 +2,6 @@ import '../../../../core/utils/arabic_search.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import '../../../../core/branch_service.dart';
-import '../../../../core/app_constants.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_drawer_button.dart';
