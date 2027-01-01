@@ -339,7 +339,7 @@ class _AiChatScreenState extends State<AiChatScreen>
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.62,
       child: Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 18),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -365,8 +365,8 @@ class _AiChatScreenState extends State<AiChatScreen>
                   onTap: _busy ? null : () => _send(chips[i]),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 9,
+                      horizontal: 9,
+                      vertical: 8,
                     ),
                     decoration: BoxDecoration(
                       color: _blush.withValues(alpha: 0.55),
@@ -377,17 +377,17 @@ class _AiChatScreenState extends State<AiChatScreen>
                       children: [
                         Icon(
                           icons[i % icons.length],
-                          size: 15,
+                          size: 13,
                           color: _pink,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 4),
                         Text(
                           chips[i],
                           style: TextStyle(
                             fontFamily: _f,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textPrimary,
-                            fontSize: 13,
+                            fontSize: 12.5,
                           ),
                         ),
                       ],
