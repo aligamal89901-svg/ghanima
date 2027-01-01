@@ -282,7 +282,7 @@ class _AiChatScreenState extends State<AiChatScreen>
               children: [
                 Row(
                   children: [
-                    const BackButton(color: AppColors.textPrimary),
+                    BackButton(color: AppColors.textPrimary),
                     const Spacer(),
                     IconButton(
                       onPressed: _restartChat,
