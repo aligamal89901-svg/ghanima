@@ -262,116 +262,83 @@ class _AiChatScreenState extends State<AiChatScreen>
     ),
   );
 
+  void _restartChat() {
+    setState(() {
+      _msgs.clear();
+      _history.clear();
+      _msgs.add(
+        _Msg(
+          'ai',
+          'غنّوم رجع لك! بدأنا من جديد، وش تبغى اليوم؟',
+          DateTime.now(),
+        ),
+      );
+    });
+  }
+
+  // الشريط العلوي كما في التصميم المرجعي: أبيض بسيط، حبة في الوسط، وسهم رجوع
+  // على اليمين (اتجاه عربي) وزر تحديث على اليسار، وفاصل رفيع تحته.
   Widget _header() {
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [_burgundy, _pink, _rose],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-      ),
-      child: Stack(
+      color: Colors.white,
+      padding: const EdgeInsets.only(bottom: 0),
+      child: Column(
         children: [
-          PositionedDirectional(top: -48, end: -28, child: _ring(132, 0.14)),
-          PositionedDirectional(
-            bottom: -62,
-            start: 64,
-            child: _ring(112, 0.10),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 10, 16, 20),
-            child: Row(
+          SizedBox(
+            height: 58,
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                const BackButton(color: Colors.white),
-                Container(
-                  padding: const EdgeInsets.all(2.5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(19),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.55),
-                      width: 1.4,
+                Row(
+                  children: [
+                    const BackButton(color: AppColors.textPrimary),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: _restartChat,
+                      icon: Icon(
+                        Icons.refresh_rounded,
+                        color: AppColors.textPrimary,
+                        size: 22,
+                      ),
                     ),
-                  ),
-                  child: _avatar(46, icon: 24),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 6, 14, 6),
+                  decoration: BoxDecoration(
+                    color: _blush,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'غنّوم • رفيق ${AppConstants.branchShortName}',
-                        style: TextStyle(
-                          fontFamily: _f,
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          height: 1.1,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: Image.asset(
+                          BranchService.selected.logoUrl,
+                          width: 28,
+                          height: 28,
+                          fit: BoxFit.cover,
+                          semanticLabel: 'شعار ${AppConstants.branchShortName}',
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: Color(0xFF69F0AE),
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              'متصل الآن • أبحث وأتابع طلباتك',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: _f,
-                                color: Colors.white.withValues(alpha: 0.9),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
+                      const SizedBox(width: 8),
+                      Text(
+                        'غنّوم • ${AppConstants.branchShortName}',
+                        style: TextStyle(
+                          fontFamily: _f,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ],
-                  ),
-                ),
-                Material(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        _msgs.clear();
-                        _history.clear();
-                        _msgs.add(
-                          _Msg(
-                            'ai',
-                            'غنّوم رجع لك! بدأنا من جديد، وش تبغى اليوم؟',
-                            DateTime.now(),
-                          ),
-                        );
-                      });
-                    },
-                    borderRadius: BorderRadius.circular(14),
-                    child: const Padding(
-                      padding: EdgeInsets.all(10),
-                      child: Icon(
-                        Icons.refresh_rounded,
-                        color: Colors.white,
-                        size: 21,
-                      ),
-                    ),
                   ),
                 ),
               ],
             ),
           ),
+          Divider(height: 1, thickness: 1, color: AppColors.divider),
         ],
       ),
     );
@@ -386,65 +353,67 @@ class _AiChatScreenState extends State<AiChatScreen>
       Icons.receipt_long_rounded,
     ];
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.56,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+      height: MediaQuery.of(context).size.height * 0.62,
+      child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'كيف أقدر أساعدك اليوم؟',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: _f,
+              fontSize: 26,
+              fontWeight: FontWeight.w900,
+              color: AppColors.textPrimary,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 26),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 12,
             children: [
-              Text(
-                'كيف أقدر أساعدك اليوم؟',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: _f,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.textPrimary,
-                  height: 1.25,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'اسألني عن أي منتج أو عرض، أو خلّني أجهز لك طلبك كامل.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: _f,
-                  color: AppColors.textSecondary,
-                  fontSize: 13.5,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 22),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 10,
-                children: [
-                  for (var i = 0; i < chips.length; i++)
-                    ActionChip(
-                      avatar: Icon(icons[i % icons.length], size: 17, color: _pink),
-                      label: Text(
-                        chips[i],
-                        style: TextStyle(
-                          fontFamily: _f,
-                          fontWeight: FontWeight.w700,
-                          color: _pink,
-                          fontSize: 13,
-                        ),
-                      ),
-                      backgroundColor: _pink.withValues(alpha: 0.06),
-                      side: BorderSide(color: _pink.withValues(alpha: 0.28)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                      onPressed: _busy ? null : () => _send(chips[i]),
+              for (var i = 0; i < chips.length; i++)
+                GestureDetector(
+                  onTap: _busy ? null : () => _send(chips[i]),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 11,
                     ),
-                ],
-              ),
+                    decoration: BoxDecoration(
+                      color: _blush.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          icons[i % icons.length],
+                          size: 17,
+                          color: _pink,
+                        ),
+                        const SizedBox(width: 7),
+                        Text(
+                          chips[i],
+                          style: TextStyle(
+                            fontFamily: _f,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
-        ),
+        ],
+      ),
       ),
     );
   }
@@ -871,8 +840,10 @@ class _AiChatScreenState extends State<AiChatScreen>
       'وش في مفضلتي؟',
       'وين طلبي الآن؟',
     ];
-    return Scaffold(
-      backgroundColor: AppColors.background,
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -880,30 +851,6 @@ class _AiChatScreenState extends State<AiChatScreen>
             Expanded(
               child: Stack(
                 children: [
-                  PositionedDirectional(
-                    top: 26,
-                    end: -72,
-                    child: Container(
-                      width: 190,
-                      height: 190,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _blush.withValues(alpha: 0.5),
-                      ),
-                    ),
-                  ),
-                  PositionedDirectional(
-                    bottom: 36,
-                    start: -84,
-                    child: Container(
-                      width: 214,
-                      height: 214,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _blush.withValues(alpha: 0.38),
-                      ),
-                    ),
-                  ),
                   ListView.builder(
                     controller: _scroll,
                     padding: const EdgeInsets.only(top: 8, bottom: 10),
@@ -949,14 +896,14 @@ class _AiChatScreenState extends State<AiChatScreen>
               margin: const EdgeInsets.fromLTRB(14, 6, 14, 12),
               padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: _blush, width: 1.4),
+                border: Border.all(color: AppColors.divider, width: 1.2),
                 boxShadow: [
                   BoxShadow(
-                    color: _pink.withValues(alpha: 0.16),
-                    blurRadius: 20,
-                    offset: const Offset(0, 7),
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
@@ -974,7 +921,7 @@ class _AiChatScreenState extends State<AiChatScreen>
                         color: AppColors.textPrimary,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'اكتب طلبك أو سؤالك...',
+                        hintText: 'اسأل غنّوم عن أي منتج أو عرض...',
                         hintStyle: TextStyle(
                           fontFamily: _f,
                           fontSize: 14,
@@ -995,20 +942,11 @@ class _AiChatScreenState extends State<AiChatScreen>
                       width: 46,
                       height: 46,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: _busy
-                              ? [
-                                  AppColors.textSecondary,
-                                  AppColors.textSecondary,
-                                ]
-                              : [_rose, _burgundy],
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                        ),
+                        color: _busy ? AppColors.textSecondary : _pink,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: _pink.withValues(alpha: 0.4),
+                            color: _pink.withValues(alpha: 0.28),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -1034,6 +972,7 @@ class _AiChatScreenState extends State<AiChatScreen>
             ),
           ],
         ),
+      ),
       ),
     );
   }
