@@ -1,0 +1,77 @@
+name: egress-fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch client egress
+        run: |
+          python3 - <<'PY'
+          import re
+          def rep(path,old,new,required=True):
+              s=open(path,encoding='utf-8').read()
+              if old not in s:
+                  if required: raise SystemExit('NOT FOUND '+path+': '+old[:120])
+                  print('skip',path); return
+              open(path,'w',encoding='utf-8').write(s.replace(old,new,1)); print('patched',path)
+          svc='lib/core/services/supabase_service.dart'
+          s=open(svc,encoding='utf-8').read()
+          if "import 'dart:convert';" not in s:
+              s=s.replace("import 'dart:typed_data';","import 'dart:convert';\nimport 'dart:typed_data';",1)
+          new_method='''  static Product _productFromRow(Map<String, dynamic> r) => Product(id: r['id'] as String, name: r['name'] as String, price: double.parse(r['price'].toString()), unit: (r['unit'] as String?) ?? '', categoryId: (r['category_id'] as String?) ?? '', description: (r['description'] as String?) ?? '', imageUrl: r['image_url'] as String?, isOutOfStock: r['is_out_of_stock'] == true);
+            static Future<List<Product>> fetchProducts({bool forceRefresh = false}) async {
+              final branch = BranchService.selectedId;
+              bool fresh(DateTime? t) => t != null && DateTime.now().difference(t) < const Duration(hours: 1);
+              if (!forceRefresh && cachedProducts.isNotEmpty && _productsCacheBranch == branch && fresh(_productsCacheAt)) return cachedProducts;
+              if (!forceRefresh && cachedProducts.isEmpty) {
+                try {
+                  final prefs = await SharedPreferences.getInstance();
+                  final at = prefs.getInt('products_cache_at_$branch');
+                  final raw = prefs.getString('products_cache_v2_$branch');
+                  if (at != null && raw != null && fresh(DateTime.fromMillisecondsSinceEpoch(at))) {
+                    final rows = List<Map<String, dynamic>>.from((jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e as Map)));
+                    cachedProducts = rows.map(_productFromRow).toList();
+                    _productsCacheBranch = branch; _productsCacheAt = DateTime.fromMillisecondsSinceEpoch(at);
+                    return cachedProducts;
+                  }
+                } catch (e) { debugPrint('Products cache read error: $e'); }
+              }
+              final rowsAll = <Map<String, dynamic>>[];
+              for (var from = 0; ; from += 1000) {
+                final page = await client.from('products').select('id,name,price,unit,category_id,description,image_url,is_out_of_stock,branch_id').or('branch_id.eq.$branch,branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').eq('is_hidden', false).order('created_at', ascending: false).range(from, from + 999);
+                final rows = List<Map<String, dynamic>>.from(page);
+                rowsAll.addAll(rows);
+                if (rows.length < 1000) break;
+              }
+              cachedProducts = rowsAll.map(_productFromRow).toList();
+              _productsCacheBranch = branch; _productsCacheAt = DateTime.now();
+              try { final prefs = await SharedPreferences.getInstance(); await prefs.setString('products_cache_v2_$branch', jsonEncode(rowsAll)); await prefs.setInt('products_cache_at_$branch', _productsCacheAt!.millisecondsSinceEpoch); } catch (_) {}
+              return cachedProducts;
+            }
+          '''
+          s2,n=re.subn(r"  static Future<List<Product>> fetchProducts\(\{bool forceRefresh = false\}\) async \{.*?\n  \}\n(?=  static Future<List<Offer>> fetchOffers)",new_method,s,count=1,flags=re.S)
+          if n!=1: raise SystemExit('fetchProducts replace failed '+str(n))
+          open(svc,'w',encoding='utf-8').write(s2); print('patched fetchProducts')
+          rep(svc,"client.from('offers').select().eq('branch_id'","client.from('offers').select('id,title,subtitle,badge,discount_percent,category_id,color_start,color_end,end_at,card_type,branch_id,image_url').eq('branch_id'")
+          rep(svc,"client.from('order_items').select().inFilter","client.from('order_items').select('id,order_id,product_id,product_name,product_price,quantity').inFilter",required=False)
+          rep('lib/features/home/data/home_repository.dart','Timer.periodic(Duration(seconds: 60)','Timer.periodic(Duration(hours: 6)')
+          polls=[('lib/features/orders/orders_controller.dart',r'(_pollTimer = Timer\.periodic\(Duration\(seconds: )\d+',20),('lib/features/chat/chat_controller.dart',r'(_pollTimer = Timer\.periodic\(Duration\(seconds: )\d+',15),('lib/features/chat/presentation/screens/chat_screen.dart',r'(_poll = Timer\.periodic\(Duration\(seconds: )\d+',15),('lib/features/account/presentation/screens/support_chat_screen.dart',r'(_poll = Timer\.periodic\(const Duration\(seconds: )\d+',15),('lib/features/cart/cart_controller.dart',r'(_famPoll = Timer\.periodic\(const Duration\(seconds: )\d+',20)]
+          for path,pat,secs in polls:
+              try:
+                  t=open(path,encoding='utf-8').read(); t2,n=re.subn(pat,r'\g<1>'+str(secs),t,count=1)
+                  if n: open(path,'w',encoding='utf-8').write(t2); print('poll',path,secs)
+                  else: print('poll not found',path)
+              except FileNotFoundError: print('missing',path)
+          PY
+      - name: Commit patches
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git diff --cached --stat
+          git commit -m "fix egress: persistent product cache, stop 60s full refresh, lighten queries" || echo "no changes"
+          git push
