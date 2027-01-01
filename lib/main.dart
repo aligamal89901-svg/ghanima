@@ -1,4 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'core/firebase_web_options.dart';
 import 'core/branch_service.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -14,7 +16,12 @@ import 'features/splash/presentation/screens/splash_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Firebase.initializeApp();
+    // الويب يحتاج إعدادات التطبيق المسجّل؛ الجوال يستخدم ملفات المنصة.
+    if (kIsWeb) {
+      await Firebase.initializeApp(options: FirebaseWebOptions.current);
+    } else {
+      await Firebase.initializeApp();
+    }
   } catch (_) {}
   try {
     await NotificationService.instance.init();

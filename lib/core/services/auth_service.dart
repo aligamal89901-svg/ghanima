@@ -34,8 +34,16 @@ class AuthService {
 
   static bool get signedIn => user != null;
 
+  /// مفتاح الإطلاق: يبقى مطفأً حتى نتأكد أن دخول Google يعمل فعلاً على الموقع،
+  /// ثم يُشعل في كوميت مستقل. بدون هذا المفتاح قد يُقفل الطلب على الجميع لو
+  /// كان مزوّد Google لسه غير مفعّل في لوحة فايربيس.
+  static const bool requireAccount = false;
+
+  /// هل القيود مفعّلة فعلاً الآن؟
+  static bool get gateActive => available && requireAccount;
+
   /// هل هذا زائر مقيّد الآن؟
-  static bool get isGuest => available && !signedIn;
+  static bool get isGuest => gateActive && !signedIn;
 
   static String get displayName {
     final u = user;

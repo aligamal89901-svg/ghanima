@@ -278,7 +278,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         Text(
                           _busy
                               ? 'جارٍ الدخول...'
-                              : (AuthService.available ? 'متابعة كضيف' : 'متابعة'),
+                              : (AuthService.gateActive ? 'متابعة كضيف' : 'متابعة'),
                           style: TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
                             fontSize: 15,
@@ -371,7 +371,7 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ),
           ),
-          if (AuthService.available) ...[
+          if (AuthService.gateActive) ...[
             const SizedBox(height: 10),
             Text(
               'الضيف يتصفّح ويجهّز سلته، لكن الطلب والمفضلة وغنّوم تحتاج حساب Google.',

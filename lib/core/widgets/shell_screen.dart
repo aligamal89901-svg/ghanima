@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../../core/app_constants.dart';
 import '../../core/services/feature_service.dart';
@@ -73,6 +74,8 @@ class _ShellScreenState extends State<ShellScreen>
   }
 
   void _initPush() {
+    if (kIsWeb) return;
+    try {
     FirebaseMessaging.onMessage.listen((message) {
       final notification = message.notification;
       if (notification != null) {
@@ -87,6 +90,7 @@ class _ShellScreenState extends State<ShellScreen>
     FirebaseMessaging.instance.getInitialMessage().then((message) {
       if (message != null) _openRoute(message.data['route']);
     });
+    } catch (_) {}
   }
 
   void _openRoute(String? route) {
