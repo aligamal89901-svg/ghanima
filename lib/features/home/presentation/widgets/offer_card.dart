@@ -78,7 +78,10 @@ class _OfferCardState extends State<OfferCard> {
           onTap: widget.onShopTap,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(36),
-            child: Image.network(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.network(
               offer.imageUrl!,
               width: double.infinity,
               height: double.infinity,
@@ -101,6 +104,35 @@ class _OfferCardState extends State<OfferCard> {
                   ),
                 ),
               ),
+                ),
+                // لمسة بلون الفرع فوق صورة العرض حتى لا تظهر صورة فرع بألوان الفرع الآخر.
+                IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: AlignmentDirectional.bottomCenter,
+                        end: AlignmentDirectional.topCenter,
+                        colors: [
+                          AppColors.primary.withValues(alpha: 0.42),
+                          AppColors.primary.withValues(alpha: 0.0),
+                        ],
+                        stops: const [0.0, 0.55],
+                      ),
+                    ),
+                  ),
+                ),
+                IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(36),
+                      border: Border.all(
+                        color: AppColors.primary.withValues(alpha: 0.35),
+                        width: 1.4,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
