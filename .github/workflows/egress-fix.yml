@@ -53,9 +53,10 @@ jobs:
               return cachedProducts;
             }
           '''
-          s2,n=re.subn(r"  static Future<List<Product>> fetchProducts\(\{bool forceRefresh = false\}\) async \{.*?\n  \}\n(?=  static Future<List<Offer>> fetchOffers)",new_method,s,count=1,flags=re.S)
-          if n!=1: raise SystemExit('fetchProducts replace failed '+str(n))
-          open(svc,'w',encoding='utf-8').write(s2); print('patched fetchProducts')
+          start=s.rindex('\n',0,s.index('static Future<List<Product>> fetchProducts'))+1
+          end=s.rindex('\n',0,s.index('static Future<List<Offer>> fetchOffers'))+1
+          s2=s[:start]+new_method+s[end:]
+          open(svc,'w',encoding='utf-8').write(s2); print('patched fetchProducts',start,end)
           rep(svc,"client.from('offers').select().eq('branch_id'","client.from('offers').select('id,title,subtitle,badge,discount_percent,category_id,color_start,color_end,end_at,card_type,branch_id,image_url').eq('branch_id'")
           rep(svc,"client.from('order_items').select().inFilter","client.from('order_items').select('id,order_id,product_id,product_name,product_price,quantity').inFilter",required=False)
           rep('lib/features/home/data/home_repository.dart','Timer.periodic(Duration(seconds: 60)','Timer.periodic(Duration(hours: 6)')
