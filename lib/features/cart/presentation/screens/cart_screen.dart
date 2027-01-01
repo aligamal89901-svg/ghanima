@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_drawer_button.dart';
 import '../../../home/data/home_repository.dart';
 import '../../../home/data/models/category.dart';
 import '../../../orders/orders_controller.dart';
@@ -175,7 +176,7 @@ class _CartScreenState extends State<CartScreen> {
       (Icons.family_restroom, 'سلة مشتركة', const FamilyCartScreen()),
     ];
     return SizedBox(
-      height: 40,
+      height: 34,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -186,7 +187,7 @@ class _CartScreenState extends State<CartScreen> {
           return GestureDetector(
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(12),
@@ -195,9 +196,9 @@ class _CartScreenState extends State<CartScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 16, color: AppColors.primary),
-                  const SizedBox(width: 6),
-                  Text(label, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                  Icon(icon, size: 14, color: AppColors.primary),
+                  const SizedBox(width: 5),
+                  Text(label, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
                 ],
               ),
             ),
@@ -212,6 +213,10 @@ class _CartScreenState extends State<CartScreen> {
       padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 8),
       child: Row(
         children: [
+          if (widget.embedded) ...[
+            const AppDrawerButton(),
+            const SizedBox(width: 10),
+          ],
           if (!widget.embedded) ...[
             BackButton(color: AppColors.primary),
             const SizedBox(width: 4),
@@ -221,8 +226,8 @@ class _CartScreenState extends State<CartScreen> {
               widget.cart.isFamily ? 'السلة المشتركة' : 'السلة',
               style: TextStyle(
                 fontFamily: AppTextStyles.fontFamily,
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -294,28 +299,28 @@ class _CartScreenState extends State<CartScreen> {
   Widget _buildItemRow(CartItem item) {
     final category = _categoryById[item.product.categoryId];
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
         children: [
           Container(
-            width: 64,
-            height: 64,
+            width: 46,
+            height: 46,
             decoration: BoxDecoration(
               color: category?.color ?? AppColors.background,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(11),
             ),
-            padding: const EdgeInsets.all(5),
+            padding: const EdgeInsets.all(4),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: _thumb(item, category),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -324,22 +329,24 @@ class _CartScreenState extends State<CartScreen> {
                   item.product.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                  style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Text(
                   '${AppConstants.formatMoney(item.product.price)} • ${item.product.unit}',
-                  style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10.5, color: AppColors.textSecondary),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 _buildRowStepper(item),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           Text(
-            AppConstants.convert(item.product.price * item.quantity).toStringAsFixed(2),
-            style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primary),
+            AppConstants.formatMoney(item.product.price * item.quantity),
+            style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.primary),
           ),
         ],
       ),
@@ -348,10 +355,10 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildRowStepper(CartItem item) {
     return Container(
-      height: 44,
+      height: 30,
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(9),
         border: Border.all(color: AppColors.divider),
       ),
       child: Row(
@@ -359,11 +366,11 @@ class _CartScreenState extends State<CartScreen> {
         children: [
           _StepperIcon(icon: Icons.remove, onTap: () => widget.cart.decrease(item.product)),
           SizedBox(
-            width: 28,
+            width: 22,
             child: Text(
               '${item.quantity}',
               textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+              style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
             ),
           ),
           _StepperIcon(icon: Icons.add, onTap: () => widget.cart.add(item.product)),
@@ -374,37 +381,43 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildSummary() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.divider),
       ),
-      child: Column(
+      child: Row(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text('الإجمالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
+              Text('الإجمالي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11.5, color: AppColors.textSecondary)),
+              const SizedBox(height: 2),
               Text(
                 AppConstants.formatMoney(widget.cart.totalPrice),
-                style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.primary),
+                style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.primary),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Icon(Icons.store_outlined, size: 16, color: AppColors.textSecondary),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  'يمكنك اختيار طريقة الاستلام في الخطوة التالية',
-                  style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary),
+          const Spacer(),
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.store_outlined, size: 14, color: AppColors.textSecondary),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    'طريقة الاستلام في الخطوة التالية',
+                    textAlign: TextAlign.end,
+                    style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10.5, color: AppColors.textSecondary),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -421,19 +434,19 @@ class _CartScreenState extends State<CartScreen> {
             child: GestureDetector(
               onTap: _openQuote,
               child: Container(
-                height: 54,
+                height: 46,
                 decoration: BoxDecoration(
                   color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.primary),
                 ),
                 alignment: Alignment.center,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.request_quote_outlined, size: 18, color: AppColors.primary),
-                    const SizedBox(width: 8),
-                    Text('عرض سعر', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    Icon(Icons.request_quote_outlined, size: 16, color: AppColors.primary),
+                    const SizedBox(width: 6),
+                    Text('عرض سعر', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
                   ],
                 ),
               ),
@@ -444,23 +457,30 @@ class _CartScreenState extends State<CartScreen> {
             flex: 2,
             child: participant
                 ? Container(
-                    height: 54,
-                    decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.divider)),
+                    height: 46,
+                    decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.divider)),
                     alignment: Alignment.center,
-                    child: Text('المالك يكمل الطلب', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
+                    child: Text('المالك يكمل الطلب', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textSecondary)),
                   )
                 : GestureDetector(
                     onTap: _openCheckout,
                     child: Container(
-                      height: 54,
+                      height: 46,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(colors: [AppColors.primary, AppColors.primaryDark], begin: AlignmentDirectional.topStart, end: AlignmentDirectional.bottomEnd),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
-                      child: Text(
-                        'إتمام الطلب • ${AppConstants.formatMoney(widget.cart.totalPrice)}',
-                        style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 17),
+                          const SizedBox(width: 7),
+                          Text(
+                            'إتمام الطلب',
+                            style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13.5, fontWeight: FontWeight.w800, color: Colors.white),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -483,9 +503,9 @@ class _StepperIcon extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Center(child: Icon(icon, size: 15, color: AppColors.primary)),
+        width: 30,
+        height: 30,
+        child: Center(child: Icon(icon, size: 13, color: AppColors.primary)),
       ),
     );
   }

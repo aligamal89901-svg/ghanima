@@ -228,7 +228,6 @@ class _ShellScreenState extends State<ShellScreen>
               ),
             ),
           ),
-          Positioned(top: 8, right: 10, child: SafeArea(child: Material(color: AppColors.primary, shape: const CircleBorder(), elevation: 2, child: IconButton(tooltip: 'القائمة', icon: const Icon(Icons.menu_rounded, color: Colors.white), onPressed: () => shellScaffoldKey.currentState?.openEndDrawer())))),
           const DraggableAiFab(),
         ],
       ),
@@ -237,7 +236,7 @@ class _ShellScreenState extends State<ShellScreen>
         builder: (context, child) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (widget.cart.totalCount > 0)
+            if (widget.cart.totalCount > 0 && _index != 2)
               GestureDetector(
                 onTap: () => _changeTab(2),
                 child: Container(

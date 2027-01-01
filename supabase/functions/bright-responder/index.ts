@@ -88,18 +88,52 @@ function norm(s: string): string {
     .trim();
 }
 
+// كاش قصير لكل منتجات المتجر. البحث الضبابي لازم يرى الكتالوج كامل:
+// سابقاً كان يقرأ أول 300 صف فقط من أكثر من 4000 صنف، فلا يجد أغلب الأصناف
+// ويجيب الزبون "ما عندنا" وهو موجود.
+let CATALOG: { at: number; rows: any[] } | null = null;
+async function catalog(c: any): Promise<any[]> {
+  if (CATALOG && Date.now() - CATALOG.at < 60_000) return CATALOG.rows;
+  const rows: any[] = [];
+  for (let from = 0; from < 9000; from += 1000) {
+    const { data, error } = await c
+      .from("products")
+      .select("id,name,price,unit,description,category_id,branch_id,image_url,is_hidden")
+      .order("id", { ascending: true })
+      .range(from, from + 999);
+    if (error) break;
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < 1000) break;
+  }
+  if (rows.length > 0) CATALOG = { at: Date.now(), rows };
+  return rows;
+}
+
+function branchRows(rows: any[], branchId: number): any[] {
+  return rows.filter((p) => {
+    if (p.is_hidden === true) return false;
+    const b = p.branch_id == null ? 0 : Number(p.branch_id);
+    return b === 0 || b === branchId;
+  });
+}
+
 function fuzzySearch(rows: any[], query: string, limit = 8): any[] {
   const q = norm(query);
   if (!q) return [];
-  const tokens = q.split(" ").filter((t) => t.length > 1);
+  const tokens = q.split(" ").filter((t) => t.length > 1).map((t) => (t.startsWith("ال") && t.length > 3 ? t.slice(2) : t));
   const scored = rows
     .map((p) => {
       const n = norm(p.name || "");
+      const nNoAl = n.replace(/\bال/g, "");
       const d = norm(p.description || "");
+      const words = n.split(" ");
+      const wordsNoAl = nNoAl.split(" ");
       let score = 0;
-      if (n.includes(q)) score += 100;
+      if (n.includes(q) || nNoAl.includes(q)) score += 100;
       for (const t of tokens) {
-        if (n.includes(t)) score += 30;
+        if (words.includes(t) || wordsNoAl.includes(t)) score += 60;
+        else if (n.includes(t) || nNoAl.includes(t)) score += 30;
         else if (d.includes(t)) score += 10;
       }
       return { p, score };
@@ -143,12 +177,12 @@ async function runTool(supabase: any, deviceId: string, branchId: number, name: 
   const c = supabase;
   switch (name) {
     case "search_products": {
-      const { data } = await c.from("products").select("id,name,price,unit,description,branch_id").or(branchFilter).limit(300);
-      return fuzzySearch(data || [], args.query || "");
+      const rows = branchRows(await catalog(c), branchId);
+      return fuzzySearch(rows, args.query || "");
     }
     case "get_offers": {
       const now = new Date().toISOString();
-      const { data } = await c.from("offers").select("id,title,subtitle,discount_percent,end_at,branch_id").or(branchFilter).gt("end_at", now).limit(20);
+      const { data } = await c.from("offers").select("id,title,subtitle,discount_percent,end_at,branch_id,image_url,card_type").or(branchFilter).gt("end_at", now).limit(20);
       return data || [];
     }
     case "get_my_orders": {
@@ -164,11 +198,11 @@ async function runTool(supabase: any, deviceId: string, branchId: number, name: 
       return { total, months: byMonth, count: rows.length };
     }
     case "find_alternatives": {
-      const { data } = await c.from("products").select("id,name,price,unit,category_id,branch_id").or(branchFilter).limit(300);
-      const hits = fuzzySearch(data || [], args.product_name || "", 1);
+      const data = branchRows(await catalog(c), branchId);
+      const hits = fuzzySearch(data, args.product_name || "", 1);
       if (hits.length === 0) return [];
       const orig = hits[0];
-      return (data || [])
+      return data
         .filter((p: any) => p.category_id === orig.category_id && p.id !== orig.id && Number(p.price) <= Number(orig.price))
         .slice(0, 5);
     }

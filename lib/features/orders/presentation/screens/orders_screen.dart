@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_drawer_button.dart';
 import '../../orders_controller.dart';
 import '../../data/models/order_model.dart';
 import 'order_tracking_screen.dart';
@@ -133,6 +134,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   padding: EdgeInsetsDirectional.fromSTEB(8, 8, 16, 8),
                   child: Row(
                     children: [
+                      if (widget.embedded) ...[
+                        const AppDrawerButton(),
+                        const SizedBox(width: 10),
+                      ],
                       if (!widget.embedded) ...[
                         BackButton(color: AppColors.primary),
                         SizedBox(width: 4),

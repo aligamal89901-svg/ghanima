@@ -11,6 +11,7 @@ import '../../../../core/app_constants.dart';
 import '../../../../core/services/child_lock.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_drawer_button.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../favorites/favorite_controller.dart';
 import '../../../favorites/presentation/screens/favorites_screen.dart';
@@ -132,47 +133,41 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 
   Future<void> _childLock() async {
-    final existing = await ChildLock.pin();
+    final enabled = await ChildLock.isEnabled();
     if (!mounted) return;
-    final hasPin = existing != null && existing.isNotEmpty;
-    final oldCtrl = TextEditingController();
-    final newCtrl = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(hasPin ? 'تغيير رمز الحماية' : 'تفعيل قفل الحماية', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          if (hasPin)
-            TextField(controller: oldCtrl, keyboardType: TextInputType.number, maxLength: 6, obscureText: true, style: TextStyle(fontFamily: AppTextStyles.fontFamily), decoration: InputDecoration(hintText: 'الرمز الحالي (إلزامي)', hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary))),
-          TextField(controller: newCtrl, keyboardType: TextInputType.number, maxLength: 6, obscureText: true, style: TextStyle(fontFamily: AppTextStyles.fontFamily), decoration: InputDecoration(hintText: hasPin ? 'الرمز الجديد — فارغ للتعطيل' : 'رمز جديد (4-6 أرقام)', hintStyle: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 12, color: AppColors.textSecondary))),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text('إلغاء', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: AppColors.textSecondary))),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text('حفظ', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w700, color: AppColors.primary))),
-        ],
-      ),
+    final supported = await ChildLock.deviceSupports();
+    if (!mounted) return;
+    if (!supported) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(
+          'قفل حماية الأطفال يستخدم بصمة الجوال أو رمز قفل الجهاز، ولا يعمل إلا من تطبيق الجوال.',
+          style: TextStyle(fontFamily: AppTextStyles.fontFamily),
+        ),
+      ));
+      return;
+    }
+    final target = !enabled;
+    final ok = await ChildLock.authenticate(
+      context,
+      reason: target ? 'تأكيد الهوية لتفعيل قفل حماية الأطفال' : 'تأكيد الهوية لإيقاف قفل حماية الأطفال',
     );
-    if (ok != true) return;
-    if (hasPin) {
-      final verified = await ChildLock.verify(oldCtrl.text);
-      if (!verified) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('الرمز الحالي غير صحيح — لم يتم التغيير.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
-        return;
-      }
-    }
-    if (newCtrl.text.isEmpty) {
-      await ChildLock.clear();
-    } else {
-      if (newCtrl.text.length < 4) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('الرمز 4 أرقام على الأقل.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
-        return;
-      }
-      await ChildLock.setPin(newCtrl.text);
-    }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم حفظ إعداد القفل.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('لم يتم التحقق — لم يتغير شيء.', style: TextStyle(fontFamily: AppTextStyles.fontFamily)),
+      ));
+      return;
+    }
+    await ChildLock.setEnabled(target);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(
+        target
+            ? 'فُعّل قفل حماية الأطفال — سيُطلب منك بصمة الجوال أو رمز الجهاز عند تأكيد أي طلب.'
+            : 'أُوقف قفل حماية الأطفال.',
+        style: TextStyle(fontFamily: AppTextStyles.fontFamily),
+      ),
+    ));
   }
 
   Future<void> _clearData() async {
@@ -228,7 +223,13 @@ class _AccountScreenState extends State<AccountScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('حسابي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+              Row(
+                children: [
+                  const AppDrawerButton(),
+                  const SizedBox(width: 12),
+                  Text('حسابي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                ],
+              ),
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(20),
@@ -321,7 +322,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
               const SizedBox(height: 20),
               _SectionTitle('الأمان'),
-              _MenuTile(icon: Icons.lock_outline, label: 'قفل حماية الأطفال', note: 'رمز عند تأكيد الطلب', onTap: _childLock),
+              _MenuTile(icon: Icons.fingerprint, label: 'قفل حماية الأطفال', note: 'بصمة الجوال أو رمز الجهاز عند تأكيد الطلب', onTap: _childLock),
               const SizedBox(height: 12),
               _SectionTitle('تخصيص التسوق'),
               _MenuTile(

@@ -3,6 +3,7 @@ import '../../core/app_constants.dart';
 import '../../core/services/ai_bridge.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/ghanima_mascot.dart';
+import '../../core/widgets/app_drawer_button.dart';
 import 'lists_screen.dart';
 import 'paste_list_screen.dart';
 import 'family_cart_screen.dart';
@@ -59,7 +60,9 @@ class _FeaturesHubScreenState extends State<FeaturesHubScreen> with SingleTicker
               ),
               child: Row(
                 children: [
-                  const GhanimaMascot(size: 74, mood: MascotMood.happy),
+                  const AppDrawerButton(light: true),
+                  const SizedBox(width: 12),
+                  const GhanimaMascot(size: 60, mood: MascotMood.happy),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(

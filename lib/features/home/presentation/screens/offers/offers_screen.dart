@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/services/supabase_service.dart';
 import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/widgets/app_drawer_button.dart';
 import '../../../../cart/cart_controller.dart';
 import '../../../data/home_repository.dart';
 import '../../widgets/offer_card.dart';
@@ -86,6 +87,8 @@ class _OffersScreenState extends State<OffersScreen> {
                 ),
                 child: Row(
                   children: [
+                    const AppDrawerButton(light: true),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

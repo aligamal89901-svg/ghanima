@@ -6,6 +6,7 @@ import '../../../../core/branch_service.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_drawer_button.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../cart/presentation/screens/cart_screen.dart';
 import '../../../favorites/favorite_controller.dart';
@@ -53,7 +54,6 @@ class _HomeScreenState extends State<HomeScreen>
 
   String? _selectedCategoryId;
   String _searchQuery = '';
-  bool _collapsed = false;
 
   late AnimationController _entranceController;
 
@@ -248,72 +248,108 @@ class _HomeScreenState extends State<HomeScreen>
       backgroundColor: AppColors.background,
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            _fadeSlide(_section(0.0, 0.4), _buildHeader()),
-            AnimatedSize(duration: const Duration(milliseconds: 250), child: _collapsed ? const SizedBox.shrink() : _fadeSlide(_section(0.1, 0.5), _buildSearch())),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 320),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: _collapsed ? const SizedBox(width: double.infinity) : _offers.isEmpty
-                  ? const SizedBox(width: double.infinity)
-                  : _fadeSlide(
-                      _section(0.2, 0.6),
-                      Column(
-                        children: [
-                          _buildOffersHeader(),
-                          _buildOffers(offerWidth, categoryById),
-                        ],
-                      ),
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: _refreshNow,
+          child: CustomScrollView(
+            slivers: [
+              _buildAppBar(),
+              SliverToBoxAdapter(
+                child: _fadeSlide(_section(0.1, 0.5), _buildSearch()),
+              ),
+              if (_offers.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: _fadeSlide(
+                    _section(0.2, 0.6),
+                    Column(
+                      children: [
+                        _buildOffersHeader(),
+                        _buildOffers(offerWidth, categoryById),
+                      ],
                     ),
-            ),
-            AnimatedSize(duration: const Duration(milliseconds: 250), child: _collapsed ? const SizedBox.shrink() : _fadeSlide(_section(0.3, 0.7), _buildChips())),
-            Expanded(
-              child: NotificationListener<ScrollNotification>(onNotification: (n) { if (n.metrics.axis == Axis.vertical) { final c = n.metrics.pixels > 60; if (c != _collapsed) setState(() => _collapsed = c)
-                 ; } return false; }, child: _fadeSlide(_section(0.4, 0.9),
-                RefreshIndicator(
-                  color: AppColors.primary,
-                  onRefresh: _refreshNow,
-                  child: _buildGrid(filtered, categoryById), ), ), ), ), ], ), ), );
+                  ),
+                ),
+              SliverToBoxAdapter(
+                child: _fadeSlide(_section(0.3, 0.7), _buildChips()),
+              ),
+              _buildGrid(filtered, categoryById),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
-      child: Row(
+  // رأس الشاشة: شريط علوي ينطوي بسلاسة عند التمرير (SliverAppBar)،
+  // وفيه زر القائمة وزر السلة في صف واحد بدون أي تداخل.
+  Widget _buildAppBar() {
+    return SliverAppBar(
+      pinned: true,
+      primary: false,
+      elevation: 0,
+      scrolledUnderElevation: 2,
+      shadowColor: Colors.black.withValues(alpha: 0.10),
+      backgroundColor: AppColors.background,
+      surfaceTintColor: Colors.transparent,
+      expandedHeight: 106,
+      toolbarHeight: 60,
+      automaticallyImplyLeading: false,
+      leadingWidth: 58,
+      leading: const Padding(
+        padding: EdgeInsetsDirectional.only(start: 16, top: 10, bottom: 10),
+        child: AppDrawerButton(),
+      ),
+      titleSpacing: 6,
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 30,
+            height: 30,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [AppColors.primary, AppColors.primaryDark],
                 begin: AlignmentDirectional.topStart,
                 end: AlignmentDirectional.bottomEnd,
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(9),
             ),
-            child: BranchService.selected.logoUrl.isEmpty ? const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20) : ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset(BranchService.selected.logoUrl, width: 40, height: 40, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20))),
+            child: BranchService.selected.logoUrl.isEmpty
+                ? const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 17)
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: Image.asset(
+                      BranchService.selected.logoUrl,
+                      width: 30,
+                      height: 30,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 17),
+                    ),
+                  ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'حاضر',
-                  style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-                ),
-                Text(
-                  AppConstants.storeTagline,
-                  style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary),
-                ),
-              ],
+          const SizedBox(width: 8),
+          Text(
+            'حاضر',
+            style: TextStyle(
+              fontFamily: AppTextStyles.fontFamily,
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
             ),
           ),
-            IconButton(tooltip: 'تبديل المحل', icon: const Icon(Icons.storefront), onPressed: _switchBranch),
-          ListenableBuilder(
+        ],
+      ),
+      actions: [
+        IconButton(
+          tooltip: 'تبديل المحل',
+          iconSize: 22,
+          color: AppColors.textSecondary,
+          icon: const Icon(Icons.storefront_outlined),
+          onPressed: _switchBranch,
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 16),
+          child: ListenableBuilder(
             listenable: widget.cart,
             builder: (context, child) {
               final count = widget.cart.totalCount;
@@ -323,30 +359,30 @@ class _HomeScreenState extends State<HomeScreen>
                   clipBehavior: Clip.none,
                   children: [
                     Container(
-                      width: 44,
-                      height: 44,
+                      width: 40,
+                      height: 40,
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(13),
                         border: Border.all(color: AppColors.divider),
                       ),
-                      child: Icon(Icons.shopping_cart_outlined, color: AppColors.primary, size: 22),
+                      child: Icon(Icons.shopping_cart_outlined, color: AppColors.primary, size: 20),
                     ),
                     if (count > 0)
-                      Positioned.directional(
+                      PositionedDirectional(
                         textDirection: Directionality.of(context),
-                        top: -4,
-                        end: -4,
+                        top: -5,
+                        end: -5,
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
                           transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
                           child: Container(
                             key: ValueKey(count),
-                            padding: const EdgeInsets.all(6),
+                            padding: const EdgeInsets.all(5),
                             decoration: BoxDecoration(color: AppColors.secondary, shape: BoxShape.circle),
                             child: Text(
                               '$count',
-                              style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white),
+                              style: const TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 9.5, fontWeight: FontWeight.w700, color: Colors.white),
                             ),
                           ),
                         ),
@@ -356,7 +392,40 @@ class _HomeScreenState extends State<HomeScreen>
               );
             },
           ),
-        ],
+        ),
+      ],
+      flexibleSpace: FlexibleSpaceBar(
+        collapseMode: CollapseMode.pin,
+        background: Padding(
+          padding: const EdgeInsetsDirectional.only(top: kToolbarHeight, start: 16, end: 16),
+          child: Align(
+            alignment: AlignmentDirectional.bottomStart,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  BranchService.selected.displayName,
+                  style: TextStyle(
+                    fontFamily: AppTextStyles.fontFamily,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'كل ما تحتاجه في مكان واحد',
+                  style: TextStyle(
+                    fontFamily: AppTextStyles.fontFamily,
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -458,23 +527,25 @@ class _HomeScreenState extends State<HomeScreen>
   Widget _buildGrid(List<Product> filtered, Map<String, Category> categoryById) {
     if (filtered.isEmpty) {
       final isCloudEmpty = _products.isEmpty;
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(height: MediaQuery.of(context).size.height * 0.18),
-          Center(
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 40, bottom: 120),
+          child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   width: 88,
-                    height: 88,
-                    alignment: Alignment.center,
+                  height: 88,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.08),
                     shape: BoxShape.circle,
                   ),
-                  child: isCloudEmpty ? Icon(Icons.store_outlined, size: 40, color: AppColors.primary) : Lottie.asset('assets/animations/no_results_magnifying_radar.json', width: 72, height: 72, repeat: true, fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(Icons.search_off, size: 40, color: AppColors.primary)),
+                  child: isCloudEmpty
+                      ? Icon(Icons.store_outlined, size: 40, color: AppColors.primary)
+                      : Lottie.asset('assets/animations/no_results_magnifying_radar.json', width: 72, height: 72, repeat: true, fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(Icons.search_off, size: 40, color: AppColors.primary)),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -483,38 +554,39 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  isCloudEmpty
-                      ? 'نضيف منتجات جديدة باستمرار، تابعنا قريبًا.'
-                      : 'جرّب كلمة أخرى أو غيّر الصنف',
+                  isCloudEmpty ? 'نضيف منتجات جديدة باستمرار، تابعنا قريبًا.' : 'جرّب كلمة أخرى أو غيّر الصنف',
                   style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 13, color: AppColors.textSecondary),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       );
     }
 
-    return GridView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
+    return SliverPadding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 120),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.64,
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 0.64,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final product = filtered[index];
+            return ProductCard(
+              product: product,
+              category: _categoryFor(categoryById, product.categoryId),
+              cart: widget.cart,
+              favorites: widget.favorites,
+              onAdded: _onProductAdded,
+            );
+          },
+          childCount: filtered.length,
+        ),
       ),
-      itemCount: filtered.length,
-      itemBuilder: (context, index) {
-        final product = filtered[index];
-        return ProductCard(
-          product: product,
-          category: _categoryFor(categoryById, product.categoryId),
-          cart: widget.cart,
-          favorites: widget.favorites,
-          onAdded: _onProductAdded,
-        );
-      },
     );
   }
 }
