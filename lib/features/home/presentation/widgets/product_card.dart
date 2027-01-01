@@ -8,6 +8,7 @@ import '../../data/models/category.dart';
 import '../../data/models/product.dart';
 import '../screens/product_details_screen.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/services/auth_service.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -71,7 +72,10 @@ class ProductCard extends StatelessWidget {
                         top: 6,
                         end: 6,
                         child: GestureDetector(
-                          onTap: () => favorites.toggle(product),
+                          onTap: () async {
+                            if (!await SignInGate.require(context, 'المفضلة')) return;
+                            favorites.toggle(product);
+                          },
                           child: Container(
                             width: 28,
                             height: 28,

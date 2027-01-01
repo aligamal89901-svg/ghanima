@@ -5,6 +5,7 @@ import 'package:lottie/lottie.dart';
 
 import '../../core/app_constants.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/services/auth_service.dart';
 import '../../core/services/ai_bridge.dart';
 import '../../core/services/ai_service.dart';
 import '../../core/services/supabase_service.dart';
@@ -100,6 +101,7 @@ class _AiChatScreenState extends State<AiChatScreen>
   Future<void> _send([String? preset]) async {
     final text = (preset ?? _ctrl.text).trim();
     if (text.isEmpty || _busy) return;
+    if (!await SignInGate.require(context, 'محادثة غنّوم')) return;
     _ctrl.clear();
     setState(() {
       _msgs.add(_Msg('user', text, DateTime.now()));

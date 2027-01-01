@@ -10,6 +10,7 @@ import '../../../../core/app_constants.dart';
 import '../../../../core/services/child_lock.dart';
 import '../../../../core/services/session_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/services/auth_service.dart';
 import '../../../../core/utils/store_hours.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../drivers/data/models/driver_model.dart';
@@ -147,6 +148,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   bool get _locationReady => _latitude != null || _hasManualAddress;
 
   Future<void> _review() async {
+    // الطلب يحتاج حساباً حقيقياً — الزائر يكمّل تصفحه وسلته محفوظة.
+    if (!await SignInGate.require(context, 'إتمام الطلب')) return;
     // قفل الأطفال لحظة الضغط — قبل أي تحقق
     if (!await ChildLock.guard()) {
       return;

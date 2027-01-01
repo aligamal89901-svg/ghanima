@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/services/auth_service.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../home/data/home_repository.dart';
 import '../../../home/data/models/category.dart';
@@ -211,7 +212,10 @@ class FavoritesScreen extends StatelessWidget {
             ),
             SizedBox(width: 8),
             GestureDetector(
-              onTap: () => favorites.toggle(product),
+              onTap: () async {
+                if (!await SignInGate.require(context, 'المفضلة')) return;
+                favorites.toggle(product);
+              },
               child: Container(
                 width: 36,
                 height: 36,

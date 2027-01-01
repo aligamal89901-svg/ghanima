@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/services/auth_service.dart';
 import '../../../../core/services/session_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -74,12 +75,13 @@ class _AuthScreenState extends State<AuthScreen> {
   /// زر «المتابعة كضيف» — دخول بدون اسم.
   void _onGuestPressed() => _enterApp();
 
-  void _onGooglePressed() {
-    AppToast.show(
-      context,
-      'تسجيل الدخول عبر Google غير متوفر حاليًا. يمكنك المتابعة كضيف.',
-      kind: ToastKind.info,
-    );
+  Future<void> _onGooglePressed() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final ok = await AuthService.signInWithGoogle(context);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) _enterApp(saveName: AuthService.displayName);
   }
 
   @override
@@ -274,7 +276,9 @@ class _AuthScreenState extends State<AuthScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          _busy ? 'جارٍ الدخول...' : 'متابعة',
+                          _busy
+                              ? 'جارٍ الدخول...'
+                              : (AuthService.available ? 'متابعة كضيف' : 'متابعة'),
                           style: TextStyle(
                             fontFamily: AppTextStyles.fontFamily,
                             fontSize: 15,
@@ -367,6 +371,19 @@ class _AuthScreenState extends State<AuthScreen> {
               ),
             ),
           ),
+          if (AuthService.available) ...[
+            const SizedBox(height: 10),
+            Text(
+              'الضيف يتصفّح ويجهّز سلته، لكن الطلب والمفضلة وغنّوم تحتاج حساب Google.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: AppTextStyles.fontFamily,
+                fontSize: 11,
+                height: 1.5,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
         ],
       ),
     );

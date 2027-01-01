@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/services/auth_service.dart';
 import '../../../../core/widgets/product_image.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../favorites/favorite_controller.dart';
@@ -203,7 +204,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   builder: (context, child) {
                     final isFavorite = widget.favorites.isFavorite(widget.product);
                     return GestureDetector(
-                      onTap: () => widget.favorites.toggle(widget.product),
+                      onTap: () async {
+                        if (!await SignInGate.require(context, 'المفضلة')) return;
+                        widget.favorites.toggle(widget.product);
+                      },
                       child: Container(
                         width: 42,
                         height: 42,
