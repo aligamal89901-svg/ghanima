@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/services/ai_bridge.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class PreferencesScreen extends StatefulWidget {
   PreferencesScreen({super.key});
@@ -55,9 +56,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     await prefs.setInt('shop_qty', _shopQty);
     if (!mounted) return;
     setState(() => _saving = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تم حفظ تفضيلات التسوق', style: TextStyle(fontFamily: AppTextStyles.fontFamily))),
-    );
+    AppToast.show(context, 'تم حفظ تفضيلات التسوق', kind: ToastKind.success);
   }
 
   @override

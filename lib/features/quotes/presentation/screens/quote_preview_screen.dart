@@ -15,6 +15,7 @@ import '../../../store_info/data/models/store_info.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../data/models/quote_model.dart';
 import '../widgets/quote_invoice_document.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class QuotePreviewScreen extends StatefulWidget {
   final QuoteModel quote;
@@ -61,7 +62,7 @@ class _QuotePreviewScreenState extends State<QuotePreviewScreen> {
         text: 'عرض سعر ${widget.quote.numberLabel} من ${_store.name}',
       );
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('فشل التصدير: $e')));
+      if (mounted) AppToast.show(context, 'فشل التصدير: $e', kind: ToastKind.error);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -86,7 +87,7 @@ class _QuotePreviewScreenState extends State<QuotePreviewScreen> {
       final bytes = await _buildPdf();
       await Printing.sharePdf(bytes: bytes, filename: 'quote_${widget.quote.numberLabel}.pdf');
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('فشل التصدير: $e')));
+      if (mounted) AppToast.show(context, 'فشل التصدير: $e', kind: ToastKind.error);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -98,7 +99,7 @@ class _QuotePreviewScreenState extends State<QuotePreviewScreen> {
       final bytes = await _buildPdf();
       await Printing.layoutPdf(onLayout: (format) async => bytes);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('فشل الطباعة: $e')));
+      if (mounted) AppToast.show(context, 'فشل الطباعة: $e', kind: ToastKind.error);
     } finally {
       if (mounted) setState(() => _exporting = false);
     }

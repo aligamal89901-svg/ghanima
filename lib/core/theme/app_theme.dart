@@ -276,6 +276,25 @@ class AppTheme {
       ),
       fontFamily: AppTextStyles.fontFamily,
       dividerColor: p.divider,
+      // الشكل الافتراضي لكل رسائل التطبيق: بطاقة عائمة بلون الفرع بدل الشريط الأسود.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        elevation: 8,
+        backgroundColor: AppColors.primary,
+        actionTextColor: Colors.white,
+        insetPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        dismissDirection: DismissDirection.horizontal,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+        ),
+        contentTextStyle: TextStyle(
+          fontFamily: AppTextStyles.fontFamily,
+          fontSize: 13,
+          height: 1.5,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
+        ),
+      ),
       splashColor: p.primary.withValues(alpha: 0.08),
       highlightColor: p.primary.withValues(alpha: 0.06),
     );

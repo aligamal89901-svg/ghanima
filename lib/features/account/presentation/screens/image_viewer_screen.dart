@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class ImageViewerScreen extends StatefulWidget {
   final String url;
@@ -30,22 +31,16 @@ class _ImageViewerScreenState extends State<ImageViewerScreen> {
       try {
         await Gal.putImage(temp.path);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تم حفظ الصورة في المعرض.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))),
-        );
+        AppToast.show(context, 'تم حفظ الصورة في المعرض.', kind: ToastKind.success);
       } on Exception catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر حفظ الصورة: $e', style: TextStyle(fontFamily: AppTextStyles.fontFamily))),
-        );
+        AppToast.show(context, 'تعذر حفظ الصورة: $e', kind: ToastKind.error);
       } finally {
         try { await temp.delete(); } catch (_) {}
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('فشل التحميل: $e', style: TextStyle(fontFamily: AppTextStyles.fontFamily))),
-        );
+        AppToast.show(context, 'فشل التحميل: $e', kind: ToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _saving = false);

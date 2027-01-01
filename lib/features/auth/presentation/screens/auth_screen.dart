@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/services/session_service.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/branch_service.dart';
 import '../../../../core/widgets/shell_screen.dart';
 import '../../../cart/cart_controller.dart';
@@ -60,25 +61,11 @@ class _AuthScreenState extends State<AuthScreen> {
     final name = _name.text.trim();
     if (name.isEmpty) {
       _nameFocus.requestFocus();
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: AppColors.textPrimary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            content: Text(
-              'اكتب اسمك للمتابعة، أو اضغط «المتابعة كضيف».',
-              style: TextStyle(
-                fontFamily: AppTextStyles.fontFamily,
-                fontSize: 13,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        );
+      AppToast.show(
+        context,
+        'اكتب اسمك للمتابعة، أو اضغط «المتابعة كضيف».',
+        kind: ToastKind.info,
+      );
       return;
     }
     _enterApp(saveName: name);
@@ -88,25 +75,11 @@ class _AuthScreenState extends State<AuthScreen> {
   void _onGuestPressed() => _enterApp();
 
   void _onGooglePressed() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.textPrimary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          content: Text(
-            'تسجيل الدخول عبر Google غير متوفر حاليًا. يمكنك المتابعة كضيف.',
-            style: TextStyle(
-              fontFamily: AppTextStyles.fontFamily,
-              fontSize: 13,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      );
+    AppToast.show(
+      context,
+      'تسجيل الدخول عبر Google غير متوفر حاليًا. يمكنك المتابعة كضيف.',
+      kind: ToastKind.info,
+    );
   }
 
   @override

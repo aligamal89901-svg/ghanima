@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'image_viewer_screen.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class SupportChatScreen extends StatefulWidget {
   const SupportChatScreen({super.key});
@@ -119,7 +120,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       setState(() => _pendingImage = url);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('فشل إرفاق الصورة: $e', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+        AppToast.show(context, 'فشل إرفاق الصورة: $e', kind: ToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -143,7 +144,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       await _load();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('فشل الإرسال: $e', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+        AppToast.show(context, 'فشل الإرسال: $e', kind: ToastKind.error);
       }
     } finally {
       if (mounted) setState(() => _sending = false);

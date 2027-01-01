@@ -16,6 +16,7 @@ import '../../../tools/voice_order_screen.dart';
 import '../../../tools/family_cart_screen.dart';
 import '../../cart_controller.dart';
 import 'checkout_screen.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class CartScreen extends StatefulWidget {
   final CartController cart;
@@ -155,7 +156,7 @@ class _CartScreenState extends State<CartScreen> {
             icon: const Icon(Icons.copy_rounded, color: Colors.white, size: 18),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: cart.familyCode ?? ''));
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: AppColors.primary, content: Text('تم نسخ الكود', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white))));
+              AppToast.show(context, 'تم نسخ الكود', kind: ToastKind.success);
             },
           ),
           IconButton(

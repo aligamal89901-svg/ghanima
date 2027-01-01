@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import 'support_chat_screen.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class _StatusInfo {
   final String label;
@@ -33,9 +34,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
   Future<void> _launch(String url) async {
     final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     if (!ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر فتح الرابط', style: TextStyle(fontFamily: AppTextStyles.fontFamily))),
-      );
+      AppToast.show(context, 'تعذر فتح الرابط', kind: ToastKind.error);
     }
   }
 

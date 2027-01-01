@@ -7,6 +7,7 @@ import '../../../home/data/models/product.dart';
 import '../../data/models/quote_model.dart';
 import '../../quotes_controller.dart';
 import 'quote_preview_screen.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class QuoteBuilderScreen extends StatefulWidget {
   final QuotesController controller;
@@ -96,7 +97,7 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
       }
     }
     if (items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('اختر صنفًا واحدًا على الأقل.')));
+      AppToast.show(context, 'اختر صنفًا واحدًا على الأقل.', kind: ToastKind.info);
       return;
     }
     final quote = await widget.controller.create(
@@ -105,7 +106,7 @@ class _QuoteBuilderScreenState extends State<QuoteBuilderScreen> {
     );
     if (!mounted) return;
     if (quote == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('فشل حفظ العرض، حاول مجددًا.')));
+      AppToast.show(context, 'فشل حفظ العرض، حاول مجددًا.', kind: ToastKind.error);
       return;
     }
     Navigator.of(context).pushReplacement(

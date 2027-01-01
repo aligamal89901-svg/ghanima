@@ -24,6 +24,7 @@ import '../../features/account/presentation/screens/preferences_screen.dart';
 import '../branch_service.dart';
 import '../services/payment_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'app_toast.dart';
 
 class ShellScreen extends StatefulWidget {
   final CartController cart;
@@ -149,7 +150,7 @@ class _ShellScreenState extends State<ShellScreen>
                   }
                   if (c.mounted) Navigator.pop(c);
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(backgroundColor: AppColors.primary, content: Text('أُضيفت عناصر الطلب للسلة', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white))));
+                    AppToast.show(context, 'أُضيفت عناصر الطلب للسلة', kind: ToastKind.success);
                     _changeTab(2);
                   }
                 },

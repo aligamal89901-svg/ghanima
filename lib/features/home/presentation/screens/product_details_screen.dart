@@ -8,6 +8,7 @@ import '../../../cart/cart_controller.dart';
 import '../../../favorites/favorite_controller.dart';
 import '../../data/models/category.dart';
 import '../../data/models/product.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
@@ -51,7 +52,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     super.dispose();
   }
 
-  void _addToCart() { if (widget.product.isOutOfStock) { ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(const SnackBar(content: Text('نفدت الكمية — لا يمكن طلب هذا المنتج حالياً', style: TextStyle(fontFamily: AppTextStyles.fontFamily)))); return; }
+  void _addToCart() { if (widget.product.isOutOfStock) { AppToast.show(context, 'نفدت الكمية — لا يمكن طلب هذا المنتج حالياً', kind: ToastKind.error); return; }
     widget.cart.addQuantity(widget.product, _quantity);
     setState(() {
       _justAdded = true;

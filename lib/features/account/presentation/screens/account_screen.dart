@@ -24,6 +24,7 @@ import '../../../store_info/presentation/screens/store_info_screen.dart';
 import 'about_app_screen.dart';
 import 'help_support_screen.dart';
 import 'preferences_screen.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class AccountScreen extends StatefulWidget {
   final FavoriteController favorites;
@@ -93,7 +94,7 @@ class _AccountScreenState extends State<AccountScreen> {
       setState(() => _avatarPath = path);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر حفظ الصورة: $e', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+        AppToast.show(context, 'تعذر حفظ الصورة: $e', kind: ToastKind.error);
       }
     }
   }
@@ -101,16 +102,14 @@ class _AccountScreenState extends State<AccountScreen> {
   void _reorderLast() {
     final list = widget.orders.orders;
     if (list.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('لا يوجد طلب سابق لإعادة طلبه.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+      AppToast.show(context, 'لا يوجد طلب سابق لإعادة طلبه.', kind: ToastKind.error);
       return;
     }
     final last = list.first;
     for (final item in last.items) {
       widget.cart.addQuantity(item.product, item.quantity);
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تمت إضافة أصناف آخر طلب (${last.id}) إلى السلة.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))),
-    );
+    AppToast.show(context, 'تمت إضافة أصناف آخر طلب (${last.id}) إلى السلة.', kind: ToastKind.success);
   }
 
   Future<void> _resetTour() async {
@@ -119,7 +118,7 @@ class _AccountScreenState extends State<AccountScreen> {
     await prefs.remove('quotes_tour_seen_v2');
     await prefs.remove('quotes_tour_seen_v3');
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ستظهر الجولة التعريفية عند فتح عروض الأسعار.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+    AppToast.show(context, 'ستظهر الجولة التعريفية عند فتح عروض الأسعار.', kind: ToastKind.info);
   }
 
   Future<void> _shareApp() async {
@@ -130,7 +129,7 @@ class _AccountScreenState extends State<AccountScreen> {
     final id = await SupabaseService.supportDeviceId();
     await Clipboard.setData(ClipboardData(text: id));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم نسخ معرّف الدعم: $id', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+    AppToast.show(context, 'تم نسخ معرّف الدعم: $id', kind: ToastKind.success);
   }
 
   Future<void> _childLock() async {
@@ -139,12 +138,7 @@ class _AccountScreenState extends State<AccountScreen> {
     final supported = await ChildLock.deviceSupports();
     if (!mounted) return;
     if (!supported) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(
-          'قفل حماية الأطفال يستخدم بصمة الجوال أو رمز قفل الجهاز، ولا يعمل إلا من تطبيق الجوال.',
-          style: TextStyle(fontFamily: AppTextStyles.fontFamily),
-        ),
-      ));
+      AppToast.show(context, 'قفل حماية الأطفال يستخدم بصمة الجوال أو رمز قفل الجهاز، ولا يعمل إلا من تطبيق الجوال.', kind: ToastKind.info);
       return;
     }
     final target = !enabled;
@@ -154,21 +148,18 @@ class _AccountScreenState extends State<AccountScreen> {
     );
     if (!mounted) return;
     if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('لم يتم التحقق — لم يتغير شيء.', style: TextStyle(fontFamily: AppTextStyles.fontFamily)),
-      ));
+      AppToast.show(context, 'لم يتم التحقق — لم يتغير شيء.', kind: ToastKind.error);
       return;
     }
     await ChildLock.setEnabled(target);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(
-        target
-            ? 'فُعّل قفل حماية الأطفال — سيُطلب منك بصمة الجوال أو رمز الجهاز عند تأكيد أي طلب.'
-            : 'أُوقف قفل حماية الأطفال.',
-        style: TextStyle(fontFamily: AppTextStyles.fontFamily),
-      ),
-    ));
+    AppToast.show(
+      context,
+      target
+          ? 'فُعّل قفل حماية الأطفال — سيُطلب منك بصمة الجوال أو رمز الجهاز عند تأكيد أي طلب.'
+          : 'أُوقف قفل حماية الأطفال.',
+      kind: target ? ToastKind.success : ToastKind.info,
+    );
   }
 
   Future<void> _clearData() async {
@@ -204,7 +195,7 @@ class _AccountScreenState extends State<AccountScreen> {
     await prefs.remove('quotes_tour_seen_v3');
     if (!mounted) return;
     setState(() => _avatarPath = null);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم مسح البيانات المحلية.', style: TextStyle(fontFamily: AppTextStyles.fontFamily))));
+    AppToast.show(context, 'تم مسح البيانات المحلية.', kind: ToastKind.success);
   }
 
   void _toggleDark() {

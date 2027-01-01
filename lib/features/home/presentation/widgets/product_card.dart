@@ -7,6 +7,7 @@ import '../../../favorites/favorite_controller.dart';
 import '../../data/models/category.dart';
 import '../../data/models/product.dart';
 import '../screens/product_details_screen.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -130,7 +131,7 @@ class ProductCard extends StatelessWidget {
                   cart: cart,
                   product: product,
                   quantity: quantity,
-                  onAdd: () { if (product.isOutOfStock) { ScaffoldMessenger.of(context)..hideCurrentSnackBar()..showSnackBar(const SnackBar(content: Text('نفدت الكمية — لا يمكن طلب هذا المنتج حالياً', style: TextStyle(fontFamily: AppTextStyles.fontFamily)))); return; } onAdded?.call(product); },
+                  onAdd: () { if (product.isOutOfStock) { AppToast.show(context, 'نفدت الكمية — لا يمكن طلب هذا المنتج حالياً', kind: ToastKind.error); return; } onAdded?.call(product); },
                 ),
               ],
             ),
