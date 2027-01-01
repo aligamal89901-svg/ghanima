@@ -94,9 +94,10 @@ class ChildLock {
       return true;
     }
 
+    final messenger = ScaffoldMessenger.of(ctx);
     final ok = await authenticate(ctx, reason: 'تحقق بهويتك (بصمة أو رمز الجهاز) لإتمام الطلب');
-    if (!ok && ctx.mounted) {
-      ScaffoldMessenger.of(ctx).showSnackBar(
+    if (!ok) {
+      messenger.showSnackBar(
         SnackBar(
           backgroundColor: AppColors.primary,
           content: Text('لم يتم التحقق — أُلغي الطلب.', style: TextStyle(fontFamily: AppTextStyles.fontFamily, color: Colors.white)),
