@@ -210,7 +210,7 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: _blush, width: 1.4),
         boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.09), blurRadius: 18, offset: const Offset(0, 6))],
       ),
@@ -255,13 +255,13 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
     final unit = (p?.unit ?? it['unit'] ?? '').toString();
     final img = _imgSrc(it, p);
     return Container(
-      width: 198,
-      margin: const EdgeInsets.only(left: 12),
+      width: 152,
+      margin: const EdgeInsets.only(left: 8),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _blush, width: 1.3),
-        boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.13), blurRadius: 16, offset: const Offset(0, 7))],
+        boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.13), blurRadius: 10, offset: const Offset(0, 5))],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -270,33 +270,33 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
           Stack(
             children: [
               SizedBox(
-                height: 120,
+                height: 88,
                 child: ProductImage(url: img, tint: _blush, fallbackIcon: Icons.shopping_bag_rounded, radius: 0, paddingFactor: 0.02),
               ),
               PositionedDirectional(
-                top: 10,
-                start: 10,
+                top: 7,
+                start: 7,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(colors: [_rose, _burgundy]),
                     borderRadius: BorderRadius.circular(99),
                     boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.4), blurRadius: 8, offset: const Offset(0, 3))],
                   ),
-                  child: Text('${price.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: _f, color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+                  child: Text('${price.toStringAsFixed(0)} ر.ي', style: TextStyle(fontFamily: _f, color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11)),
                 ),
               ),
             ],
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(13, 10, 13, 12),
+              padding: const EdgeInsets.fromLTRB(10, 7, 10, 9),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontWeight: FontWeight.w900, fontSize: 15.5, color: AppColors.textPrimary)),
+                  Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: _f, fontWeight: FontWeight.w900, fontSize: 12.5, color: AppColors.textPrimary)),
                   const SizedBox(height: 3),
-                  if (unit.isNotEmpty) Text(unit, style: TextStyle(fontFamily: _f, color: AppColors.textSecondary, fontSize: 12, fontWeight: FontWeight.w600)),
+                  if (unit.isNotEmpty) Text(unit, style: TextStyle(fontFamily: _f, color: AppColors.textSecondary, fontSize: 10.5, fontWeight: FontWeight.w600)),
                   const Spacer(),
                   GestureDetector(
                     onTap: () {
@@ -307,15 +307,15 @@ class _AiChatScreenState extends State<AiChatScreen> with SingleTickerProviderSt
                       }
                     },
                     child: Container(
-                      height: 38,
-                      decoration: BoxDecoration(gradient: LinearGradient(colors: [_rose, _burgundy]), borderRadius: BorderRadius.circular(14)),
+                      height: 30,
+                      decoration: BoxDecoration(gradient: LinearGradient(colors: [_rose, _burgundy]), borderRadius: BorderRadius.circular(10)),
                       alignment: Alignment.center,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.add_shopping_cart_rounded, color: Colors.white, size: 17),
+                          const Icon(Icons.add_shopping_cart_rounded, color: Colors.white, size: 14),
                           const SizedBox(width: 6),
-                          Text('أضف للسلة', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+                          Text('أضف للسلة', style: TextStyle(fontFamily: _f, color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w800)),
                         ],
                       ),
                     ),

@@ -123,6 +123,7 @@ function fuzzySearch(rows: any[], query: string, limit = 8): any[] {
   if (!q) return [];
   const tokens = q.split(" ").filter((t) => t.length > 1).map((t) => (t.startsWith("ال") && t.length > 3 ? t.slice(2) : t));
   const scored = rows
+    .filter((p) => typeof p.image_url === "string" && p.image_url.trim() !== "")
     .map((p) => {
       const n = norm(p.name || "");
       const d = norm(p.description || "");
@@ -130,15 +131,18 @@ function fuzzySearch(rows: any[], query: string, limit = 8): any[] {
       const words = n.split(" ");
       const wordsNoAl = nNoAl.split(" ");
       let score = 0;
+      let hits = 0;
       if (n.includes(q) || nNoAl.includes(q)) score += 100;
       for (const t of tokens) {
-        if (words.includes(t) || wordsNoAl.includes(t)) score += 60;
-        else if (n.includes(t) || nNoAl.includes(t)) score += 30;
-        else if (d.includes(t)) score += 10;
+        let hit = false;
+        if (words.includes(t) || wordsNoAl.includes(t)) { score += 60; hit = true; }
+        else if (n.includes(t) || nNoAl.includes(t)) { score += 30; hit = true; }
+        else if (d.includes(t)) { score += 10; hit = true; }
+        if (hit) hits++;
       }
-      return { p, score };
+      return { p, score, hits };
     })
-    .filter((x) => x.score > 0)
+    .filter((x) => x.score > 0 && (tokens.length === 0 || x.hits === tokens.length))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((x) => x.p);
