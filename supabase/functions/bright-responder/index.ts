@@ -60,14 +60,16 @@ function buildSystem(branchId: number): string {
 
 // كل نموذج مجاني له حدّه الخاص بالدقيقة، فنمرّ عليها بالتسلسل: إذا ردّ واحد
 // بحد الطلبات (429) ننتقل للتالي فوراً، وآخر الحلقة Groq.
+// الترتيب بالأسرع أولاً: نماذج flash-lite ترد في ثانية أو ثانيتين، أما النماذج
+// الثقيلة فتستهلك وقتاً في التفكير وتتجاوز المهلة، فتُترك كبدائل.
 const GEMINI_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-helium",
-  "gemini-4-hydrogen",
-  "gemini-3.6-flash",
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
   "gemini-2.5-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-4-hydrogen",
+  "gemini-helium",
 ];
 const GROQ_MODELS = [
   "openai/gpt-oss-120b",
