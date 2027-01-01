@@ -23,7 +23,9 @@ void main() async {
   } catch (_) {}
   try {
     await SupabaseService.initialize();
-  await SupabaseService.prefetchHomeData();
+    // الكاش المحلي أولاً حتى تظهر المنتجات من أول رسم، والمزامنة تكمل بالخلفية.
+    await SupabaseService.hydrateFromDisk();
+    SupabaseService.prefetchHomeData();
   await ThemeController.instance.load();
   await AiBridge.loadFab();
 
@@ -101,7 +103,7 @@ class MyApp extends StatelessWidget {
         home: BranchPickerScreen(
           onSelected: (id) async {
             AiBridge.cart.switchBranch(id);
-            SupabaseService.prefetchHomeData();
+            SupabaseService.switchToBranch(id);
           },
           next: SplashScreen(
             cart: AiBridge.cart,

@@ -1,4 +1,3 @@
-import 'dart:async';
 import '../../../../core/utils/arabic_search.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
@@ -49,7 +48,6 @@ class _HomeScreenState extends State<HomeScreen>
   List<Category> _categories = [];
   List<Product> _products = [];
   List<Offer> _offers = [];
-  Timer? _seasonalTimer;
   String _lastSettingsSignature = '';
 
   String? _selectedCategoryId;
@@ -70,7 +68,8 @@ class _HomeScreenState extends State<HomeScreen>
     widget.externalCategoryFilter?.addListener(_onExternalFilter);
     _repository.startAutoRefresh(_onCloudDataChanged);
     _applySeasonalOrder();
-    _seasonalTimer = Timer.periodic(const Duration(seconds: 60), (_) => _applySeasonalOrder());
+    // أول رسم فوراً من الكاش، وبعدها مزامنة صامتة للتغييرات فقط.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _silentSync());
   }
 
   Future<void> _applySeasonalOrder() async {
@@ -126,7 +125,6 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void dispose() {
-    _seasonalTimer?.cancel();
     _repository.stopAutoRefresh();
     widget.externalCategoryFilter?.removeListener(_onExternalFilter);
     _searchController.dispose();
@@ -143,19 +141,29 @@ class _HomeScreenState extends State<HomeScreen>
     });
   }
 
-  Future<void> _refreshNow() async {
-    try {
-      final products = await SupabaseService.fetchProducts();
-      final offers = await SupabaseService.fetchOffers();
-      SupabaseService.cachedProducts = products;
-      SupabaseService.cachedOffers = offers;
-      SupabaseService.homeLoaded = true;
-      _onCloudDataChanged();
-      _lastSettingsSignature = '';
-      _applySeasonalOrder();
-    } catch (e) {
-      debugPrint('Refresh error: $e');
+  /// مزامنة صامتة: ما تلمس الشاشة إلا لو رجع شي متغير فعلاً.
+  Future<void> _silentSync() async {
+    final changed = await SupabaseService.syncAll();
+    if (!mounted) return;
+    if (changed) {
+      setState(() {
+        _products = _repository.getProducts();
+        _offers = _repository.getOffers();
+        _lastSettingsSignature = '';
+      });
     }
+    await _applySeasonalOrder();
+  }
+
+  Future<void> _refreshNow() async {
+    await SupabaseService.syncAll(full: true);
+    if (!mounted) return;
+    setState(() {
+      _products = _repository.getProducts();
+      _offers = _repository.getOffers();
+      _lastSettingsSignature = '';
+    });
+    await _applySeasonalOrder();
   }
 
   void _onExternalFilter() {
@@ -254,9 +262,14 @@ class _HomeScreenState extends State<HomeScreen>
     if (chosen == null || chosen == BranchService.selectedId) return;
     await BranchService.select(chosen);
     widget.cart.switchBranch(chosen);
-    SupabaseService.prefetchHomeData();
-    if (mounted) setState(() {});
-    await _refreshNow();
+    await SupabaseService.switchToBranch(chosen);
+    if (!mounted) return;
+    setState(() {
+      _products = _repository.getProducts();
+      _offers = _repository.getOffers();
+      _lastSettingsSignature = '';
+    });
+    await _applySeasonalOrder();
   }
   @override
   Widget build(BuildContext context) {

@@ -27,6 +27,7 @@ class _OffersScreenState extends State<OffersScreen> {
   void initState() {
     super.initState();
     _repository.startAutoRefresh(_onCloudDataChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _silentSync());
   }
 
   @override
@@ -41,14 +42,14 @@ class _OffersScreenState extends State<OffersScreen> {
   }
 
   Future<void> _refreshNow() async {
-    try {
-      final offers = await SupabaseService.fetchOffers();
-      SupabaseService.cachedOffers = offers;
-      SupabaseService.homeLoaded = true;
-      _onCloudDataChanged();
-    } catch (e) {
-      debugPrint('Offers refresh error: $e');
-    }
+    await SupabaseService.syncAll(full: true);
+    _onCloudDataChanged();
+  }
+
+  /// مزامنة صامتة بعد أول رسم: العروض تظهر من الكاش فوراً وتتحدث لما يتغير شي.
+  Future<void> _silentSync() async {
+    final changed = await SupabaseService.syncOffers();
+    if (changed && mounted) _onCloudDataChanged();
   }
 
   @override

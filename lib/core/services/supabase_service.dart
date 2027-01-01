@@ -20,52 +20,110 @@ class SupabaseService {
 
   static List<Product> cachedProducts = [];
   static List<Offer> cachedOffers = [];
-  static bool homeLoaded = false; static int? _productsCacheBranch; static DateTime? _productsCacheAt; static bool _productsRefreshing = false;
+  static bool homeLoaded = false;
+
+  // الكتالوج محفوظ كصفوف خام: أول تحميل كامل، وبعدها ندمج التغييرات (delta) بس.
+  static List<Map<String, dynamic>> _productRows = [];
+  static List<Map<String, dynamic>> _offerRows = [];
+  static int? _productsCacheBranch;
+  static DateTime? _productsCacheAt;
+  static String? _productsSyncToken;
+  static String? _offersSyncToken;
+  static bool _syncInFlight = false;
+
+  /// الأعمدة اللي تحتاجها الواجهة فقط (بدون description وأي شي غير مستخدم).
+  static const String _productColumns =
+      'id,name,price,unit,category_id,image_url,is_out_of_stock,is_hidden,updated_at,created_at';
+  static const String _offerColumns =
+      'id,title,subtitle,badge,discount_percent,category_id,color_start,color_end,end_at,card_type,branch_id,image_url,updated_at';
 
   static Future<void> initialize() async {
     await Supabase.initialize(url: _url, publishableKey: _anonKey);
     client = Supabase.instance.client;
   }
 
-  static Future<void> prefetchHomeData() async {
-    try { cachedProducts = await fetchProducts(); } catch (e) { debugPrint('Prefetch products error: $e'); }
-    try { cachedOffers = await fetchOffers(); } catch (e) { debugPrint('Prefetch offers error: $e'); }
-    homeLoaded = true;
+  /// يعبّي الذاكرة من آخر نسخة محفوظة على الجهاز قبل أول رسم، بدون أي طلب شبكة.
+  static Future<void> hydrateFromDisk() async {
+    final branch = BranchService.selectedId;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _productsCacheBranch = branch;
+      final raw = prefs.getString('products_rows_v3_$branch');
+      final at = prefs.getInt('products_cache_at_$branch');
+      if (raw != null) {
+        _productRows = List<Map<String, dynamic>>.from(
+            (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e as Map)));
+        _sortRows(_productRows);
+        cachedProducts = _productRows.where(_visibleRow).map(_productFromRow).toList();
+        _productsCacheAt = at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
+        final pToken = prefs.getString('products_sync_$branch');
+        _productsSyncToken = (pToken == null || pToken.isEmpty) ? null : pToken;
+        homeLoaded = true;
+      }
+      final oraw = prefs.getString('offers_rows_v1_$branch');
+      if (oraw != null) {
+        _offerRows = List<Map<String, dynamic>>.from(
+            (jsonDecode(oraw) as List).map((e) => Map<String, dynamic>.from(e as Map)));
+        cachedOffers = _offersFromRows(_offerRows);
+        final oToken = prefs.getString('offers_sync_$branch');
+        _offersSyncToken = (oToken == null || oToken.isEmpty) ? null : oToken;
+        homeLoaded = true;
+      }
+    } catch (e) {
+      debugPrint('Hydrate error: $e');
+    }
   }
 
-  static Product _productFromRow(Map<String, dynamic> r) => Product(id: r['id'] as String, name: r['name'] as String, price: double.parse(r['price'].toString()), unit: (r['unit'] as String?) ?? '', categoryId: (r['category_id'] as String?) ?? '', description: (r['description'] as String?) ?? '', imageUrl: r['image_url'] as String?, isOutOfStock: r['is_out_of_stock'] == true);
-  static Future<List<Product>> fetchProducts({bool forceRefresh = false}) async {
-    final branch = BranchService.selectedId;
-    bool fresh(DateTime? t) => t != null && DateTime.now().difference(t) < const Duration(hours: 1);
-    if (!forceRefresh && cachedProducts.isNotEmpty && _productsCacheBranch == branch && fresh(_productsCacheAt)) return cachedProducts;
-    if (!forceRefresh && cachedProducts.isEmpty) {
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        final at = prefs.getInt('products_cache_at_$branch');
-        final raw = prefs.getString('products_cache_v2_$branch');
-        if (at != null && raw != null && fresh(DateTime.fromMillisecondsSinceEpoch(at))) {
-          final rows = List<Map<String, dynamic>>.from((jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e as Map)));
-          cachedProducts = rows.map(_productFromRow).toList();
-          _productsCacheBranch = branch; _productsCacheAt = DateTime.fromMillisecondsSinceEpoch(at);
-          return cachedProducts;
-        }
-      } catch (e) { debugPrint('Products cache read error: $e'); }
-    }
-    final rowsAll = <Map<String, dynamic>>[];
-    for (var from = 0; ; from += 1000) {
-      final page = await client.from('products').select('id,name,price,unit,category_id,description,image_url,is_out_of_stock,branch_id').or('branch_id.eq.$branch,branch_id.eq.0').not('image_url', 'is', null).neq('image_url', '').eq('is_hidden', false).order('created_at', ascending: false).range(from, from + 999);
-      final rows = List<Map<String, dynamic>>.from(page);
-      rowsAll.addAll(rows);
-      if (rows.length < 1000) break;
-    }
-    cachedProducts = rowsAll.map(_productFromRow).toList();
-    _productsCacheBranch = branch; _productsCacheAt = DateTime.now();
-    try { final prefs = await SharedPreferences.getInstance(); await prefs.setString('products_cache_v2_$branch', jsonEncode(rowsAll)); await prefs.setInt('products_cache_at_$branch', _productsCacheAt!.millisecondsSinceEpoch); } catch (_) {}
-    return cachedProducts;
+  /// مزامنة أولية عند الإقلاع (تحميل من القرص ثم دمج التغييرات).
+  static Future<void> prefetchHomeData() async {
+    await hydrateFromDisk();
+    await syncAll();
   }
-  static Future<List<Offer>> fetchOffers() async {
-    final response = await client.from('offers').select('id,title,subtitle,badge,discount_percent,category_id,color_start,color_end,end_at,card_type,branch_id,image_url').eq('branch_id', BranchService.selectedId).order('created_at', ascending: false);
-    final rows = List<Map<String, dynamic>>.from(response);
+
+  /// عند تبديل الفرع: نفضي الذاكرة ونحمّل كاش الفرع الجديد ثم نزامن.
+  static Future<void> switchToBranch(int branchId) async {
+    if (_productsCacheBranch == branchId) return;
+    _productRows = [];
+    _offerRows = [];
+    cachedProducts = [];
+    cachedOffers = [];
+    _productsSyncToken = null;
+    _offersSyncToken = null;
+    _productsCacheAt = null;
+    _productsCacheBranch = null;
+    homeLoaded = false;
+    await hydrateFromDisk();
+    await syncAll(full: true);
+  }
+
+  static bool _visibleRow(Map<String, dynamic> r) =>
+      r['is_hidden'] != true && (r['image_url'] ?? '').toString().trim().isNotEmpty;
+
+  static void _sortRows(List<Map<String, dynamic>> rows) {
+    rows.sort((a, b) => (b['created_at'] ?? '').toString().compareTo((a['created_at'] ?? '').toString()));
+  }
+
+  static String? _maxUpdatedAt(List<Map<String, dynamic>> rows) {
+    String? max;
+    for (final r in rows) {
+      final v = (r['updated_at'] ?? '').toString();
+      if (v.isNotEmpty && (max == null || v.compareTo(max) > 0)) max = v;
+    }
+    return max;
+  }
+
+  static Product _productFromRow(Map<String, dynamic> r) => Product(
+        id: r['id'] as String,
+        name: r['name'] as String,
+        price: double.parse(r['price'].toString()),
+        unit: (r['unit'] as String?) ?? '',
+        categoryId: (r['category_id'] as String?) ?? '',
+        description: '',
+        imageUrl: r['image_url'] as String?,
+        isOutOfStock: r['is_out_of_stock'] == true,
+      );
+
+  static List<Offer> _offersFromRows(List<Map<String, dynamic>> rows) {
     final now = DateTime.now();
     return [
       for (final r in rows)
@@ -85,6 +143,125 @@ class SupabaseService {
             imageUrl: r['image_url'] as String?,
           ),
     ];
+  }
+
+  static Future<void> _saveProducts(int branch) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('products_rows_v3_$branch', jsonEncode(_productRows));
+      await prefs.setInt('products_cache_at_$branch', (_productsCacheAt ?? DateTime.now()).millisecondsSinceEpoch);
+      await prefs.setString('products_sync_$branch', _productsSyncToken ?? '');
+    } catch (_) {}
+  }
+
+  /// مزامنة المنتجات: تحميل كامل أول مرة، وبعدها أسطر changed-since فقط.
+  /// ترجع true فقط لما يتغير الكتالوج فعلاً.
+  static Future<bool> syncProducts({bool full = false}) async {
+    if (_syncInFlight) return false;
+    final branch = BranchService.selectedId;
+    final token = _productsSyncToken;
+    final needFull = full || token == null || _productRows.isEmpty || _productsCacheBranch != branch;
+    if (!needFull) {
+      final lastAt = _productsCacheAt;
+      if (lastAt != null && DateTime.now().difference(lastAt) < const Duration(seconds: 30)) return false;
+    }
+    _syncInFlight = true;
+    try {
+      final fetched = <Map<String, dynamic>>[];
+      for (var from = 0; ; from += 1000) {
+        var query = client
+            .from('products')
+            .select(_productColumns)
+            .or('branch_id.eq.$branch,branch_id.eq.0');
+        if (!needFull) query = query.gt('updated_at', token!);
+        final page = await query.order('updated_at', ascending: true).range(from, from + 999);
+        final rows = List<Map<String, dynamic>>.from(page);
+        fetched.addAll(rows);
+        if (rows.length < 1000) break;
+      }
+      if (needFull) {
+        _productRows = fetched;
+        _productsCacheBranch = branch;
+      } else {
+        if (fetched.isEmpty) {
+          _productsCacheAt = DateTime.now();
+          await _saveProducts(branch);
+          return false;
+        }
+        final byId = {for (final r in _productRows) r['id'] as String: r};
+        for (final r in fetched) {
+          byId[r['id'] as String] = r;
+        }
+        _productRows = byId.values.toList();
+      }
+      _sortRows(_productRows);
+      final maxAt = _maxUpdatedAt(fetched);
+      if (maxAt != null && (token == null || maxAt.compareTo(token) > 0)) _productsSyncToken = maxAt;
+      _productsCacheAt = DateTime.now();
+      cachedProducts = _productRows.where(_visibleRow).map(_productFromRow).toList();
+      homeLoaded = true;
+      await _saveProducts(branch);
+      return true;
+    } catch (e) {
+      debugPrint('Products sync error: $e');
+      return false;
+    } finally {
+      _syncInFlight = false;
+    }
+  }
+
+  /// نفس الفكرة للعروض (جدول صغير، بس ندمج التغييرات كذلك).
+  static Future<bool> syncOffers({bool full = false}) async {
+    final branch = BranchService.selectedId;
+    final token = _offersSyncToken;
+    final needFull = full || token == null || _offerRows.isEmpty;
+    try {
+      final List<Map<String, dynamic>> fetched;
+      var query = client.from('offers').select(_offerColumns).eq('branch_id', branch);
+      if (!needFull) query = query.gt('updated_at', token!);
+      fetched = List<Map<String, dynamic>>.from(await query);
+      if (needFull) {
+        _offerRows = fetched;
+      } else {
+        if (fetched.isEmpty) return false;
+        final byId = {for (final r in _offerRows) r['id'] as String: r};
+        for (final r in fetched) {
+          byId[r['id'] as String] = r;
+        }
+        _offerRows = byId.values.toList();
+      }
+      final maxAt = _maxUpdatedAt(fetched);
+      if (maxAt != null && (token == null || maxAt.compareTo(token) > 0)) _offersSyncToken = maxAt;
+      cachedOffers = _offersFromRows(_offerRows);
+      homeLoaded = true;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('offers_rows_v1_$branch', jsonEncode(_offerRows));
+        await prefs.setString('offers_sync_$branch', _offersSyncToken ?? '');
+      } catch (_) {}
+      return true;
+    } catch (e) {
+      debugPrint('Offers sync error: $e');
+      return false;
+    }
+  }
+
+  /// مزامنة الاثنين. ترجع true لو تغيّر شي يستاهل إعادة رسم.
+  static Future<bool> syncAll({bool full = false}) async {
+    final productsChanged = await syncProducts(full: full);
+    final offersChanged = await syncOffers(full: full);
+    return productsChanged || offersChanged;
+  }
+
+  /// متوافق مع بقية الشاشات: ترجع الكتالوج بعد المزامنة.
+  static Future<List<Product>> fetchProducts({bool forceRefresh = false}) async {
+    await syncProducts(full: forceRefresh);
+    return cachedProducts;
+  }
+
+  static Future<List<Offer>> fetchOffers() async {
+    await syncOffers(full: false);
+    return cachedOffers;
   }
 
   static Future<List<Map<String, dynamic>>> fetchDrivers() async {
