@@ -317,9 +317,10 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                         const SizedBox(width: 6),
                         const Icon(
-                          Icons.arrow_forward_rounded,
+                          Icons.arrow_back_rounded,
                           size: 18,
                           color: Colors.white,
+                          textDirection: TextDirection.ltr,
                         ),
                       ],
                     ),
@@ -441,7 +442,7 @@ class _AppBadge extends StatelessWidget {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 9),
           child: Image.asset(
             'assets/images/hader_mark_white.png',
             fit: BoxFit.contain,
@@ -477,7 +478,7 @@ class _BuildingsBand extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            height: 70,
+            height: 56,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -486,7 +487,7 @@ class _BuildingsBand extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       AppColors.surface.withValues(alpha: 0.0),
-                      AppColors.surface.withValues(alpha: 0.55),
+                      AppColors.surface.withValues(alpha: 0.45),
                     ],
                   ),
                 ),
