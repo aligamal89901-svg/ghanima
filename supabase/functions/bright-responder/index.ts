@@ -190,6 +190,19 @@ function fixPrices(t: string): string {
     .replace(/(\d{4,})(?=\s*ريال)/g, (m) => Number(m).toLocaleString("en-US"));
 }
 
+// إزالة أي سعر كتبه النموذج في النص (قد يخطئ بالرقم أو بالفاصلة)؛
+// الأسعار تأتي بعدها من بيانات المتجر نفسها.
+function stripPrices(t: string): string {
+  return t
+    .replace(/السعر\s*:?\s*[0-9٠-٩.,]+\s*ريال/g, "")
+    .replace(/\(?\s*بسعر\s*[0-9٠-٩.,]+\s*ريال\s*\)?/g, "")
+    .replace(/\(?\s*بـ?\s*[0-9٠-٩.,]+\s*ريال\s*\)?/g, "")
+    .replace(/[0-9٠-٩.,]+\s*ريال/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([.،!؟])/g, "$1")
+    .trim();
+}
+
 const TOTAL_BUDGET_MS = 20000;
 
 async function callLLM(messages: any[]) {
@@ -324,7 +337,10 @@ Deno.serve(async (req) => {
         : (branchId === 2 ? "أنا غنّوم العقاد، وش تحتاج من تموينات بحران؟" : "أنا غنّوم غنيمة، وش تحتاج من عندنا؟");
     }
     if (shown.length > 0) {
-      // أسعار مبنية على بيانات المتجر نفسها، حتى لو أخطأ النموذج في الرقم.
+      // أسعار مبنية على بيانات المتجر نفسها فقط: نحذف أسعار النموذج أولاً
+      // حتى لا يظهر رقمان متضاربان في نفس الرد.
+      content = stripPrices(content);
+      if (!content) content = "هذا المتوفر عندنا:";
       const priceLines = shown.map((p) => `• ${p.name} — ${money(p.price)} ريال`);
       content += "\n" + priceLines.join("\n");
     }
