@@ -61,13 +61,13 @@ class _FeaturesHubScreenState extends State<FeaturesHubScreen>
               top: 0,
               start: 0,
               end: 0,
-              child: SoftWavesBackground(color: branch),
+              child: SoftWavesBackground(color: branch, height: 168),
             ),
             ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
+              padding: const EdgeInsets.fromLTRB(16, 22, 16, 120),
               children: [
                 _header(branch),
-                const SizedBox(height: 22),
+                const SizedBox(height: 26),
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

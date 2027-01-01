@@ -250,6 +250,13 @@ class AppTheme {
   static ThemeData get lightTheme => _build(AppPalette.light, Brightness.light);
   static ThemeData get darkTheme => _build(AppPalette.dark, Brightness.dark);
 
+  /// الثيم بلون الفرع الحالي، حتى تتبع عناصر Material الافتراضية (قائمة السحب،
+  /// الفواصل، لون التحديد) الفرع بدل أن تبقى على لون غنيمة.
+  static ThemeData get branchTheme => _build(
+        ThemeController.instance.palette,
+        ThemeController.instance.isDark ? Brightness.dark : Brightness.light,
+      );
+
   static ThemeData _build(AppPalette p, Brightness brightness) {
     return ThemeData(
       useMaterial3: true,

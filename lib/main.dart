@@ -93,8 +93,8 @@ class MyApp extends StatelessWidget {
         scaffoldMessengerKey: appMessengerKey,
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
+        theme: AppTheme.branchTheme,
+        darkTheme: AppTheme.branchTheme,
         themeMode: ThemeController.instance.isDark ? ThemeMode.dark : ThemeMode.light,
         home: BranchPickerScreen(
           onSelected: (id) async {
