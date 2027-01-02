@@ -685,7 +685,8 @@ class _GalleryPage {
   const _GalleryPage(this.url, {this.isVideo = false});
 }
 
-/// ملصق الفيديو من Cloudinary: /video/upload/... → /video/upload/so_0/....jpg
+/// ملصق الفيديو من Cloudinary: /video/upload/... → /video/upload/so_0,f_jpg/....jpg
+/// (بلا f_jpg يرجع Cloudinary الفيديو نفسه بدل صورة الإطار الأول).
 String? _videoPosterUrl(String url) {
   const marker = '/video/upload/';
   final at = url.indexOf(marker);
@@ -695,7 +696,7 @@ String? _videoPosterUrl(String url) {
   final dot = rest.lastIndexOf('.');
   if (dot > 0) rest = rest.substring(0, dot);
   if (rest.isEmpty) return null;
-  return '${head}so_0/$rest.jpg';
+  return '${head}so_0,f_jpg/$rest.jpg';
 }
 
 /// مشغّل الفيديو داخل صفحة المعرض نفسها: قبل التشغيل يظهر الملصق وزر التشغيل،
@@ -825,18 +826,24 @@ class _InlineVideoState extends State<_InlineVideo> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (controller != null && controller.value.isInitialized) {
-      final ratio = controller.value.aspectRatio;
       return GestureDetector(
         onTap: _toggle,
         child: Stack(
           fit: StackFit.expand,
           children: [
             Center(
-              child: AspectRatio(
-                aspectRatio: ratio.isFinite && ratio > 0 ? ratio : 9 / 16,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: VideoPlayer(controller),
+              child: SizedBox.expand(
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: SizedBox(
+                    width: controller.value.size.width > 0
+                        ? controller.value.size.width
+                        : 16,
+                    height: controller.value.size.height > 0
+                        ? controller.value.size.height
+                        : 9,
+                    child: VideoPlayer(controller),
+                  ),
                 ),
               ),
             ),
