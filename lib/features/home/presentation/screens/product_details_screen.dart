@@ -251,8 +251,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     );
   }
 
-  /// بطاقة الصورة: خلفية بيضاء بظل ناعم وتدرّج وردي خفيف من الأعلى،
-  /// ونقاط التمرير داخل البطاقة نفسها كما في التصميم.
+  /// بطاقة الصورة: خلفية بيضاء بالكامل بظل ناعم، حتى تذوب صور المنتجات
+  /// ذات الخلفية البيضاء فيها، ونقاط التمرير داخل البطاقة كما في التصميم.
   Widget _buildHeroCard() {
     final animation = _phase(0.0, 0.6);
     final images = _gallery;
@@ -283,20 +283,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
         borderRadius: BorderRadius.circular(26),
         child: Stack(
           children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: AlignmentDirectional.topCenter,
-                    end: AlignmentDirectional.bottomCenter,
-                    colors: [
-                      AppColors.primary.withValues(alpha: 0.055),
-                      AppColors.surface,
-                    ],
-                  ),
-                ),
-              ),
-            ),
             AspectRatio(
               aspectRatio: 1.2,
               child: images.length <= 1
