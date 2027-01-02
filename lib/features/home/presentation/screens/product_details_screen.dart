@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -745,6 +746,14 @@ class _InlineVideoState extends State<_InlineVideo> {
 
   Future<void> _start() async {
     if (_starting) return;
+    if (kIsWeb) {
+      // على الويب يرسم video_player عنصر <video> حقيقياً فوق الصفحة، وFlutter
+      // يخطئ في حساب موضعه داخل PageView قابل للتمرير: يظهر شريط أو مستطيل
+      // منفصل خارج البطاقة. نفتح المشغّل في صفحة كاملة مستقلة، مستطيله هو
+      // الشاشة كلها بلا تمرير ولا قص، فيُرسم في مكانه على كل الأجهزة.
+      await _openFullScreen();
+      return;
+    }
     setState(() {
       _starting = true;
       _failed = false;
@@ -773,6 +782,18 @@ class _InlineVideoState extends State<_InlineVideo> {
         _failed = true;
       });
     }
+  }
+
+  Future<void> _openFullScreen() async {
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: true,
+        pageBuilder: (_, _, _) => _FullScreenVideo(url: widget.url),
+        transitionsBuilder: (_, animation, _, child) =>
+            FadeTransition(opacity: animation, child: child),
+      ),
+    );
   }
 
   Future<void> _toggle() async {
@@ -923,6 +944,150 @@ class _InlineVideoState extends State<_InlineVideo> {
             start: 0,
             child: _tag('فيديو'),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// مشغّل الفيديو في صفحة كاملة: يُستخدم على الويب لأن عنصر الفيديو هناك
+/// يُرسم فوق الصفحة ولا يُقص، ووضعه داخل بطاقة قابلة للتمرير يجعله يظهر
+/// خارج مكانه. الشاشة كلها مستطيل ثابت، فيظهر الفيديو في وسطه دائماً.
+class _FullScreenVideo extends StatefulWidget {
+  final String url;
+  const _FullScreenVideo({required this.url});
+
+  @override
+  State<_FullScreenVideo> createState() => _FullScreenVideoState();
+}
+
+class _FullScreenVideoState extends State<_FullScreenVideo> {
+  VideoPlayerController? _controller;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    final controller = VideoPlayerController.networkUrl(
+      Uri.parse(_videoPlaybackUrl(widget.url)),
+    );
+    try {
+      await controller.initialize();
+      await controller.setLooping(false);
+      await controller.play();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      controller.addListener(_onValue);
+      setState(() => _controller = controller);
+    } catch (_) {
+      await controller.dispose();
+      if (!mounted) return;
+      setState(() => _failed = true);
+    }
+  }
+
+  void _onValue() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggle() async {
+    final controller = _controller;
+    if (controller == null) return;
+    if (controller.value.isPlaying) {
+      await controller.pause();
+    } else {
+      if (controller.value.isCompleted) await controller.seekTo(Duration.zero);
+      await controller.play();
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _controller?.removeListener(_onValue);
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    final ratio = (controller != null && controller.value.aspectRatio > 0)
+        ? controller.value.aspectRatio
+        : 9 / 16;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: _toggle,
+              behavior: HitTestBehavior.opaque,
+              child: Center(
+                child: controller == null
+                    ? (_failed
+                        ? const Text(
+                            'تعذر تشغيل الفيديو',
+                            style: TextStyle(
+                              fontFamily: AppTextStyles.fontFamily,
+                              color: Colors.white70,
+                              fontSize: 15,
+                            ),
+                          )
+                        : const CircularProgressIndicator(color: Colors.white))
+                    : AspectRatio(
+                        aspectRatio: ratio,
+                        child: VideoPlayer(controller),
+                      ),
+              ),
+            ),
+          ),
+          if (controller != null && !controller.value.isPlaying)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Center(
+                  child: Icon(
+                    Icons.play_arrow_rounded,
+                    size: 78,
+                    color: Colors.white.withValues(alpha: 0.9),
+                  ),
+                ),
+              ),
+            ),
+          SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.close_rounded,
+                      color: Colors.white, size: 30),
+                ),
+              ),
+            ),
+          ),
+          if (controller != null)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SafeArea(
+                child: VideoProgressIndicator(
+                  controller,
+                  allowScrubbing: true,
+                  colors: VideoProgressColors(
+                    playedColor: AppColors.primary,
+                    bufferedColor: AppColors.primary.withValues(alpha: 0.35),
+                    backgroundColor: Colors.white24,
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
