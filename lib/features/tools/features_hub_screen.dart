@@ -75,7 +75,7 @@ class _FeaturesHubScreenState extends State<FeaturesHubScreen>
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    childAspectRatio: 1.18,
+                    mainAxisExtent: 126,
                   ),
                   itemCount: tiles.length,
                   itemBuilder: (c, i) {
@@ -164,6 +164,8 @@ class _FeaturesHubScreenState extends State<FeaturesHubScreen>
     required bool badge,
     required VoidCallback onTap,
   }) {
+    // كل شيء مثبّت بموضع ثابت داخل البطاقة: مربع الأيقونة أعلى اليمين بنفس الإزاحة،
+    // والنص أسفلها ملتصق باليمين بنفس الإزاحة، والسهم والخط بنفس المكان في كل بطاقة.
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -176,42 +178,36 @@ class _FeaturesHubScreenState extends State<FeaturesHubScreen>
           ),
           child: Stack(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+              PositionedDirectional(
+                top: 12,
+                end: 12,
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(icon, color: color, size: 21),
+                ),
+              ),
+              PositionedDirectional(
+                top: 20,
+                start: 12,
+                child: Icon(
+                  Icons.chevron_left_rounded,
+                  size: 22,
+                  color: color.withValues(alpha: 0.75),
+                ),
+              ),
+              PositionedDirectional(
+                start: 12,
+                end: 12,
+                bottom: 16,
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(icon, color: color, size: 22),
-                    ),
-                    const Spacer(),
-                    if (badge)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 6),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'نشطة',
-                          style: TextStyle(
-                            fontFamily: AppTextStyles.fontFamily,
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            color: color,
-                          ),
-                        ),
-                      ),
                     Text(
                       title,
                       maxLines: 1,
@@ -236,21 +232,31 @@ class _FeaturesHubScreenState extends State<FeaturesHubScreen>
                         color: AppColors.textSecondary,
                       ),
                     ),
+                    if (badge) ...[
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'نشطة',
+                          style: TextStyle(
+                            fontFamily: AppTextStyles.fontFamily,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w800,
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
               PositionedDirectional(
-                end: 12,
-                top: 54,
-                child: Icon(
-                  Icons.chevron_left_rounded,
-                  size: 24,
-                  color: color.withValues(alpha: 0.75),
-                ),
-              ),
-              PositionedDirectional(
-                bottom: 9,
-                start: 14,
+                bottom: 7,
+                start: 12,
                 child: Container(
                   width: 26,
                   height: 3,
