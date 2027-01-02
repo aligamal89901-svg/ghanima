@@ -37,6 +37,20 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- روابط المنتجات: https://aligamal89901-svg.github.io/ghanima/?p=<id>&b=<branch> -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="aligamal89901-svg.github.io" android:pathPrefix="/ghanima"/>
+            </intent-filter>
+            <!-- بديل احتياطي لو ما انفتح الرابط في التطبيق: hader://product?id=... -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="hader" android:host="product"/>
+            </intent-filter>
         </activity>
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

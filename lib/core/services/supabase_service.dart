@@ -261,6 +261,29 @@ class SupabaseService {
     return cachedProducts;
   }
 
+  /// منتج واحد بمعرّفه — يُستخدم لروابط المنتجات المشاركة، حتى لو كان
+  /// المنتج في محل غير المحل المفتوح الآن.
+  static Future<Product?> productById(String id) async {
+    for (final p in cachedProducts) {
+      if (p.id == id) return p;
+    }
+    for (final r in _productRows) {
+      if ((r['id'] ?? '').toString() == id) return _productFromRow(r);
+    }
+    try {
+      final row = await client
+          .from('products')
+          .select()
+          .eq('id', id)
+          .maybeSingle();
+      if (row == null) return null;
+      return _productFromRow(Map<String, dynamic>.from(row));
+    } catch (e) {
+      debugPrint('productById error: $e');
+      return null;
+    }
+  }
+
   static Future<List<Offer>> fetchOffers() async {
     await syncOffers(full: false);
     return cachedOffers;

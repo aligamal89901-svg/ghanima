@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import '../../../../core/app_constants.dart';
+import '../../../../core/deep_link.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/auth_service.dart';
 import '../../../../core/widgets/product_image.dart';
@@ -546,10 +547,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   }
 
   Future<void> _shareProduct() async {
+    final link = DeepLink.productUrl(id: widget.product.id);
     final text = '${widget.product.name}\n'
         '${AppConstants.formatMoney(widget.product.price)}\n'
-        '${AppConstants.branchShortName} • ${widget.category.name}';
-    await SharePlus.instance.share(ShareParams(text: text));
+        '${AppConstants.branchShortName} • ${widget.category.name}\n\n'
+        '$link';
+    await SharePlus.instance.share(
+      ShareParams(text: text, subject: widget.product.name),
+    );
   }
 
   Widget _buildBottomBar(double total) {

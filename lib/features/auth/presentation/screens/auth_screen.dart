@@ -8,6 +8,7 @@ import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/branch_service.dart';
+import '../../../../core/deep_link.dart';
 import '../../../../core/widgets/shell_screen.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../drivers/drivers_controller.dart';
@@ -61,6 +62,12 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() => _busy = true);
     final name = (saveName ?? '').trim();
     if (name.isNotEmpty) SessionService.savedCustomerName = name;
+    // لو جاء المستخدم من رابط منتج، الرابط يحدد المحل: نفتحه مباشرة ونعرض
+    // المنتج بدل ما نوقفه على شاشة اختيار المحل.
+    if (DeepLink.hasProduct && DeepLink.branchId != null) {
+      _enterFromLink();
+      return;
+    }
     // الدخول صار قبل اختيار المحل: بعد تسجيل الدخول نختار المحل ثم ندخل.
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
@@ -74,6 +81,20 @@ class _AuthScreenState extends State<AuthScreen> {
             favorites: widget.favorites,
             drivers: widget.drivers,
           ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _enterFromLink() async {
+    await DeepLink.applyBranch();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (context) => ShellScreen(
+          cart: widget.cart,
+          favorites: widget.favorites,
+          drivers: widget.drivers,
         ),
       ),
     );

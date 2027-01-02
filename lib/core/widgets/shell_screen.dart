@@ -23,6 +23,7 @@ import 'floating_bottom_nav.dart';
 import 'app_drawer_button.dart';
 import '../../features/account/presentation/screens/preferences_screen.dart';
 import '../branch_service.dart';
+import '../deep_link.dart';
 import 'app_toast.dart';
 
 class ShellScreen extends StatefulWidget {
@@ -58,6 +59,8 @@ class _ShellScreenState extends State<ShellScreen>
   void initState() {
     super.initState();
     _index = widget.initialIndex;
+    // لو جاء المستخدم من رابط منتج، نفتح المنتج بعد أول رسم للتطبيق.
+    WidgetsBinding.instance.addPostFrameCallback((_) => DeepLink.openPending());
     if (_index == 4) _quotesVisited = true;
     _transitionController = AnimationController(
       vsync: this,

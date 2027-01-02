@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'core/firebase_boot.dart';
+import 'package:app_links/app_links.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/services/notification_service.dart';
@@ -10,10 +12,25 @@ import 'core/app_constants.dart';
 import 'core/services/supabase_service.dart';
 import 'core/services/app_messenger.dart';
 import 'core/theme/app_theme.dart';
+import 'core/deep_link.dart';
 import 'features/splash/presentation/screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // رابط منتج في عنوان الصفحة (ويب) أو رابط فتح التطبيق (أندرويد).
+  DeepLink.captureFromAddressBar();
+  if (!kIsWeb) {
+    try {
+      final links = AppLinks();
+      final initial = await links.getInitialLink();
+      if (initial != null) DeepLink.capture(initial);
+      links.uriLinkStream.listen((uri) {
+        if (DeepLink.capture(uri)) DeepLink.openPending();
+      });
+    } catch (e) {
+      debugPrint('deep link init: $e');
+    }
+  }
   // فايربيس في الخلفية: تحميل حزمته من الشبكة لا يجب أن يمنع ظهور التطبيق.
   unawaited(ensureFirebase());
   try {
