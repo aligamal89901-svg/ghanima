@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'core/firebase_boot.dart';
-import 'core/branch_service.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/services/notification_service.dart';
@@ -96,16 +95,12 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.branchTheme,
         darkTheme: AppTheme.branchTheme,
         themeMode: ThemeController.instance.mode,
-        home: BranchPickerScreen(
-          onSelected: (id) async {
-            AiBridge.cart.switchBranch(id);
-            SupabaseService.switchToBranch(id);
-          },
-          next: SplashScreen(
-            cart: AiBridge.cart,
-            favorites: AiBridge.favorites,
-            drivers: AiBridge.drivers,
-          ),
+        // الترتيب الجديد: شاشة البداية ← تسجيل دخول حاضر (مرة واحدة) ←
+        // اختيار المحل ← التطبيق. جلسة واحدة تخدم كل المحلات.
+        home: SplashScreen(
+          cart: AiBridge.cart,
+          favorites: AiBridge.favorites,
+          drivers: AiBridge.drivers,
         ),
       ),
     );

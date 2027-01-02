@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../core/widgets/shell_screen.dart';
 import '../../../auth/presentation/screens/auth_screen.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../drivers/drivers_controller.dart';
@@ -52,24 +50,9 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.forward();
 
-    // جلسة محفوظة؟ ندخل التطبيق مباشرة بدل شاشة الدخول.
-    Future.delayed(Duration(milliseconds: 1200), () async {
-      final user = await AuthService.restoreSession();
-      if (!mounted) return;
-      if (user != null) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => ShellScreen(
-              cart: widget.cart,
-              favorites: widget.favorites,
-              drivers: widget.drivers,
-            ),
-          ),
-        );
-      }
-    });
-
-    Future.delayed(Duration(milliseconds: 3000), () {
+    // لا نقفز للتطبيق من هنا: شاشة الدخول نفسها تستعيد الجلسة المحفوظة
+    // وتكمل إلى اختيار المحل، فالترتيب واحد سواء كان مسجلاً أو زائراً.
+    Future.delayed(Duration(milliseconds: 2200), () {
       if (mounted) {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(

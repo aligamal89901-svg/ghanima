@@ -3,6 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/services/auth_service.dart';
 import '../../../../core/services/session_service.dart';
+import '../../../../core/services/ai_bridge.dart';
+import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/branch_service.dart';
@@ -59,12 +61,19 @@ class _AuthScreenState extends State<AuthScreen> {
     setState(() => _busy = true);
     final name = (saveName ?? '').trim();
     if (name.isNotEmpty) SessionService.savedCustomerName = name;
+    // الدخول صار قبل اختيار المحل: بعد تسجيل الدخول نختار المحل ثم ندخل.
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (context) => ShellScreen(
-          cart: widget.cart,
-          favorites: widget.favorites,
-          drivers: widget.drivers,
+        builder: (context) => BranchPickerScreen(
+          onSelected: (id) async {
+            AiBridge.cart.switchBranch(id);
+            SupabaseService.switchToBranch(id);
+          },
+          next: ShellScreen(
+            cart: widget.cart,
+            favorites: widget.favorites,
+            drivers: widget.drivers,
+          ),
         ),
       ),
     );
@@ -102,9 +111,12 @@ class _AuthScreenState extends State<AuthScreen> {
     return AnimatedBuilder(
       animation: ThemeController.instance,
       builder: (context, _) {
-        final primary = AppColors.primary;
-        final primaryDark = AppColors.primaryDark;
-        final storeName = BranchService.selected.displayName;
+        // شاشة دخول واحدة للتطبيق كله: علامة «حاضر» وخلفية فاتحة محايدة،
+        // بلا لون محل، لأن المحل يُختار بعد الدخول.
+        final primary = AppPalette.light.primary;
+        final primaryDark = AppPalette.light.primaryDark;
+        final storeName = 'حاضر';
+        final tagline = 'سجّل مرة واحدة — تدخل كل محلات حاضر';
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -147,7 +159,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                           const SizedBox(height: 5),
                           Text(
-                            'أهلاً بك، سجّل دخولك للمتابعة والتسوق بسهولة',
+                            tagline,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: AppTextStyles.fontFamily,

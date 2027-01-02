@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ghanima/features/orders/data/models/order_model.dart';
 import 'package:ghanima/features/splash/presentation/screens/placeholder_screen.dart';
+import 'package:ghanima/features/splash/presentation/screens/splash_screen.dart';
 import 'package:ghanima/main.dart'; import 'package:shared_preferences/shared_preferences.dart'; import 'package:supabase_flutter/supabase_flutter.dart';
 
 void _usePhoneScreen(WidgetTester tester) {
@@ -16,15 +17,21 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await Supabase.initialize(url: 'https://example.supabase.co', anonKey: 'test-anon-key');
   });
-  testWidgets('Splash navigates to branch selection',
+  // الترتيب الجديد: التطبيق يبدأ بشاشة البداية ثم تسجيل دخول «حاضر»
+  // ثم اختيار المحل — لا شاشة اختيار محل قبل الدخول.
+  testWidgets('App starts at the splash screen, before any shop choice',
       (tester) async {
     _usePhoneScreen(tester);
     await tester.pumpWidget(MyApp());
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.byType(SplashScreen), findsOneWidget);
 
-    expect(find.text('اختر أحد المحلين'), findsOneWidget);
+    // شاشة البداية تنتقل إلى تسجيل الدخول، ولا تظهر شاشة اختيار محل قبلها.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(seconds: 30));
+
+    expect(find.text('اختر أحد المحلين'), findsNothing);
   });
 
   testWidgets('Placeholder screen shows success message', (tester) async {
