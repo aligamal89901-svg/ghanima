@@ -831,21 +831,25 @@ class _InlineVideoState extends State<_InlineVideo> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Center(
-              child: SizedBox.expand(
-                child: FittedBox(
-                  fit: BoxFit.contain,
+            LayoutBuilder(
+              builder: (context, box) {
+                final vw = controller.value.size.width;
+                final vh = controller.value.size.height;
+                final ratio = (vw > 0 && vh > 0) ? vw / vh : 1.0;
+                var width = box.maxWidth;
+                var height = width / ratio;
+                if (height > box.maxHeight) {
+                  height = box.maxHeight;
+                  width = height * ratio;
+                }
+                return Center(
                   child: SizedBox(
-                    width: controller.value.size.width > 0
-                        ? controller.value.size.width
-                        : 16,
-                    height: controller.value.size.height > 0
-                        ? controller.value.size.height
-                        : 9,
+                    width: width,
+                    height: height,
                     child: VideoPlayer(controller),
                   ),
-                ),
-              ),
+                );
+              },
             ),
             if (!controller.value.isPlaying) Center(child: _playBubble()),
             PositionedDirectional(
