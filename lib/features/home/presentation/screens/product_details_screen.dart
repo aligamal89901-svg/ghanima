@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
@@ -552,6 +553,25 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
         '${AppConstants.formatMoney(widget.product.price)}\n'
         '${AppConstants.branchShortName} • ${widget.category.name}\n\n'
         '$link';
+    // على الويب: لو المتصفح ما يدعم مشاركة النظام (مثل متصفح الكمبيوتر)
+    // ننسخ الرابط بدل ما يفتح بريد. على الجوال تفتح قائمة المشاركة عادي.
+    if (kIsWeb) {
+      try {
+        await SharePlus.instance.share(
+          ShareParams(
+            text: text,
+            subject: widget.product.name,
+            mailToFallbackEnabled: false,
+          ),
+        );
+      } catch (_) {
+        await Clipboard.setData(ClipboardData(text: text));
+        if (mounted) {
+          AppToast.show(context, 'تم نسخ رابط المنتج — الصقه في أي تطبيق');
+        }
+      }
+      return;
+    }
     await SharePlus.instance.share(
       ShareParams(text: text, subject: widget.product.name),
     );
