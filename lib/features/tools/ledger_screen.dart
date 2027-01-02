@@ -29,7 +29,8 @@ class _LedgerScreenState extends State<LedgerScreen> {
     if (_acc == null || _acc!['enabled'] != true) {
       return ToolsUi.scaffold(title: 'دفتر الحساب', body: ToolsUi.empty(Icons.account_balance_wallet_outlined, 'دفتر الحساب غير مفعّل لحسابك', 'ميزة للعملاء المميزين يفعّلها المتجر يدوياً بثقة متبادلة'));
     }
-    final balance = _entries.fold<double>(0, (s, e) => s + ((e['amount'] as num).toDouble() * (e['kind'] == 'settlement' ? -1 : 1)));
+    final balance = (_acc!['balance'] as num?)?.toDouble() ??
+        _entries.fold<double>(0, (s, e) => s + ((e['amount'] as num).toDouble() * (e['kind'] == 'settlement' ? -1 : 1)));
     return ToolsUi.scaffold(
       title: 'دفتر الحساب',
       body: Column(children: [
@@ -54,7 +55,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
               ToolsUi.iconTile(settle ? Icons.handshake_rounded : Icons.receipt_rounded),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(settle ? 'تصفية حساب' : 'طلب ${e['order_id'] ?? ''}', style: ToolsUi.body),
+                Text(settle ? 'تصفية حساب' : '${e['note'] ?? e['order_id'] ?? 'حركة على الحساب'}', style: ToolsUi.body),
                 Text('${dt.year}/${dt.month}/${dt.day} — ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}', style: ToolsUi.sub),
               ])),
               Text('${settle ? '-' : '+'}${e['amount']} ريال', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontWeight: FontWeight.w800, color: settle ? AppColors.primary : AppColors.textPrimary)),

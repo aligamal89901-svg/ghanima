@@ -281,22 +281,44 @@ class FeatureService {
     } catch (_) {}
   }
 
+  /// حساب العميل من دالة السيرفر: الجدول مقفول على المفتاح العام لاحقاً،
+  /// والدالة تُرجع رصيد العميل نفسه فقط وبلا كود.
   static Future<Map<String, dynamic>?> myCredit() async {
-    final r = await c
-        .from('credit_accounts')
-        .select()
-        .eq('device_id', await me())
-        .maybeSingle();
-    return r == null ? null : Map<String, dynamic>.from(r);
+    try {
+      final res = await c.rpc(
+        'ledger_my_account',
+        params: {'p_device': await me()},
+      );
+      final m = res is Map
+          ? Map<String, dynamic>.from(res)
+          : <String, dynamic>{};
+      if ('${m['status']}' != 'ok') return null;
+      return <String, dynamic>{
+        'enabled': m['enabled'],
+        'monthly_limit': m['monthly_limit'],
+        'balance': (m['balance'] as num?)?.toDouble() ?? 0,
+      };
+    } catch (_) {
+      return null;
+    }
   }
 
   static Future<List<Map<String, dynamic>>> myLedger() async {
-    final r = await c
-        .from('credit_entries')
-        .select()
-        .eq('device_id', await me())
-        .order('created_at', ascending: false);
-    return List<Map<String, dynamic>>.from(r);
+    try {
+      final res = await c.rpc(
+        'ledger_my_entries',
+        params: {'p_device': await me()},
+      );
+      final m = res is Map
+          ? Map<String, dynamic>.from(res)
+          : <String, dynamic>{};
+      if ('${m['status']}' != 'ok') return const <Map<String, dynamic>>[];
+      return ((m['rows'] as List?) ?? const [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+    } catch (_) {
+      return const <Map<String, dynamic>>[];
+    }
   }
 
   static Future<List<Map<String, dynamic>>> myInvoices() async {
