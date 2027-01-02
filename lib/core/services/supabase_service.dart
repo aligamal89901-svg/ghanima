@@ -33,7 +33,7 @@ class SupabaseService {
 
   /// الأعمدة اللي تحتاجها الواجهة فقط (بدون description وأي شي غير مستخدم).
   static const String _productColumns =
-      'id,name,price,unit,category_id,description,image_url,is_out_of_stock,is_hidden,updated_at,created_at';
+      'id,name,price,unit,category_id,description,image_url,images,videos,is_out_of_stock,is_hidden,updated_at,created_at';
   static const String _offerColumns =
       'id,title,subtitle,badge,discount_percent,category_id,color_start,color_end,end_at,card_type,branch_id,image_url,updated_at';
 
@@ -121,6 +121,8 @@ class SupabaseService {
         description: (r['description'] as String?) ?? '',
         imageUrl: r['image_url'] as String?,
         isOutOfStock: r['is_out_of_stock'] == true,
+        images: _mediaList(r['images']),
+        videos: _mediaList(r['videos']),
       );
 
   static List<Offer> _offersFromRows(List<Map<String, dynamic>> rows) {
@@ -479,4 +481,11 @@ class SupabaseService {
     );
     return client.storage.from('store-images').getPublicUrl(path);
   }
+}
+
+List<String> _mediaList(dynamic raw) {
+  if (raw is List) {
+    return raw.map((e) => '$e'.trim()).where((e) => e.isNotEmpty).toList();
+  }
+  return const <String>[];
 }

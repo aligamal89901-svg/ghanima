@@ -7,6 +7,12 @@ class Product {
   final String description;
   final String? imageUrl; final bool isOutOfStock;
 
+  /// صور إضافية للمنتج (روابط) — الغلاف يبقى imageUrl.
+  final List<String> images;
+
+  /// فيديوهات المنتج (روابط).
+  final List<String> videos;
+
   Product({
     required this.id,
     required this.name,
@@ -15,5 +21,6 @@ class Product {
     required this.categoryId,
     required this.description,
     this.imageUrl, this.isOutOfStock = false,
+    this.images = const <String>[], this.videos = const <String>[],
   });
 }

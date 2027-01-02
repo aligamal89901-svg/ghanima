@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/auth_service.dart';
@@ -35,6 +36,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   int _quantity = 1;
   bool _justAdded = false;
   Timer? _resetTimer;
+  final PageController _heroController = PageController();
+  int _heroPage = 0;
 
   @override
   void initState() {
@@ -49,6 +52,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   @override
   void dispose() {
     _resetTimer?.cancel();
+    _heroController.dispose();
     _entranceController.dispose();
     super.dispose();
   }
@@ -66,6 +70,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
         setState(() => _justAdded = false);
       }
     });
+  }
+
+  List<String> get _gallery {
+    final list = <String>[];
+    final cover = widget.product.imageUrl;
+    if (cover != null && cover.trim().isNotEmpty) list.add(cover.trim());
+    list.addAll(widget.product.images);
+    return list;
   }
 
   Animation<double> _phase(double start, double end) {
@@ -95,6 +107,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     _buildHero(),
                     SizedBox(height: 20),
                     _buildInfo(),
+                    _buildVideos(),
                     if (inCart > 0) ...[
                       SizedBox(height: 16),
                       _buildInCartNote(inCart),
@@ -158,19 +171,119 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
   Widget _buildHero() {
     final animation = _phase(0.0, 0.6);
+    final images = _gallery;
+    if (images.length <= 1) {
+      return FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.96, end: 1.0).animate(animation),
+          child: ProductImage(
+            url: widget.product.imageUrl,
+            tint: widget.category.color,
+            fallbackIcon: widget.category.icon,
+            aspect: 1.0,
+            radius: 24,
+            paddingFactor: 0.10,
+          ),
+        ),
+      );
+    }
     return FadeTransition(
       opacity: animation,
-      child: ScaleTransition(
-        scale: Tween<double>(begin: 0.96, end: 1.0).animate(animation),
-        child: ProductImage(
-          url: widget.product.imageUrl,
-          tint: widget.category.color,
-          fallbackIcon: widget.category.icon,
-          aspect: 1.0,
-          radius: 24,
-          paddingFactor: 0.10,
-        ),
+      child: Column(
+        children: [
+          AspectRatio(
+            aspectRatio: 1.0,
+            child: PageView.builder(
+              controller: _heroController,
+              itemCount: images.length,
+              onPageChanged: (i) => setState(() => _heroPage = i),
+              itemBuilder: (c, i) => ProductImage(
+                url: images[i],
+                tint: widget.category.color,
+                fallbackIcon: widget.category.icon,
+                aspect: 1.0,
+                radius: 24,
+                paddingFactor: 0.10,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < images.length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: i == _heroPage ? 18 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: i == _heroPage ? AppColors.primary : AppColors.divider,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildVideos() {
+    final videos = widget.product.videos;
+    if (videos.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final v in videos)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () async {
+                final uri = Uri.tryParse(v);
+                if (uri != null) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.divider),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: widget.category.color.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(Icons.play_arrow_rounded, color: AppColors.primary, size: 26),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'فيديو المنتج',
+                        style: TextStyle(
+                          fontFamily: AppTextStyles.fontFamily,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.textSecondary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
