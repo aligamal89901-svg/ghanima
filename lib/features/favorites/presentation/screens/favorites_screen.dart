@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/auth_service.dart';
+import '../../../../core/widgets/product_image.dart';
 import '../../../cart/cart_controller.dart';
 import '../../../home/data/home_repository.dart';
 import '../../../home/data/models/category.dart';
@@ -18,9 +19,6 @@ class FavoritesScreen extends StatelessWidget {
     required this.favorites,
     required this.cart,
   });
-
-  bool _hasImage(Product product) =>
-      product.imageUrl != null && product.imageUrl!.startsWith('http');
 
   @override
   Widget build(BuildContext context) {
@@ -151,15 +149,13 @@ class FavoritesScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               padding: EdgeInsets.all(6),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: _hasImage(product)
-                    ? Image.network(
-                        product.imageUrl!,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stack) => Icon(category.icon, color: AppColors.primary, size: 28),
-                      )
-                    : Icon(category.icon, color: AppColors.primary, size: 28),
+              // نفس غلاف المنتج المستخدم في الرئيسية وصفحة المنتج:
+              // ProductImage يفك base64 ويعرض الروابط، فتظهر الصورة هنا أيضاً.
+              child: ProductImage(
+                url: product.imageUrl,
+                tint: category.color,
+                fallbackIcon: category.icon,
+                radius: 10,
               ),
             ),
             SizedBox(width: 12),

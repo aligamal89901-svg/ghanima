@@ -95,7 +95,7 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.branchTheme,
         darkTheme: AppTheme.branchTheme,
-        themeMode: ThemeController.instance.isDark ? ThemeMode.dark : ThemeMode.light,
+        themeMode: ThemeController.instance.mode,
         home: BranchPickerScreen(
           onSelected: (id) async {
             AiBridge.cart.switchBranch(id);

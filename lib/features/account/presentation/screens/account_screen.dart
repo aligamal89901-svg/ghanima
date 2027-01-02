@@ -395,12 +395,6 @@ class _AccountScreenState extends State<AccountScreen> {
     AppToast.show(context, 'تم مسح البيانات المحلية.', kind: ToastKind.success);
   }
 
-  void _toggleDark() {
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null ? null : box.localToGlobal(box.size.center(Offset.zero));
-    ThemeController.instance.toggleWithReveal(context, origin: origin);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -484,35 +478,82 @@ class _AccountScreenState extends State<AccountScreen> {
               ListenableBuilder(
                 listenable: ThemeController.instance,
                 builder: (context, child) {
+                  final mode = ThemeController.instance.mode;
                   final dark = ThemeController.instance.isDark;
-                  return GestureDetector(
-                    onTap: _toggleDark,
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.divider)),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-                            child: Icon(dark ? Icons.dark_mode : Icons.light_mode, size: 18, color: AppColors.primary),
+                  final note = mode == ThemeMode.system
+                      ? 'يتبع جهازك الآن — ${dark ? 'الوضع الليلي' : 'الوضع النهاري'}'
+                      : (dark ? 'الوضع الليلي' : 'الوضع النهاري');
+
+                  Widget option(ThemeMode value, String label, IconData icon) {
+                    final selected = mode == value;
+                    return Expanded(
+                      child: GestureDetector(
+                        onTap: () => ThemeController.instance.setMode(value),
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: selected ? AppColors.primary : AppColors.background,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: selected ? AppColors.primary : AppColors.divider),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('الوضع الليلي', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-                                const SizedBox(height: 2),
-                                Text(dark ? 'مفعّل — مريح للعين ليلاً' : 'معطّل — المظهر النهاري', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
-                              ],
-                            ),
+                          child: Column(
+                            children: [
+                              Icon(icon, size: 18, color: selected ? Colors.white : AppColors.textSecondary),
+                              const SizedBox(height: 4),
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontFamily: AppTextStyles.fontFamily,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: selected ? Colors.white : AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
                           ),
-                          Switch(value: dark, activeThumbColor: AppColors.primary, onChanged: (_) => _toggleDark()),
-                        ],
+                        ),
                       ),
+                    );
+                  }
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.divider)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+                              child: Icon(dark ? Icons.dark_mode : Icons.light_mode, size: 18, color: AppColors.primary),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('المظهر', style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                                  const SizedBox(height: 2),
+                                  Text(note, style: TextStyle(fontFamily: AppTextStyles.fontFamily, fontSize: 11, color: AppColors.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            option(ThemeMode.light, 'نهاري', Icons.light_mode_outlined),
+                            option(ThemeMode.dark, 'ليلي', Icons.dark_mode_outlined),
+                            option(ThemeMode.system, 'اتباع النظام', Icons.brightness_auto_outlined),
+                          ],
+                        ),
+                      ],
                     ),
                   );
                 },
@@ -520,7 +561,6 @@ class _AccountScreenState extends State<AccountScreen> {
               const SizedBox(height: 12),
               _SectionTitle('المتجر'),
               _MenuTile(icon: Icons.storefront_outlined, label: 'معلومات المتجر', note: BranchService.selected.displayName, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => StoreInfoScreen()))),
-              _MenuTile(icon: Icons.language_outlined, label: 'اللغة', note: 'العربية'),
               _MenuTile(icon: Icons.help_outline, label: 'المساعدة والدعم', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (context) => HelpSupportScreen()))),
               const SizedBox(height: 12),
               _SectionTitle('التطبيق'),

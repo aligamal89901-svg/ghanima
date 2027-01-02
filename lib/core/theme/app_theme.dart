@@ -77,26 +77,56 @@ class ThemeController extends ChangeNotifier {
   static final GlobalKey<OverlayState> overlayKey = GlobalKey<OverlayState>();
   static final GlobalKey boundaryKey = GlobalKey();
 
-  bool _isDark = false;
+  ThemeMode _mode = ThemeMode.light;
+  bool _platformDark = false;
+  bool _watchingBrightness = false;
   int branchId = 1;
   void setBranch(int id) { if (branchId == id) return; branchId = id; notifyListeners(); }
-  bool get isDark => _isDark;
+  ThemeMode get mode => _mode;
 
-  AppPalette get palette => branchId == 2 ? (_isDark ? AppPalette.bahrainDark : AppPalette.bahrainLight) : (_isDark ? AppPalette.dark : AppPalette.light);
+  /// الوضع الفعلي الآن: مع «اتباع النظام» يتبع سطوع الجهاز.
+  bool get isDark {
+    if (_mode == ThemeMode.system) return _platformDark;
+    return _mode == ThemeMode.dark;
+  }
+
+  AppPalette get palette => branchId == 2 ? (isDark ? AppPalette.bahrainDark : AppPalette.bahrainLight) : (isDark ? AppPalette.dark : AppPalette.light);
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    _isDark = prefs.getBool('dark_mode') ?? false;
+    final saved = prefs.getString('theme_mode');
+    if (saved == 'dark') {
+      _mode = ThemeMode.dark;
+    } else if (saved == 'system') {
+      _mode = ThemeMode.system;
+    } else {
+      _mode = (prefs.getBool('dark_mode') ?? false) ? ThemeMode.dark : ThemeMode.light;
+    }
+    _platformDark = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
+    if (!_watchingBrightness) {
+      _watchingBrightness = true;
+      WidgetsBinding.instance.platformDispatcher.onPlatformBrightnessChanged = () {
+        final dark =
+            WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
+        if (dark == _platformDark) return;
+        _platformDark = dark;
+        if (_mode == ThemeMode.system) notifyListeners();
+      };
+    }
     notifyListeners();
   }
 
-  Future<void> setDark(bool value) async {
-    if (_isDark == value) return;
-    _isDark = value;
+  Future<void> setMode(ThemeMode value) async {
+    if (_mode == value) return;
+    _mode = value;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('dark_mode', value);
+    await prefs.setString('theme_mode', value.name);
+    await prefs.setBool('dark_mode', isDark);
     notifyListeners();
   }
+
+  Future<void> setDark(bool value) =>
+      setMode(value ? ThemeMode.dark : ThemeMode.light);
 
   Future<void> toggleWithReveal(BuildContext context, {Offset? origin}) async {
     final overlay = overlayKey.currentState;
@@ -115,9 +145,10 @@ class ThemeController extends ChangeNotifier {
       }
     }
 
-    _isDark = !_isDark;
+    _mode = isDark ? ThemeMode.light : ThemeMode.dark;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('dark_mode', _isDark);
+    await prefs.setString('theme_mode', _mode.name);
+    await prefs.setBool('dark_mode', isDark);
     notifyListeners();
 
     if (overlay == null || oldBytes == null || size == null) return;

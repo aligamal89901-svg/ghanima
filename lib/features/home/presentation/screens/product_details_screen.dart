@@ -699,6 +699,19 @@ String? _videoPosterUrl(String url) {
   return '${head}so_0,f_jpg/$rest.jpg';
 }
 
+/// رابط تشغيل مضمون لأي فيديو مرفوع من الجوال: نطلب من Cloudinary تسليم
+/// mp4 بترميز h264 (vc_h264,f_mp4) حتى لو كان الأصل mov أو HEVC أو أي صيغة
+/// لا يفكها متصفح الهاتف. أي رابط غير Cloudinary يبقى كما هو.
+String _videoPlaybackUrl(String url) {
+  const marker = '/video/upload/';
+  final at = url.indexOf(marker);
+  if (at < 0) return url;
+  final head = url.substring(0, at + marker.length);
+  final rest = url.substring(at + marker.length);
+  if (rest.startsWith('vc_h264') || rest.startsWith('f_mp4')) return url;
+  return '${head}vc_h264,f_mp4/$rest';
+}
+
 /// مشغّل الفيديو داخل صفحة المعرض نفسها: قبل التشغيل يظهر الملصق وزر التشغيل،
 /// وبعد الضغط يشتغل الفيديو في نفس المكان بلا فتح صفحة أو مشغّل خارجي.
 class _InlineVideo extends StatefulWidget {
@@ -736,7 +749,8 @@ class _InlineVideoState extends State<_InlineVideo> {
       _starting = true;
       _failed = false;
     });
-    final controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    final controller =
+        VideoPlayerController.networkUrl(Uri.parse(_videoPlaybackUrl(widget.url)));
     try {
       await controller.initialize();
       await controller.setLooping(false);
@@ -826,30 +840,28 @@ class _InlineVideoState extends State<_InlineVideo> {
   Widget build(BuildContext context) {
     final controller = _controller;
     if (controller != null && controller.value.isInitialized) {
+      final poster = _videoPosterUrl(widget.url);
+      final ratio = controller.value.aspectRatio;
       return GestureDetector(
         onTap: _toggle,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            LayoutBuilder(
-              builder: (context, box) {
-                final vw = controller.value.size.width;
-                final vh = controller.value.size.height;
-                final ratio = (vw > 0 && vh > 0) ? vw / vh : 1.0;
-                var width = box.maxWidth;
-                var height = width / ratio;
-                if (height > box.maxHeight) {
-                  height = box.maxHeight;
-                  width = height * ratio;
-                }
-                return Center(
-                  child: SizedBox(
-                    width: width,
-                    height: height,
-                    child: VideoPlayer(controller),
-                  ),
-                );
-              },
+            // الملصق يبقى خلف الفيديو دائماً: لو تعذّر رسم الصورة على جهاز
+            // ما، يظل المستخدم يرى إطار المنتج بدل شاشة بيضاء.
+            if (poster != null)
+              Image.network(
+                poster,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                loadingBuilder: (context, child, progress) =>
+                    progress == null ? child : const SizedBox.shrink(),
+              ),
+            Center(
+              child: AspectRatio(
+                aspectRatio: (ratio > 0 && ratio.isFinite) ? ratio : 1.0,
+                child: VideoPlayer(controller),
+              ),
             ),
             if (!controller.value.isPlaying) Center(child: _playBubble()),
             PositionedDirectional(
