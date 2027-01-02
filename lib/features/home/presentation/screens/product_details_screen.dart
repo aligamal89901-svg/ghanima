@@ -78,12 +78,20 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     });
   }
 
-  List<String> get _gallery {
-    final list = <String>[];
+  /// صفحات المعرض: الغلاف ثم الصور الإضافية ثم الفيديوهات، كلها في نفس السحب.
+  List<_GalleryPage> get _gallery {
+    final pages = <_GalleryPage>[];
     final cover = widget.product.imageUrl;
-    if (cover != null && cover.trim().isNotEmpty) list.add(cover.trim());
-    list.addAll(widget.product.images);
-    return list;
+    if (cover != null && cover.trim().isNotEmpty) {
+      pages.add(_GalleryPage(cover.trim()));
+    }
+    for (final image in widget.product.images) {
+      if (image.trim().isNotEmpty) pages.add(_GalleryPage(image.trim()));
+    }
+    for (final video in widget.product.videos) {
+      if (video.trim().isNotEmpty) pages.add(_GalleryPage(video.trim(), isVideo: true));
+    }
+    return pages;
   }
 
   Animation<double> _phase(double start, double end) {
@@ -135,7 +143,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                           SizedBox(height: 18),
                           _buildDescription(description),
                         ],
-                        _buildVideos(),
                         if (inCart > 0) ...[
                           SizedBox(height: 16),
                           _buildInCartNote(inCart),
@@ -255,8 +262,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   /// ذات الخلفية البيضاء فيها، ونقاط التمرير داخل البطاقة كما في التصميم.
   Widget _buildHeroCard() {
     final animation = _phase(0.0, 0.6);
-    final images = _gallery;
-    final showDots = images.length > 1;
+    final pages = _gallery;
+    final showDots = pages.length > 1;
 
     Widget page(Widget child) => FadeTransition(
           opacity: animation,
@@ -285,30 +292,34 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
           children: [
             AspectRatio(
               aspectRatio: 1.2,
-              child: images.length <= 1
+              child: pages.length <= 1
                   ? Padding(
                       padding: EdgeInsets.all(30),
-                      child: ProductImage(
-                        url: widget.product.imageUrl,
-                        tint: widget.category.color,
-                        fallbackIcon: widget.category.icon,
-                        radius: 0,
-                        bare: true,
-                      ),
+                      child: pages.first.isVideo
+                          ? _videoPage(pages.first.url)
+                          : ProductImage(
+                              url: pages.first.url,
+                              tint: widget.category.color,
+                              fallbackIcon: widget.category.icon,
+                              radius: 0,
+                              bare: true,
+                            ),
                     )
                   : PageView.builder(
                       controller: _heroController,
-                      itemCount: images.length,
+                      itemCount: pages.length,
                       onPageChanged: (i) => setState(() => _heroPage = i),
                       itemBuilder: (c, i) => Padding(
                         padding: EdgeInsets.all(30),
-                        child: ProductImage(
-                          url: images[i],
-                          tint: widget.category.color,
-                          fallbackIcon: widget.category.icon,
-                          radius: 0,
-                          bare: true,
-                        ),
+                        child: pages[i].isVideo
+                            ? _videoPage(pages[i].url)
+                            : ProductImage(
+                                url: pages[i].url,
+                                tint: widget.category.color,
+                                fallbackIcon: widget.category.icon,
+                                radius: 0,
+                                bare: true,
+                              ),
                       ),
                     ),
             ),
@@ -320,7 +331,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 child: Directionality(
                   textDirection: TextDirection.ltr,
                   child: Text(
-                    '${_heroPage + 1} / ${images.length}',
+                    '${_heroPage + 1} / ${pages.length}',
                     style: TextStyle(
                       fontFamily: AppTextStyles.fontFamily,
                       fontSize: 12.5,
@@ -338,7 +349,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (var i = 0; i < images.length; i++)
+                    for (var i = 0; i < pages.length; i++)
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -451,61 +462,82 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     );
   }
 
-  Widget _buildVideos() {
-    final videos = widget.product.videos;
-    if (videos.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final v in videos)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () async {
-                final uri = Uri.tryParse(v);
-                if (uri != null) {
-                  await launchUrl(uri, mode: LaunchMode.externalApplication);
-                }
-              },
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.divider),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: widget.category.color.withValues(alpha: 0.55),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(Icons.play_arrow_rounded, color: AppColors.primary, size: 26),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'فيديو المنتج',
-                        style: TextStyle(
-                          fontFamily: AppTextStyles.fontFamily,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.textSecondary),
-                  ],
+  /// صفحة فيديو داخل نفس معرض الصور: ملصق من الفيديو نفسه وزر تشغيل،
+  /// والضغط يفتح المشغّل. لا توجد بطاقة فيديو منفصلة تحت الوصف.
+  Widget _videoPage(String url) {
+    final poster = _videoPoster(url);
+    return GestureDetector(
+      onTap: () async {
+        final uri = Uri.tryParse(url);
+        if (uri != null) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (poster != null)
+            Image.network(
+              poster,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              loadingBuilder: (context, child, progress) =>
+                  progress == null ? child : const SizedBox.shrink(),
+            ),
+          Center(
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 18,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Icon(Icons.play_arrow_rounded, size: 38, color: AppColors.primary),
+            ),
+          ),
+          PositionedDirectional(
+            bottom: 10,
+            start: 0,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                'فيديو',
+                style: TextStyle(
+                  fontFamily: AppTextStyles.fontFamily,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
               ),
             ),
           ),
-      ],
+        ],
+      ),
     );
+  }
+
+  /// ملصق الفيديو من Cloudinary: /video/upload/... → /video/upload/so_0/....jpg
+  String? _videoPoster(String url) {
+    const marker = '/video/upload/';
+    final at = url.indexOf(marker);
+    if (at < 0) return null;
+    final head = url.substring(0, at + marker.length);
+    var rest = url.substring(at + marker.length);
+    final dot = rest.lastIndexOf('.');
+    if (dot > 0) rest = rest.substring(0, dot);
+    if (rest.isEmpty) return null;
+    return '${head}so_0/$rest.jpg';
   }
 
   Widget _buildInCartNote(int count) {
@@ -666,4 +698,11 @@ class _StepperButton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// صفحة واحدة في معرض المنتج: صورة أو فيديو.
+class _GalleryPage {
+  final String url;
+  final bool isVideo;
+  const _GalleryPage(this.url, {this.isVideo = false});
 }
