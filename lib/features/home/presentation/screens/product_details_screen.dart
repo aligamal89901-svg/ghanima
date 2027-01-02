@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 import '../../../../core/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/services/auth_service.dart';
@@ -38,8 +39,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   int _quantity = 1;
   bool _justAdded = false;
   Timer? _resetTimer;
+  Timer? _autoTimer;
+  bool _videoPlaying = false;
   final PageController _heroController = PageController();
   int _heroPage = 0;
+
+  /// كل كم ثانية ينتقل المعرض للصورة التالية تلقائياً.
+  static const Duration _autoAdvanceEvery = Duration(seconds: 4);
 
   @override
   void initState() {
@@ -49,14 +55,55 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       duration: Duration(milliseconds: 600),
     );
     _entranceController.forward();
+    _restartAutoAdvance();
   }
 
   @override
   void dispose() {
     _resetTimer?.cancel();
+    _autoTimer?.cancel();
     _heroController.dispose();
     _entranceController.dispose();
     super.dispose();
+  }
+
+  /// التشغيل التلقائي يتحرك بين الصور فقط، ولا يهبط على صفحة فيديو أبداً.
+  /// الفيديو ما ينقلك إليه إلا أنت بالسحب أو الضغط على النقطة.
+  void _restartAutoAdvance() {
+    _autoTimer?.cancel();
+    if (_gallery.where((page) => !page.isVideo).length < 2) return;
+    _autoTimer = Timer.periodic(_autoAdvanceEvery, (_) => _autoAdvanceStep());
+  }
+
+  void _autoAdvanceStep() {
+    if (!mounted || _videoPlaying) return;
+    final pages = _gallery;
+    if (_heroPage < 0 || _heroPage >= pages.length) return;
+    if (pages[_heroPage].isVideo) return;
+    if (pages.where((page) => !page.isVideo).length < 2) return;
+    var next = _heroPage;
+    for (var step = 1; step <= pages.length; step++) {
+      final i = (_heroPage + step) % pages.length;
+      if (!pages[i].isVideo) {
+        next = i;
+        break;
+      }
+    }
+    if (next == _heroPage) return;
+    _heroController.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _onVideoPlayingChanged(bool playing) {
+    _videoPlaying = playing;
+    if (playing) {
+      _autoTimer?.cancel();
+    } else {
+      _restartAutoAdvance();
+    }
   }
 
   void _addToCart() {
@@ -308,7 +355,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   : PageView.builder(
                       controller: _heroController,
                       itemCount: pages.length,
-                      onPageChanged: (i) => setState(() => _heroPage = i),
+                      onPageChanged: (i) {
+                        setState(() => _heroPage = i);
+                        _restartAutoAdvance();
+                      },
                       itemBuilder: (c, i) => Padding(
                         padding: EdgeInsets.all(30),
                         child: pages[i].isVideo
@@ -462,82 +512,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     );
   }
 
-  /// صفحة فيديو داخل نفس معرض الصور: ملصق من الفيديو نفسه وزر تشغيل،
-  /// والضغط يفتح المشغّل. لا توجد بطاقة فيديو منفصلة تحت الوصف.
+  /// صفحة فيديو داخل نفس معرض الصور: ملصق وزر تشغيل، والتشغيل يصير في نفس
+  /// المكان داخل المعرض — ما تفتح صفحة مشغّل منفصلة أبداً.
   Widget _videoPage(String url) {
-    final poster = _videoPoster(url);
-    return GestureDetector(
-      onTap: () async {
-        final uri = Uri.tryParse(url);
-        if (uri != null) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
-        }
-      },
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (poster != null)
-            Image.network(
-              poster,
-              fit: BoxFit.contain,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              loadingBuilder: (context, child, progress) =>
-                  progress == null ? child : const SizedBox.shrink(),
-            ),
-          Center(
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 18,
-                    offset: Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Icon(Icons.play_arrow_rounded, size: 38, color: AppColors.primary),
-            ),
-          ),
-          PositionedDirectional(
-            bottom: 10,
-            start: 0,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'فيديو',
-                style: TextStyle(
-                  fontFamily: AppTextStyles.fontFamily,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// ملصق الفيديو من Cloudinary: /video/upload/... → /video/upload/so_0/....jpg
-  String? _videoPoster(String url) {
-    const marker = '/video/upload/';
-    final at = url.indexOf(marker);
-    if (at < 0) return null;
-    final head = url.substring(0, at + marker.length);
-    var rest = url.substring(at + marker.length);
-    final dot = rest.lastIndexOf('.');
-    if (dot > 0) rest = rest.substring(0, dot);
-    if (rest.isEmpty) return null;
-    return '${head}so_0/$rest.jpg';
+    return _InlineVideo(url: url, onPlayingChanged: _onVideoPlayingChanged);
   }
 
   Widget _buildInCartNote(int count) {
@@ -705,4 +683,225 @@ class _GalleryPage {
   final String url;
   final bool isVideo;
   const _GalleryPage(this.url, {this.isVideo = false});
+}
+
+/// ملصق الفيديو من Cloudinary: /video/upload/... → /video/upload/so_0/....jpg
+String? _videoPosterUrl(String url) {
+  const marker = '/video/upload/';
+  final at = url.indexOf(marker);
+  if (at < 0) return null;
+  final head = url.substring(0, at + marker.length);
+  var rest = url.substring(at + marker.length);
+  final dot = rest.lastIndexOf('.');
+  if (dot > 0) rest = rest.substring(0, dot);
+  if (rest.isEmpty) return null;
+  return '${head}so_0/$rest.jpg';
+}
+
+/// مشغّل الفيديو داخل صفحة المعرض نفسها: قبل التشغيل يظهر الملصق وزر التشغيل،
+/// وبعد الضغط يشتغل الفيديو في نفس المكان بلا فتح صفحة أو مشغّل خارجي.
+class _InlineVideo extends StatefulWidget {
+  final String url;
+  final ValueChanged<bool> onPlayingChanged;
+  const _InlineVideo({required this.url, required this.onPlayingChanged});
+
+  @override
+  State<_InlineVideo> createState() => _InlineVideoState();
+}
+
+class _InlineVideoState extends State<_InlineVideo> {
+  VideoPlayerController? _controller;
+  bool _starting = false;
+  bool _failed = false;
+
+  @override
+  void dispose() {
+    _controller?.removeListener(_onValue);
+    _controller?.dispose();
+    widget.onPlayingChanged(false);
+    super.dispose();
+  }
+
+  void _onValue() {
+    final controller = _controller;
+    if (controller == null || !mounted) return;
+    setState(() {});
+    if (controller.value.isCompleted) widget.onPlayingChanged(false);
+  }
+
+  Future<void> _start() async {
+    if (_starting) return;
+    setState(() {
+      _starting = true;
+      _failed = false;
+    });
+    final controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    try {
+      await controller.initialize();
+      await controller.setLooping(false);
+      await controller.play();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      controller.addListener(_onValue);
+      setState(() {
+        _controller = controller;
+        _starting = false;
+      });
+      widget.onPlayingChanged(true);
+    } catch (_) {
+      await controller.dispose();
+      if (!mounted) return;
+      setState(() {
+        _starting = false;
+        _failed = true;
+      });
+    }
+  }
+
+  Future<void> _toggle() async {
+    final controller = _controller;
+    if (controller == null) return;
+    if (controller.value.isPlaying) {
+      await controller.pause();
+      widget.onPlayingChanged(false);
+    } else {
+      if (controller.value.isCompleted) {
+        await controller.seekTo(Duration.zero);
+      }
+      await controller.play();
+      widget.onPlayingChanged(true);
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _openExternally() async {
+    final uri = Uri.tryParse(widget.url);
+    if (uri != null) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  Widget _playBubble({double size = 64, double icon = 38}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Icon(Icons.play_arrow_rounded, size: icon, color: AppColors.primary),
+    );
+  }
+
+  Widget _tag(String text) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: AppTextStyles.fontFamily,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+    if (controller != null && controller.value.isInitialized) {
+      final ratio = controller.value.aspectRatio;
+      return GestureDetector(
+        onTap: _toggle,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: AspectRatio(
+                aspectRatio: ratio.isFinite && ratio > 0 ? ratio : 9 / 16,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: VideoPlayer(controller),
+                ),
+              ),
+            ),
+            if (!controller.value.isPlaying) Center(child: _playBubble()),
+            PositionedDirectional(
+              bottom: 0,
+              start: 0,
+              end: 0,
+              child: VideoProgressIndicator(
+                controller,
+                allowScrubbing: false,
+                colors: VideoProgressColors(
+                  playedColor: AppColors.primary,
+                  bufferedColor: AppColors.primary.withValues(alpha: 0.35),
+                  backgroundColor: Colors.black26,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final poster = _videoPosterUrl(widget.url);
+    return GestureDetector(
+      onTap: _starting ? null : (_failed ? _openExternally : _start),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (poster != null)
+            Image.network(
+              poster,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              loadingBuilder: (context, child, progress) =>
+                  progress == null ? child : const SizedBox.shrink(),
+            ),
+          if (_starting)
+            Center(
+              child: SizedBox(
+                width: 34,
+                height: 34,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.6,
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                ),
+              ),
+            )
+          else
+            Center(child: _playBubble()),
+          if (_failed)
+            Align(
+              alignment: AlignmentDirectional.bottomCenter,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 34),
+                child: _tag('تعذر التشغيل — اضغط لتفتح الفيديو'),
+              ),
+            ),
+          PositionedDirectional(
+            bottom: 10,
+            start: 0,
+            child: _tag('فيديو'),
+          ),
+        ],
+      ),
+    );
+  }
 }
