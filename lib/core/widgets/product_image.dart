@@ -11,6 +11,9 @@ class ProductImage extends StatelessWidget {
   final double radius;
   final double paddingFactor;
 
+  /// بلا خلفية ولا حشو: الصورة فقط، لتُركَّب داخل بطاقة لها خلفيتها الخاصة.
+  final bool bare;
+
   static final Map<String, Uint8List> _bytesCache = {};
 
   const ProductImage({
@@ -21,6 +24,7 @@ class ProductImage extends StatelessWidget {
     this.aspect,
     this.radius = 14,
     this.paddingFactor = 0.08,
+    this.bare = false,
   });
 
   static Uint8List? _decode(String value) {
@@ -72,8 +76,8 @@ class ProductImage extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           // الصورة تُعرض على خلفية بيضاء نظيفة (بدون غبش ولا تدرّج رمادي).
-          color: hasImage ? Colors.white : null,
-          gradient: hasImage
+          color: bare ? null : (hasImage ? Colors.white : null),
+          gradient: (hasImage || bare)
               ? null
               : LinearGradient(
                   colors: [tint, tint.withValues(alpha: 0.45)],
@@ -83,7 +87,7 @@ class ProductImage extends StatelessWidget {
         ),
         child: hasImage
             ? Padding(
-                padding: EdgeInsets.all(paddingFactor * 100),
+                padding: EdgeInsets.all(bare ? 0 : paddingFactor * 100),
                 child: _raw(fit: BoxFit.contain),
               )
             : _fallback(),
